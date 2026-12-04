@@ -19,7 +19,7 @@ model Project {
   defaultProduct   DubProduct @default(links)
   defaultProgramId String?    @unique // default affiliate program ID for the workspace
 
-  plan                   String      @default("free")
+  plan                   String      @default("enterprise") // no payment system is wired up for this self-hosted instance — every workspace defaults to the highest tier so nothing is plan-gated
   planTier               Int         @default(1)
   planPeriod             PlanPeriod? // monthly, yearly, etc. from Stripe price.recurring.interval
   stripeId               String?     @unique // Stripe subscription ID
@@ -37,27 +37,27 @@ model Project {
   totalClicks Int @default(0) // Total number of clicks in the workspace
 
   usage                Int   @default(0)
-  usageLimit           Int   @default(1000)
+  usageLimit           Int   @default(5000000)
   linksUsage           Int   @default(0)
-  linksLimit           Int   @default(25)
+  linksLimit           Int   @default(500000)
   payoutsUsage         Int   @default(0)
-  payoutsLimit         Int   @default(0)
+  payoutsLimit         Int   @default(1000000000)
   payoutFee            Float @default(0.05) // processing fee (in decimals) for partner payouts
   payoutFeeWaiverLimit Int   @default(0) // amount in cents for which the payout fee will be waived
   payoutFeeWaiverUsage Int   @default(0) // how much of payoutFeeWaiverLimit has been used
 
-  domainsLimit        Int @default(3)
-  tagsLimit           Int @default(5)
-  partnerTagsLimit    Int @default(0)
+  domainsLimit        Int @default(250)
+  tagsLimit           Int @default(1000000000)
+  partnerTagsLimit    Int @default(1000000000)
   foldersUsage        Int @default(0)
-  foldersLimit        Int @default(0)
+  foldersLimit        Int @default(1000000000)
   partnersUsage       Int @default(0)
-  partnersLimit       Int @default(0)
-  groupsLimit         Int @default(0)
-  usersLimit          Int @default(1)
+  partnersLimit       Int @default(1000000000)
+  groupsLimit         Int @default(1000000000)
+  usersLimit          Int @default(30)
   aiUsage             Int @default(0)
-  aiLimit             Int @default(10)
-  networkInvitesLimit Int @default(0)
+  aiLimit             Int @default(1000)
+  networkInvitesLimit Int @default(20)
 
   referralLinkId  String? @unique
   referredSignups Int     @default(0)
