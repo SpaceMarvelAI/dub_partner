@@ -26,7 +26,7 @@ export const sendViaNodeMailer = async ({
   });
 
   return await transporter.sendMail({
-    from: "noreply@example.com",
+    from: process.env.SMTP_FROM || "noreply@spacemarvel.ai",
     to,
     subject,
     text,
