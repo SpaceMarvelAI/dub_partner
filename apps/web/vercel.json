@@ -61,10 +61,6 @@
       "schedule": "0 1,13 * * *"
     },
     {
-      "path": "/api/cron/trigger-backup",
-      "schedule": "40 0,8,12,20 * * *"
-    },
-    {
       "path": "/api/cron/payouts/force-withdrawals",
       "schedule": "0 12 * * *"
     },
