@@ -23,6 +23,7 @@ import {
   dubLinkSubdomainCheck,
   proFeaturesCheck,
 } from "./plan-features-check";
+import { isMaliciousUrl } from "./safe-browsing";
 import { keyChecks, processKey } from "./utils";
 
 export async function processLink<T extends Record<string, any>>({
@@ -108,6 +109,15 @@ export async function processLink<T extends Record<string, any>>({
         return acc;
       }, {});
       url = constructURLFromUTMParams(url, utmParams);
+    }
+
+    // DP-4.1: Google Safe Browsing scan (no-op unless GOOGLE_SAFE_BROWSING_API_KEY is set)
+    if (await isMaliciousUrl(url)) {
+      return {
+        link: payload,
+        error: "Malicious URL detected",
+        code: "unprocessable_entity",
+      };
     }
     // only root domain links can have empty desintation URL
   } else if (key !== "_root") {
