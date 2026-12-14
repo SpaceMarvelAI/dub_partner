@@ -1,8 +1,16 @@
 import { Receiver, SignatureError } from "@upstash/qstash";
 import { DubApiError } from "../api/errors";
 
-// we're using Upstash's Receiver to verify the request signature
-const receiver = new Receiver();
+// Lazily constructed: Receiver() reads QSTASH_CURRENT_SIGNING_KEY and
+// QSTASH_NEXT_SIGNING_KEY from the environment and throws when they are
+// absent. At module scope that would break importing this file at all in a
+// developer environment with no QStash keys, rather than only at call time.
+let receiver: Receiver | undefined;
+const getReceiver = () => (receiver ??= new Receiver());
+
+const hasSigningKeys = !!(
+  process.env.QSTASH_CURRENT_SIGNING_KEY && process.env.QSTASH_NEXT_SIGNING_KEY
+);
 
 export const verifyQstashSignature = async ({
   req,
@@ -11,8 +19,23 @@ export const verifyQstashSignature = async ({
   req: Request;
   rawBody: string; // Make sure to pass the raw body not the parsed JSON
 }) => {
-  // skip verification in local development
-  if (process.env.VERCEL !== "1") {
+  // Deliberately NOT conditional on running on Vercel. This deployment runs
+  // on EC2, where the previous `if (process.env.VERCEL !== "1") return;`
+  // meant every POST cron route accepted unsigned requests from anyone on the
+  // internet — and those routes are the workers that create commissions and
+  // move payout state, not read-only jobs.
+  //
+  // Mirrors lib/cron/verify-vercel.ts: unauthenticated only while no signing
+  // keys are configured (local development), and fails closed in production
+  // rather than silently accepting everything.
+  if (!hasSigningKeys) {
+    if (process.env.NODE_ENV === "production") {
+      throw new DubApiError({
+        code: "internal_server_error",
+        message:
+          "QSTASH_CURRENT_SIGNING_KEY / QSTASH_NEXT_SIGNING_KEY are not set.",
+      });
+    }
     return;
   }
 
@@ -28,7 +51,7 @@ export const verifyQstashSignature = async ({
   let isValid: boolean;
 
   try {
-    isValid = await receiver.verify({
+    isValid = await getReceiver().verify({
       signature,
       body: rawBody,
       // Pass the region header for multi-region support
