@@ -37,10 +37,32 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # leaves ~3GB headroom below the container ceiling instead of ~11GB unused.
 ENV NODE_OPTIONS=--max-old-space-size=12288
 # NEXT_PUBLIC_* vars are inlined into the JS bundle at build time, not read
-# at container runtime — this must be set here, not just in the prod .env,
-# so isAppHostname()/APP_DOMAIN resolve to this self-hosted domain instead
-# of falling back to Dub's own app.dub.co/localhost:8888.
-ENV NEXT_PUBLIC_APP_DOMAIN=https://partners.spacemarvel.com
+# at container runtime — these must be set here, not just in the prod .env,
+# so isAppHostname()/APP_DOMAIN/ADMIN_HOSTNAMES/PARTNERS_HOSTNAMES resolve to
+# this deployment's domains instead of falling back to Dub's own app.dub.co,
+# admin.dub.co and partners.dub.co.
+#
+# Each is an ARG so `docker build --build-arg` (see buildspec.yml) can override
+# it per environment.
+#
+# Host layout. These MUST stay distinct: middleware.ts tests isAppHostname()
+# first, so a host shared with the app would never reach the partner-portal or
+# admin middleware.
+#
+#   partners.spacemarvel.com  workspace dashboard  (the main, public URL)
+#   portal.spacemarvel.com    partner portal       (affiliates sign in here)
+#   admin.spacemarvel.com     admin console        (staff only)
+#
+# The API host stays unset: the API already answers under /api/* on the app
+# host, and api.dub.co is only upstream's convention.
+ARG NEXT_PUBLIC_APP_DOMAIN=https://partners.spacemarvel.com
+ARG NEXT_PUBLIC_PARTNERS_DOMAIN=https://portal.spacemarvel.com
+ARG NEXT_PUBLIC_ADMIN_DOMAIN=https://admin.spacemarvel.com
+ARG NEXT_PUBLIC_API_DOMAIN=
+ENV NEXT_PUBLIC_APP_DOMAIN=$NEXT_PUBLIC_APP_DOMAIN
+ENV NEXT_PUBLIC_PARTNERS_DOMAIN=$NEXT_PUBLIC_PARTNERS_DOMAIN
+ENV NEXT_PUBLIC_ADMIN_DOMAIN=$NEXT_PUBLIC_ADMIN_DOMAIN
+ENV NEXT_PUBLIC_API_DOMAIN=$NEXT_PUBLIC_API_DOMAIN
 RUN pnpm --filter web prisma:generate
 # workspace packages (e.g. @dub/embed-react) must be built before web —
 # `pnpm --filter web build` only runs web's own script, it doesn't build

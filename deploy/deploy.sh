@@ -11,30 +11,99 @@
 #      migrations against the real DB, restart the container
 #   5. Health check the running app
 #
-# Usage: ./deploy/deploy.sh
+# Usage:
+#   ./deploy/deploy.sh                        # build + deploy to production
+#   ./deploy/deploy.sh --env staging          # build + deploy to staging
+#   ./deploy/deploy.sh --rollback             # list deployable image tags
+#   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
+#
+# Every build is pushed under a unique, immutable tag as well as :latest, and
+# the container is started from that exact tag — never from :latest. That is
+# what makes --rollback possible: :latest moves, a dated tag does not.
 set -euo pipefail
 
-# ---- config: fill in once the EC2 instance exists ----
-AWS_REGION="ap-south-1"
-AWS_ACCOUNT_ID="348881530370"
-ECR_REPO="affiliate"
-CODEBUILD_PROJECT="affiliate-build"
-S3_SOURCE_BUCKET="affiliate-codebuild-source-348881530370"
-# Elastic IP — stable across instance stop/start, no export needed for the
-# normal case. Override with EC2_HOST=... if targeting a different instance.
-EC2_HOST="${EC2_HOST:-13.205.153.233}"
-EC2_USER="ec2-user"
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/dub-partner-deploy-key.pem}"
-CONTAINER_NAME="affiliate-app"
-
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# ---- arguments ----
+ENVIRONMENT="production"
+ROLLBACK_TAG=""
+ROLLBACK_MODE=false
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --env)
+      ENVIRONMENT="${2:-}"
+      [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (production|staging)"; exit 1; }
+      shift 2
+      ;;
+    --rollback)
+      ROLLBACK_MODE=true
+      # Optional tag; a bare --rollback lists what is available.
+      if [ -n "${2:-}" ] && [ "${2#--}" = "${2:-}" ]; then ROLLBACK_TAG="$2"; shift 2; else shift; fi
+      ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1 (try --help)"; exit 1 ;;
+  esac
+done
+
+# ---- config: one file per environment, see deploy/env/ ----
+ENV_FILE="${REPO_ROOT}/deploy/env/${ENVIRONMENT}.env"
+[ -f "$ENV_FILE" ] || { echo "No such environment: $ENVIRONMENT (expected $ENV_FILE)"; exit 1; }
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+
+# Guards against half-configured targets: staging ships with TODO placeholders
+# so that running it before DP-10.1 provisions the instance fails here rather
+# than halfway through a deploy.
+case "$EC2_HOST" in
+  TODO*|"") echo "✗ $ENVIRONMENT is not provisioned yet (EC2_HOST=$EC2_HOST in $ENV_FILE)"; exit 1 ;;
+esac
+
+# Overridable per invocation without editing the env file.
+EC2_HOST="${DEPLOY_EC2_HOST:-$EC2_HOST}"
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/dub-partner-deploy-key.pem}"
+
 IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
+
+# Immutable tag for this build. The source packaged below is the WORKING TREE,
+# not a commit, so the git sha alone would be a lie — the timestamp is what
+# actually identifies the build, and -dirty records that the tree had
+# uncommitted edits when it was built.
+GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
+git -C "$REPO_ROOT" diff --quiet 2>/dev/null || GIT_SHA="${GIT_SHA}-dirty"
+IMAGE_TAG="$(date -u +%Y%m%d-%H%M%S)-${GIT_SHA}"
 
 step() { echo; echo "==> $1"; }
 
+# ---- rollback: skip audit/tests/build, deploy an image that already exists --
+if $ROLLBACK_MODE; then
+  if [ -z "$ROLLBACK_TAG" ]; then
+    step "Deployable image tags in ${ECR_REPO} (most recent first)"
+    aws ecr describe-images --repository-name "$ECR_REPO" --region "$AWS_REGION" \
+      --query "sort_by(imageDetails,&imagePushedAt)[-15:].[imagePushedAt,imageTags[0]]" \
+      --output text | tac
+    echo
+    echo "Redeploy one with: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback <tag>"
+    exit 0
+  fi
+  if ! aws ecr describe-images --repository-name "$ECR_REPO" --region "$AWS_REGION" \
+       --image-ids "imageTag=$ROLLBACK_TAG" >/dev/null 2>&1; then
+    echo "✗ No image tagged '$ROLLBACK_TAG' in ${ECR_REPO}. List them with --rollback"
+    exit 1
+  fi
+  IMAGE_TAG="$ROLLBACK_TAG"
+  echo "Rolling ${ENVIRONMENT} back to ${IMAGE_TAG}"
+fi
+
+cd "$REPO_ROOT"
+
+# Rollback redeploys an image that already exists in ECR, so stages 1-3
+# (audit, tests, build) are skipped entirely: there is nothing new to build,
+# and re-running tests against a tree that may have moved on would say nothing
+# about the image being rolled back to.
+if ! $ROLLBACK_MODE; then
+
 # ---- 1. dependency audit (non-blocking) ----
 step "[1/5] Dependency audit"
-cd "$REPO_ROOT"
 if ! pnpm audit --audit-level=high; then
   echo "    ⚠ pnpm audit found high/critical issues (see above). Continuing —"
   echo "      review these, but they don't block deploy on their own."
@@ -90,7 +159,12 @@ rm -rf "$TMP_INJECT"
 step "[3/5] Uploading source + starting CodeBuild"
 aws s3 cp "$TMP_ZIP" "s3://${S3_SOURCE_BUCKET}/source.zip" --region "$AWS_REGION"
 rm -f "$TMP_ZIP"
-BUILD_ID=$(aws codebuild start-build --project-name "$CODEBUILD_PROJECT" --region "$AWS_REGION" --query "build.id" --output text)
+# IMAGE_TAG is computed here, not in buildspec.yml: CodeBuild's own
+# $CODEBUILD_RESOLVED_SOURCE_VERSION is empty for an S3 source (no VCS commit
+# to resolve), which is what produced an invalid trailing-colon tag before.
+BUILD_ID=$(aws codebuild start-build --project-name "$CODEBUILD_PROJECT" --region "$AWS_REGION" \
+  --environment-variables-override "name=IMAGE_TAG,value=${IMAGE_TAG},type=PLAINTEXT" \
+  --query "build.id" --output text)
 echo "    build: $BUILD_ID"
 
 step "[3/5] Waiting for build (usually ~10 min)"
@@ -104,18 +178,23 @@ if [ "$BUILD_STATUS" != "SUCCEEDED" ]; then
   echo "      /aws/codebuild/${CODEBUILD_PROJECT}  stream: ${BUILD_ID##*:}"
   exit 1
 fi
-echo "    ✓ build succeeded, image pushed to ${IMAGE_URI}:latest"
+echo "    ✓ build succeeded, image pushed as ${IMAGE_URI}:${IMAGE_TAG} (and :latest)"
+
+fi  # end: stages skipped on rollback
 
 # ---- 4. deploy to EC2 ----
-step "[4/5] Deploying to ${EC2_HOST}"
+step "[4/5] Deploying ${IMAGE_TAG} to ${EC2_HOST} (${ENVIRONMENT})"
 # NOTE: this project has no prisma/migrations directory — schema changes are
 # applied via `pnpm prisma:push`, a deliberate manual step reviewed by a
 # human (it can be destructive), never auto-run here against production.
 ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" bash -s <<REMOTE
   set -euo pipefail
   aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
-  docker pull ${IMAGE_URI}:latest
-  docker image prune -af
+  docker pull ${IMAGE_URI}:${IMAGE_TAG}
+  # Dangling layers only (-f, not -af): `docker image prune -af` deletes every
+  # image not currently in use, which wipes the previous release from the box
+  # and turns a 30-second rollback into a full ECR pull.
+  docker image prune -f
 
   docker stop ${CONTAINER_NAME} 2>/dev/null || true
   docker rm ${CONTAINER_NAME} 2>/dev/null || true
@@ -125,7 +204,7 @@ ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" 
   # or every edge/middleware DB call fails with ERR_SSL_WRONG_VERSION_NUMBER.
   docker run -d --name ${CONTAINER_NAME} --restart unless-stopped \
     --network ps-net \
-    -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:latest
+    -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
 REMOTE
 
 # ---- 5. health check ----
@@ -135,15 +214,19 @@ REMOTE
 # external machine (anyone actually running this script) always times out
 # regardless of whether the deploy succeeded. This also verifies the whole
 # path real users hit, not just "is the container up".
+# The workspace dashboard host. /api/health sits under /api/ so it bypasses
+# hostname routing and any of the four hosts would answer, but checking the
+# dashboard host is what proves the path real users take.
 LIVE_URL="https://partners.spacemarvel.com"
 step "[5/5] Health check"
 sleep 5
 if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
   echo
-  echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — live at: ${LIVE_URL}\033[0m"
+  echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — ${IMAGE_TAG} live at: ${LIVE_URL}\033[0m"
 else
   echo
   echo -e "\033[1;31m✗ DEPLOYMENT FAILED — ${LIVE_URL}/api/health did not respond\033[0m"
-  echo "  Check: ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
+  echo "  Check:    ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
+  echo "  Roll back: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback   # lists previous tags"
   exit 1
 fi

@@ -10,6 +10,15 @@ env:
     AWS_ACCOUNT_ID: "348881530370"
     AWS_REGION: "ap-south-1"
     ECR_REPO: "affiliate"
+    # Build-time only: Next.js inlines NEXT_PUBLIC_* into the browser bundle,
+    # so these cannot come from the container's runtime .env. Change them here
+    # (or override the CodeBuild project's env) to retarget an environment.
+    # Host layout — see the note in deploy/Dockerfile. These must stay
+    # distinct; the API host is deliberately empty.
+    NEXT_PUBLIC_APP_DOMAIN: "https://partners.spacemarvel.com"
+    NEXT_PUBLIC_PARTNERS_DOMAIN: "https://portal.spacemarvel.com"
+    NEXT_PUBLIC_ADMIN_DOMAIN: "https://admin.spacemarvel.com"
+    NEXT_PUBLIC_API_DOMAIN: ""
 
 phases:
   pre_build:
@@ -21,14 +30,29 @@ phases:
       - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
   build:
     commands:
-      # Only :latest — $CODEBUILD_RESOLVED_SOURCE_VERSION is empty for an S3
-      # source (no VCS commit to resolve), which produced an invalid
-      # trailing-colon tag and failed the whole `docker build` up front.
+      # IMAGE_TAG is passed in by deploy/deploy.sh via
+      # --environment-variables-override. It is NOT derived from
+      # $CODEBUILD_RESOLVED_SOURCE_VERSION, which is empty for an S3 source
+      # (no VCS commit to resolve) and once produced an invalid
+      # trailing-colon tag that failed the whole `docker build` up front.
+      # The fallback keeps a manual console-triggered build working.
       - IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
-      - echo "Building image ($IMAGE_URI:latest)"
-      - docker build --platform linux/amd64 -t "$IMAGE_URI:latest" -f Dockerfile .
+      - IMAGE_TAG="${IMAGE_TAG:-manual-$(date -u +%Y%m%d-%H%M%S)}"
+      - echo "Building image ($IMAGE_URI:$IMAGE_TAG)"
+      - |
+        docker build --platform linux/amd64 -t "$IMAGE_URI:$IMAGE_TAG" -t "$IMAGE_URI:latest" -f Dockerfile \
+          --build-arg "NEXT_PUBLIC_APP_DOMAIN=$NEXT_PUBLIC_APP_DOMAIN" \
+          --build-arg "NEXT_PUBLIC_PARTNERS_DOMAIN=$NEXT_PUBLIC_PARTNERS_DOMAIN" \
+          --build-arg "NEXT_PUBLIC_ADMIN_DOMAIN=$NEXT_PUBLIC_ADMIN_DOMAIN" \
+          --build-arg "NEXT_PUBLIC_API_DOMAIN=$NEXT_PUBLIC_API_DOMAIN" \
+          .
   post_build:
     commands:
+      # Each phase runs in its own shell, so both are recomputed here. The
+      # immutable tag is what deploy.sh starts the container from; :latest is
+      # kept only as a human-readable pointer to the newest build.
       - IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
-      - echo "Pushing image"
+      - IMAGE_TAG="${IMAGE_TAG:-manual-$(date -u +%Y%m%d-%H%M%S)}"
+      - echo "Pushing $IMAGE_URI:$IMAGE_TAG and :latest"
+      - docker push "$IMAGE_URI:$IMAGE_TAG"
       - docker push "$IMAGE_URI:latest"
