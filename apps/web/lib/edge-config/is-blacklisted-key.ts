@@ -1,16 +1,27 @@
-import { get } from "@vercel/edge-config";
+import {
+  compileListRegex,
+  getConfigValues,
+  isConfigStoreConfigured,
+  toStringArray,
+} from "./store";
 
 export const isBlacklistedKey = async (key: string) => {
-  if (!process.env.EDGE_CONFIG) {
+  if (!isConfigStoreConfigured()) {
     return false;
   }
 
-  let blacklistedKeys;
-  try {
-    blacklistedKeys = await get("keys");
-  } catch (e) {
-    blacklistedKeys = [];
+  const { values, unavailable } = await getConfigValues(["keys"]);
+
+  // store unreachable and nothing cached: fail open (see the failure policy in store.ts)
+  if (unavailable) {
+    return false;
   }
-  if (blacklistedKeys.length === 0) return false;
-  return new RegExp(blacklistedKeys.join("|"), "i").test(key);
+
+  // entries are regex patterns (not literals), so they are intentionally not escaped
+  const blacklistedKeysRegex = compileListRegex({
+    patterns: toStringArray(values.keys),
+    flags: "i",
+  });
+
+  return blacklistedKeysRegex?.test(key) ?? false;
 };

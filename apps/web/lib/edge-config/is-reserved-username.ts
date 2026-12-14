@@ -1,19 +1,24 @@
-import { get } from "@vercel/edge-config";
+import {
+  getConfigValues,
+  isConfigStoreConfigured,
+  toStringArray,
+} from "./store";
 
 /**
  * Only for dub.sh domain
- * Check if a username is reserved – should only be available on Pro+
+ * Check if a username is reserved – should only be available on Pro+
  */
 export const isReservedUsername = async (key: string) => {
-  if (!process.env.EDGE_CONFIG) {
+  if (!isConfigStoreConfigured()) {
     return false;
   }
 
-  let reservedUsernames;
-  try {
-    reservedUsernames = await get("reservedUsernames");
-  } catch (e) {
-    reservedUsernames = [];
+  const { values, unavailable } = await getConfigValues(["reservedUsernames"]);
+
+  // store unreachable and nothing cached: fail open (see the failure policy in store.ts)
+  if (unavailable) {
+    return false;
   }
-  return reservedUsernames.includes(key.toLowerCase());
+
+  return toStringArray(values.reservedUsernames).includes(key.toLowerCase());
 };

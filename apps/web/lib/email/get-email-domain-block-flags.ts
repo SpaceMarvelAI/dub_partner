@@ -1,5 +1,5 @@
+import { getConfigValues } from "@/lib/edge-config/store";
 import { redis } from "@/lib/upstash";
-import { get } from "@vercel/edge-config";
 import { extractEmailDomain } from "./extract-email-domain";
 
 type EmailDomainBlockFlags = {
@@ -9,7 +9,12 @@ type EmailDomainBlockFlags = {
 
 /**
  * Returns whether the email's domain is in Redis disposableEmailDomains
- * and/or matches Edge Config emailDomainTerms (substring regex).
+ * and/or matches the emailDomainTerms list (substring regex).
+ *
+ * Reads emailDomainTerms through lib/edge-config/store, not @vercel/edge-config
+ * directly: EDGE_CONFIG is unset on this deployment, so the old
+ * `process.env.EDGE_CONFIG ? get(...) : []` always took the empty branch and
+ * matchesBlockedTerms could never be true.
  */
 export async function getEmailDomainBlockFlags(
   email: string,
@@ -24,7 +29,9 @@ export async function getEmailDomainBlockFlags(
 
   const [isDisposable, emailDomainTerms] = await Promise.all([
     redis.sismember("disposableEmailDomains", emailDomain),
-    process.env.EDGE_CONFIG ? get("emailDomainTerms") : [],
+    getConfigValues(["emailDomainTerms"]).then(
+      ({ values }) => values.emailDomainTerms,
+    ),
   ]);
 
   const blockedTerms = Array.isArray(emailDomainTerms)

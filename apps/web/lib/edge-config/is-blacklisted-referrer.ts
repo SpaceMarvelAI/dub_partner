@@ -1,17 +1,39 @@
 import { getDomainWithoutWWW } from "@dub/utils";
-import { get } from "@vercel/edge-config";
+import {
+  getConfigValues,
+  isConfigStoreConfigured,
+  toStringArray,
+} from "./store";
 
+/**
+ * Note this list is an ALLOW list: a referrer is "blacklisted" unless it appears in
+ * `referrers`. That inversion makes the failure modes dangerous, so unlike the other
+ * helpers an empty/missing list is treated as "no allowlist configured" (nothing is
+ * blocked) rather than "block everything" — otherwise an unseeded Redis key would
+ * reject every referrer. The Edge Config version got this wrong in two ways: a read
+ * error produced `[]` and therefore blocked everything, while an unset EDGE_CONFIG
+ * blocked nothing.
+ */
 export const isBlacklistedReferrer = async (referrer: string | null) => {
-  if (!process.env.EDGE_CONFIG) {
+  if (!isConfigStoreConfigured()) {
     return false;
   }
 
   const hostname = referrer ? getDomainWithoutWWW(referrer) : "(direct)";
-  let referrers;
-  try {
-    referrers = await get("referrers");
-  } catch (e) {
-    referrers = [];
+
+  const { values, unavailable } = await getConfigValues(["referrers"]);
+
+  // store unreachable and nothing cached: fail open (see the failure policy in store.ts)
+  if (unavailable) {
+    return false;
   }
-  return !referrers.includes(hostname);
+
+  const referrers = toStringArray(values.referrers);
+
+  if (referrers.length === 0) {
+    return false;
+  }
+
+  // an unparseable referrer has no hostname, so it can never be on the allowlist
+  return !hostname || !referrers.includes(hostname);
 };

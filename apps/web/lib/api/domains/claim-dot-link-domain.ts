@@ -1,12 +1,12 @@
 import { DubApiError } from "@/lib/api/errors";
 import { createLink } from "@/lib/api/links";
 import { registerDomain } from "@/lib/dynadot/register-domain";
+import { getConfigValues } from "@/lib/edge-config/store";
 import { prisma } from "@/lib/prisma";
 import { sendBatchEmail } from "@dub/email";
 import DomainClaimed from "@dub/email/templates/domain-claimed";
 import { DEFAULT_LINK_PROPS, isWorkspaceBillingTrialActive } from "@dub/utils";
 import { Project } from "@prisma/client";
-import { get } from "@vercel/edge-config";
 import { waitUntil } from "@vercel/functions";
 import { addDomainToVercel } from "./add-domain-vercel";
 import { configureVercelNameservers } from "./configure-vercel-nameservers";
@@ -56,7 +56,11 @@ export async function claimDotLinkDomain({
     });
   }
 
-  const customDomainTerms = await get("customDomainTerms");
+  // Via lib/edge-config/store rather than @vercel/edge-config: EDGE_CONFIG is
+  // unset here, so a direct get() returns undefined and the term check below
+  // silently never fires.
+  const { values: configValues } = await getConfigValues(["customDomainTerms"]);
+  const customDomainTerms = configValues.customDomainTerms;
 
   if (customDomainTerms && Array.isArray(customDomainTerms)) {
     const customDomainTermsRegex = new RegExp(

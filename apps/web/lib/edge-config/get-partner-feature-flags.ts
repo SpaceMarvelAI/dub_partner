@@ -1,5 +1,5 @@
-import { get } from "@vercel/edge-config";
 import { PartnerBetaFeatures } from "../types";
+import { getConfigValues, isConfigStoreConfigured } from "./store";
 
 type PartnerBetaFeaturesRecord = Partial<Record<PartnerBetaFeatures, string[]>>;
 
@@ -8,23 +8,33 @@ export const getPartnerFeatureFlags = async (partnerId: string) => {
     postbacks: false,
   };
 
-  // Return all features as true if edge config is not available
-  if (!process.env.EDGE_CONFIG) {
-    return Object.fromEntries(
+  const allFeaturesOn = () =>
+    Object.fromEntries(
       Object.entries(partnerFeatures).map(([key, _v]) => [key, true]),
     );
+
+  // No store at all (local dev): keep the previous "everything is on" behaviour
+  if (!isConfigStoreConfigured()) {
+    return allFeaturesOn();
   }
 
-  let betaFeatures: PartnerBetaFeaturesRecord | undefined = undefined;
+  const { values, unavailable } = await getConfigValues([
+    "partnerBetaFeatures",
+  ]);
 
-  try {
-    betaFeatures = await get("partnerBetaFeatures");
-  } catch (e) {
-    console.error(`Error getting partner beta features: ${e}`);
-  }
-
-  if (!betaFeatures) {
+  // Flags fail CLOSED when the store is unreachable — see get-feature-flags.ts
+  if (unavailable) {
     return partnerFeatures;
+  }
+
+  const betaFeatures = values.partnerBetaFeatures as
+    | PartnerBetaFeaturesRecord
+    | undefined;
+
+  // The store is reachable but was never seeded with partner flags — treat it the
+  // same as "no store configured" so self-hosted/dev installs get the beta features
+  if (betaFeatures === undefined || betaFeatures === null) {
+    return allFeaturesOn();
   }
 
   // It should be in the format of

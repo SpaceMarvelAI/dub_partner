@@ -1,23 +1,37 @@
-import { get } from "@vercel/edge-config";
+import {
+  compileListRegex,
+  getConfigValues,
+  isConfigStoreConfigured,
+  toStringArray,
+} from "./store";
 
 export const isBlacklistedEmail = async (email: string | string[]) => {
-  if (!process.env.EDGE_CONFIG) {
+  if (!isConfigStoreConfigured()) {
     return false;
   }
 
-  let blacklistedEmails;
-  try {
-    blacklistedEmails = await get("emails");
-  } catch (e) {
-    blacklistedEmails = [];
+  const { values, unavailable } = await getConfigValues(["emails"]);
+
+  // store unreachable and nothing cached: fail open (see the failure policy in store.ts)
+  if (unavailable) {
+    return false;
   }
-  if (blacklistedEmails.length === 0) return false;
+
+  const blacklistedEmails = toStringArray(values.emails);
+
+  // entries are regex patterns (not literals), so they are intentionally not escaped
+  const blacklistedEmailsRegex = compileListRegex({
+    patterns: blacklistedEmails,
+    flags: "i",
+  });
+
+  if (!blacklistedEmailsRegex) {
+    return false;
+  }
 
   if (Array.isArray(email)) {
-    return email.some((e) =>
-      new RegExp(blacklistedEmails.join("|"), "i").test(e),
-    );
+    return email.some((e) => blacklistedEmailsRegex.test(e));
   }
 
-  return new RegExp(blacklistedEmails.join("|"), "i").test(email);
+  return blacklistedEmailsRegex.test(email);
 };
