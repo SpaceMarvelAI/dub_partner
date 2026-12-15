@@ -1,0 +1,16 @@
+.gitignore
+apps/web/.env.example
+apps/web/app/app.dub.co/(dashboard)/[slug]/links/[...link]/page-client.tsx
+apps/web/app/layout.tsx
+apps/web/lib/api/links/process-link.ts
+apps/web/lib/auth/options.ts
+apps/web/lib/edge-config/is-blacklisted-domain.ts
+apps/web/lib/edge-config/update.ts
+apps/web/lib/middleware/workspaces.ts
+apps/web/lib/storage.ts
+apps/web/lib/stripe/index.ts
+apps/web/lib/upstash/vector.ts
+apps/web/prisma/schema/workspace.prisma
+apps/web/ui/modals/link-builder/index.tsx
+apps/web/vercel.json
+packages/utils/src/constants/main.ts

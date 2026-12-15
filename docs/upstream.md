@@ -3,8 +3,8 @@
 This fork tracks [dubinc/dub](https://github.com/dubinc/dub). This file records the
 fork point and how to measure drift. (DP-16.1)
 
-The merge cadence, owners and the handling of each conflict-prone file are DP-16.3
-and are not settled here.
+The merge cadence and the disposition of each conflict-prone file are settled below
+(DP-16.3). One thing is deliberately left open: the named owner, marked `TODO(owner)`.
 
 ## Remotes
 
@@ -106,3 +106,141 @@ Two of these carry most of the risk and are already named elsewhere in the backl
 
 `apps/web/vercel.json` will keep conflicting until the cron schedules live in
 EventBridge (DP-2.2) rather than in a file only Vercel reads.
+
+---
+
+# Merge cadence and per-file disposition (DP-16.3)
+
+## The finding that sets the strategy
+
+**Upstream has deleted the entire partner / affiliate platform.** It is not a
+refactor and not a move — there is no file of those names anywhere in
+`upstream/main`.
+
+| | Commit |
+| --- | --- |
+| Commit | `751c363fa0ef21aded685a63570a5e5744815efc` |
+| Subject | Simplify Dub (#4783) |
+| Date | 2026-10-26, six weeks after our fork point |
+| Scale | 2,977 files changed, 1,686 insertions, **373,626 deletions**, 2,546 files deleted |
+| In `upstream/main`? | Yes — it is an ancestor of the current tip |
+
+Measured across the two trees:
+
+| Paths matching `partner`/`program` | `HEAD` | `upstream/main` |
+| --- | --- | --- |
+| Files | 1,140 | **0** |
+| `(ee)` paths | 979 | 227 |
+| `prisma/schema/*.prisma` | 37 | 18 |
+
+`program.prisma` and the rest of the partner schema are gone upstream.
+
+**Consequence: `git merge upstream/main` must never be run on this repo.** It would
+delete the partner portal, the program model and the payout engine — which is to say,
+the product. Ten of the twenty-six files flagged as conflict-prone are not merge
+conflicts at all; they are modify/delete conflicts where our edits have nowhere to land.
+
+This also reframes DP-16 itself. We are no longer a fork that tracks upstream. We are a
+hard fork of a feature set upstream has abandoned, and the question is no longer "how do
+we merge cheaply" but "how do we keep harvesting upstream's fixes to the parts we still
+share".
+
+## Cadence
+
+Owner: `TODO(owner)` — DP-16.3 is not closed until a name is here.
+
+1. **Never merge `upstream/main` wholesale.** No `git merge`, no `git rebase` onto it.
+   The 1,653-commit gap is not a backlog to burn down; most of it is the removal of our
+   own product and the churn that followed it.
+2. **Monthly, cherry-pick only.** Review upstream commits that touch the sixteen files
+   we still share (listed below) plus `packages/*`. Cherry-pick security and correctness
+   fixes. Ignore everything else.
+   ```sh
+   git fetch upstream --no-tags main
+   git log --oneline 228c5f2d0d..upstream/main -- $(cat docs/upstream-shared-files.txt)
+   ```
+3. **Refresh the drift table** in this file at the same time, with the commands above.
+4. **Re-read this finding before any large upstream operation.** If someone proposes
+   "catching up with upstream", the answer is in the table above.
+
+## Disposition of the 26 both-sides files
+
+### Group 1 — our product, deleted upstream (10 files)
+
+Ours always wins. Never accept the deletion. These will appear as modify/delete
+conflicts in any cherry-pick that strays near them, which is itself the signal that the
+cherry-pick is too broad.
+
+```
+apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/partners/partners-table.tsx
+apps/web/lib/api/partner-profile/get-partner-for-program.ts
+apps/web/lib/api/partners/create-and-enroll-partner.ts
+apps/web/lib/edge-config/get-partner-feature-flags.ts
+apps/web/lib/fetchers/get-program-slugs.ts
+apps/web/lib/middleware/utils/get-default-partner.ts
+apps/web/lib/zod/schemas/programs.ts
+apps/web/prisma/schema/program.prisma
+apps/web/ui/partners/partner-info-cards.tsx
+apps/web/ui/program-marketplace/utils/default-exports.ts
+```
+
+### Group 2 — ours wins, trivial to re-apply (6 files)
+
+Small, self-contained edits. If a cherry-pick conflicts here, take theirs and re-apply
+ours by hand; it is a one-line job each time.
+
+| File | Our change | Why |
+| --- | --- | --- |
+| `.gitignore` | `+.gstack/` | Append-only; conflicts are cosmetic |
+| `apps/web/app/layout.tsx` | `<body suppressHydrationWarning>` | One attribute |
+| `apps/web/lib/stripe/index.ts` | `\|\| "sk_test_placeholder"` fallback | Lets the app boot without Stripe configured |
+| `apps/web/lib/upstash/vector.ts` | placeholder URL and token | Same reason |
+| `apps/web/app/app.dub.co/(dashboard)/[slug]/links/[...link]/page-client.tsx` | renders `<LinkBuilderReferralCode />` | Call site for a component that is ours only |
+| `apps/web/ui/modals/link-builder/index.tsx` | renders `<LinkBuilderReferralCode />` | Second call site for the same component |
+
+The two Stripe and Upstash fallbacks are a smell, not a feature: they trade a loud boot
+failure for a silent misconfiguration. Fold them into a single startup env check under
+DP-16.2 rather than carrying them forever.
+
+### Group 3 — genuine manual merge (8 files)
+
+Ours is substantive and upstream is still active in the same file. Read both sides.
+
+| File | Our change | Backlog |
+| --- | --- | --- |
+| `apps/web/.env.example` | +32 lines of our env vars | Union-merge; ours documents our deployment |
+| `apps/web/lib/api/links/process-link.ts` | Safe Browsing hook, 10 lines | DP-4.1 |
+| `apps/web/lib/auth/options.ts` | +48 lines | DP-7.1 and DP-18.1 will touch it again |
+| `apps/web/lib/edge-config/is-blacklisted-domain.ts` | Redis-backed store | DP-5.1 |
+| `apps/web/lib/edge-config/update.ts` | Redis-backed store | DP-5.1 |
+| `apps/web/lib/middleware/workspaces.ts` | +30 lines | — |
+| `apps/web/lib/storage.ts` | `STORAGE_REGION` override for real S3 | Upstream changed 136 lines here |
+| `apps/web/prisma/schema/workspace.prisma` | opened-up plan and quota defaults | DP-9.2 reverts ours |
+
+`lib/storage.ts` is the template for the rest: a one-line env-driven override with a
+comment explaining why, which merges cleanly against a heavily-changed upstream file.
+
+### Group 4 — should stop conflicting (2 files)
+
+Both are scheduled to be fixed by other backlog items. Until then they conflict on
+every pass.
+
+| File | Our change | Fixed by |
+| --- | --- | --- |
+| `packages/utils/src/constants/main.ts` | hostname and domain constants edited in place | DP-16.2 — move to env/config |
+| `apps/web/vercel.json` | removed the PlanetScale backup cron | DP-2.2 — schedules move to EventBridge; upstream still ships this file |
+
+## The sixteen files we still share
+
+Written to `docs/upstream-shared-files.txt` so the cherry-pick command above can read
+it. These are the only paths where upstream work can still apply to us.
+
+Measured 2026-12-15, this is what the cadence buys:
+
+| | Commits to review |
+| --- | --- |
+| `228c5f2d0d..upstream/main` (everything) | 1,653 |
+| Restricted to the sixteen shared files | **47** |
+
+Forty-seven commits is a reviewable monthly queue. Sixteen hundred is not, and most of
+it is the removal of our own product.
