@@ -27,13 +27,13 @@ git fetch upstream --no-tags main
 
 ## Fork point
 
-| | |
-| --- | --- |
-| Commit | `228c5f2d0d9fe58f614a1e28a91bf972b13ab539` |
-| Date | 2026-09-14 |
-| Author | Steven Tey |
-| Subject | improve partner link dropdown |
-| Upstream branch | `main` |
+|                 |                                            |
+| --------------- | ------------------------------------------ |
+| Commit          | `228c5f2d0d9fe58f614a1e28a91bf972b13ab539` |
+| Date            | 2026-09-14                                 |
+| Author          | Steven Tey                                 |
+| Subject         | improve partner link dropdown              |
+| Upstream branch | `main`                                     |
 
 This is the merge base of our work and `upstream/main`, not a commit we chose: it is
 what `git merge-base HEAD upstream/main` returns. It is recorded here so that drift can
@@ -44,13 +44,13 @@ move the computed merge base.
 
 Measured 2026-12-15, with `HEAD` at `feat/productionization-p0`:
 
-| | Count |
-| --- | --- |
-| Our commits since the fork point | 34 |
-| Upstream commits since the fork point | 1,653 |
-| Files we changed | 66 |
-| Files upstream changed | 2,888 |
-| **Files both sides changed** | **26** |
+|                                       | Count  |
+| ------------------------------------- | ------ |
+| Our commits since the fork point      | 34     |
+| Upstream commits since the fork point | 1,653  |
+| Files we changed                      | 66     |
+| Files upstream changed                | 2,888  |
+| **Files both sides changed**          | **26** |
 
 Three months of upstream work is unmerged. The 26 files below are the cost of the next
 merge — every one is a file we edited in place that upstream has also moved.
@@ -117,21 +117,21 @@ EventBridge (DP-2.2) rather than in a file only Vercel reads.
 refactor and not a move — there is no file of those names anywhere in
 `upstream/main`.
 
-| | Commit |
-| --- | --- |
-| Commit | `751c363fa0ef21aded685a63570a5e5744815efc` |
-| Subject | Simplify Dub (#4783) |
-| Date | 2026-10-26, six weeks after our fork point |
-| Scale | 2,977 files changed, 1,686 insertions, **373,626 deletions**, 2,546 files deleted |
-| In `upstream/main`? | Yes — it is an ancestor of the current tip |
+|                     | Commit                                                                            |
+| ------------------- | --------------------------------------------------------------------------------- |
+| Commit              | `751c363fa0ef21aded685a63570a5e5744815efc`                                        |
+| Subject             | Simplify Dub (#4783)                                                              |
+| Date                | 2026-10-26, six weeks after our fork point                                        |
+| Scale               | 2,977 files changed, 1,686 insertions, **373,626 deletions**, 2,546 files deleted |
+| In `upstream/main`? | Yes — it is an ancestor of the current tip                                        |
 
 Measured across the two trees:
 
 | Paths matching `partner`/`program` | `HEAD` | `upstream/main` |
-| --- | --- | --- |
-| Files | 1,140 | **0** |
-| `(ee)` paths | 979 | 227 |
-| `prisma/schema/*.prisma` | 37 | 18 |
+| ---------------------------------- | ------ | --------------- |
+| Files                              | 1,140  | **0**           |
+| `(ee)` paths                       | 979    | 227             |
+| `prisma/schema/*.prisma`           | 37     | 18              |
 
 `program.prisma` and the rest of the partner schema are gone upstream.
 
@@ -189,15 +189,15 @@ apps/web/ui/program-marketplace/utils/default-exports.ts
 Small, self-contained edits. If a cherry-pick conflicts here, take theirs and re-apply
 ours by hand; it is a one-line job each time.
 
-| File | Our change | Why |
-| --- | --- | --- |
-| `.gitignore` | `+.gstack/` | Append-only; conflicts are cosmetic |
-| `apps/web/app/layout.tsx` | `<body suppressHydrationWarning>` | One attribute |
-| `apps/web/lib/stripe/index.ts` | `\|\| "sk_test_placeholder"` fallback | Lets the app boot without Stripe configured |
-| `apps/web/lib/upstash/vector.ts` | placeholder URL and token | Same reason |
-| `apps/web/app/app.dub.co/(dashboard)/[slug]/links/[...link]/page-client.tsx` | renders `<LinkBuilderReferralCode />` | Call site for a component that is ours only |
-| `apps/web/ui/modals/link-builder/index.tsx` | renders `<LinkBuilderReferralCode />` | Second call site for the same component |
-| `apps/web/scripts/misc/trigger-sync-embeddings.ts` | publish target changed from `app.dub.co` to `APP_DOMAIN_WITH_NGROK` | DP-2.4. One line. Upstream has no reason to stop hardcoding its own host, so expect this one every time |
+| File                                                                         | Our change                                                          | Why                                                                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `.gitignore`                                                                 | `+.gstack/`                                                         | Append-only; conflicts are cosmetic                                                                     |
+| `apps/web/app/layout.tsx`                                                    | `<body suppressHydrationWarning>`                                   | One attribute                                                                                           |
+| `apps/web/lib/stripe/index.ts`                                               | `\|\| "sk_test_placeholder"` fallback                               | Lets the app boot without Stripe configured                                                             |
+| `apps/web/lib/upstash/vector.ts`                                             | placeholder URL and token                                           | Same reason                                                                                             |
+| `apps/web/app/app.dub.co/(dashboard)/[slug]/links/[...link]/page-client.tsx` | renders `<LinkBuilderReferralCode />`                               | Call site for a component that is ours only                                                             |
+| `apps/web/ui/modals/link-builder/index.tsx`                                  | renders `<LinkBuilderReferralCode />`                               | Second call site for the same component                                                                 |
+| `apps/web/scripts/misc/trigger-sync-embeddings.ts`                           | publish target changed from `app.dub.co` to `APP_DOMAIN_WITH_NGROK` | DP-2.4. One line. Upstream has no reason to stop hardcoding its own host, so expect this one every time |
 
 The two Stripe and Upstash fallbacks are a smell, not a feature: they trade a loud boot
 failure for a silent misconfiguration. Fold them into a single startup env check under
@@ -207,16 +207,16 @@ DP-16.2 rather than carrying them forever.
 
 Ours is substantive and upstream is still active in the same file. Read both sides.
 
-| File | Our change | Backlog |
-| --- | --- | --- |
-| `apps/web/.env.example` | +32 lines of our env vars | Union-merge; ours documents our deployment |
-| `apps/web/lib/api/links/process-link.ts` | Safe Browsing hook, 10 lines | DP-4.1 |
-| `apps/web/lib/auth/options.ts` | +48 lines | DP-7.1 and DP-18.1 will touch it again |
-| `apps/web/lib/edge-config/is-blacklisted-domain.ts` | Redis-backed store | DP-5.1 |
-| `apps/web/lib/edge-config/update.ts` | Redis-backed store | DP-5.1 |
-| `apps/web/lib/middleware/workspaces.ts` | +30 lines | — |
-| `apps/web/lib/storage.ts` | `STORAGE_REGION` override for real S3 | Upstream changed 136 lines here |
-| `apps/web/prisma/schema/workspace.prisma` | opened-up plan and quota defaults | DP-9.2 reverts ours |
+| File                                                | Our change                            | Backlog                                    |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------------ |
+| `apps/web/.env.example`                             | +32 lines of our env vars             | Union-merge; ours documents our deployment |
+| `apps/web/lib/api/links/process-link.ts`            | Safe Browsing hook, 10 lines          | DP-4.1                                     |
+| `apps/web/lib/auth/options.ts`                      | +48 lines                             | DP-7.1 and DP-18.1 will touch it again     |
+| `apps/web/lib/edge-config/is-blacklisted-domain.ts` | Redis-backed store                    | DP-5.1                                     |
+| `apps/web/lib/edge-config/update.ts`                | Redis-backed store                    | DP-5.1                                     |
+| `apps/web/lib/middleware/workspaces.ts`             | +30 lines                             | —                                          |
+| `apps/web/lib/storage.ts`                           | `STORAGE_REGION` override for real S3 | Upstream changed 136 lines here            |
+| `apps/web/prisma/schema/workspace.prisma`           | opened-up plan and quota defaults     | DP-9.2 reverts ours                        |
 
 `lib/storage.ts` is the template for the rest: a one-line env-driven override with a
 comment explaining why, which merges cleanly against a heavily-changed upstream file.
@@ -226,10 +226,10 @@ comment explaining why, which merges cleanly against a heavily-changed upstream 
 Both are scheduled to be fixed by other backlog items. Until then they conflict on
 every pass.
 
-| File | Our change | Fixed by |
-| --- | --- | --- |
-| `packages/utils/src/constants/main.ts` | hostname and domain constants edited in place | DP-16.2 — move to env/config |
-| `apps/web/vercel.json` | removed the PlanetScale backup cron | DP-2.2 — schedules move to EventBridge; upstream still ships this file |
+| File                                   | Our change                                    | Fixed by                                                               |
+| -------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `packages/utils/src/constants/main.ts` | hostname and domain constants edited in place | DP-16.2 — move to env/config                                           |
+| `apps/web/vercel.json`                 | removed the PlanetScale backup cron           | DP-2.2 — schedules move to EventBridge; upstream still ships this file |
 
 ## The sixteen files we still share
 
@@ -238,10 +238,10 @@ it. These are the only paths where upstream work can still apply to us.
 
 Measured 2026-12-15, this is what the cadence buys:
 
-| | Commits to review |
-| --- | --- |
-| `228c5f2d0d..upstream/main` (everything) | 1,653 |
-| Restricted to the sixteen shared files | **47** |
+|                                          | Commits to review |
+| ---------------------------------------- | ----------------- |
+| `228c5f2d0d..upstream/main` (everything) | 1,653             |
+| Restricted to the sixteen shared files   | **47**            |
 
 Forty-seven commits is a reviewable monthly queue. Sixteen hundred is not, and most of
 it is the removal of our own product.

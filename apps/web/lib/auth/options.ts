@@ -1,5 +1,5 @@
-import { isBlacklistedEmail } from "@/lib/edge-config";
 import { isSignupEmailBlocked } from "@/lib/auth/is-signup-email-blocked";
+import { isBlacklistedEmail } from "@/lib/edge-config";
 import { jackson } from "@/lib/jackson";
 import { welcomeUserJob } from "@/lib/jobs/handlers/welcome-user-job";
 import { prisma } from "@/lib/prisma";

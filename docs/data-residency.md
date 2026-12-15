@@ -18,7 +18,7 @@ It commences **13 May 2027**, together with almost every other substantive oblig
   Central Government notifies a restriction. **No country has ever been notified.**
   There is no adequacy regime, no SCCs, no transfer-impact assessment.
 - **Rule 15** (DPDP Rules 2025) adds no general export condition. Its only hook is
-  about making data available to a *foreign State or State-controlled entity*. No
+  about making data available to a _foreign State or State-controlled entity_. No
   order under it has been issued.
 - **Rule 13(4)** is the real localisation power, but it binds only **Significant Data
   Fiduciaries** on categories the government specifies. No SDF has been notified and
@@ -32,16 +32,16 @@ least urgent part of DP-14.
 
 ### What does bite, and is location-agnostic
 
-| Obligation | Source | Note |
-| --- | --- | --- |
-| Lawful basis | s.4, s.7 | **See §4 — this is the real problem** |
-| Notice | s.5 + Rule 3 | Rule 3 does **not** require a retention period, contrary to many summaries |
-| **Minimum 1-year log retention** | **Rule 8(3)** | Personal data, *traffic data and logs*. Cuts directly against aggressive deletion |
-| 1-year log retention (security) | Rule 6(1)(e) | Separate, same effect |
-| **DPA with every processor** | **Rule 6(1)(f) + s.8(2)** | Statutory, not best practice. Affects every vendor in §2 |
-| Breach notification | s.8(6) + Rule 7 | **Stricter than GDPR**: no risk threshold, every breach, every affected person, "without delay" + 72h detail |
-| Published contact + grievance | s.8(9) + Rule 9, s.13 + Rule 14(3) | 90-day response limit |
-| DPO | s.10(2)(a) | **Only for Significant Data Fiduciaries. We are not one.** |
+| Obligation                       | Source                             | Note                                                                                                         |
+| -------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Lawful basis                     | s.4, s.7                           | **See §4 — this is the real problem**                                                                        |
+| Notice                           | s.5 + Rule 3                       | Rule 3 does **not** require a retention period, contrary to many summaries                                   |
+| **Minimum 1-year log retention** | **Rule 8(3)**                      | Personal data, _traffic data and logs_. Cuts directly against aggressive deletion                            |
+| 1-year log retention (security)  | Rule 6(1)(e)                       | Separate, same effect                                                                                        |
+| **DPA with every processor**     | **Rule 6(1)(f) + s.8(2)**          | Statutory, not best practice. Affects every vendor in §2                                                     |
+| Breach notification              | s.8(6) + Rule 7                    | **Stricter than GDPR**: no risk threshold, every breach, every affected person, "without delay" + 72h detail |
+| Published contact + grievance    | s.8(9) + Rule 9, s.13 + Rule 14(3) | 90-day response limit                                                                                        |
+| DPO                              | s.10(2)(a)                         | **Only for Significant Data Fiduciaries. We are not one.**                                                   |
 
 Territorial scope is s.3(b): processing outside India is in scope anyway when offering
 goods or services to people in India. Moving region does not move us out of scope.
@@ -50,15 +50,15 @@ goods or services to people in India. Moving region does not move us out of scop
 
 ## 2. Where each data-holding service sits
 
-| Service | Holds | Configured region | India region available? | Migration |
-| --- | --- | --- | --- | --- |
-| **AWS RDS / S3 / ALB / EventBridge** | The database, everything | **ap-south-1** | Yes, in use | n/a |
-| **Tinybird** | Click, lead, sale, audit and API-log events | `api.us-east.aws.tinybird.co` (dev-confirmed, **prod unverified**) | **NO** — 10 regions, none in India | New workspace + S3-sink backfill. No in-place move |
-| **Upstash QStash** | Job and webhook payloads | `qstash-us-east-1.upstash.io` (dev-confirmed via `QSTASH_URL`, **prod unverified**) | **NO** — EU and US only | None. Hardest blocker |
-| **Upstash Redis** | Link cache, rate limits, blocklists | localhost shim in dev, **prod unverified** | **YES** — ap-south-1 is a valid primary | Primary-region move undocumented; new DB + restore |
-| **Resend** | Email content, logs, webhook payloads | not configured (SMTP used instead) | **NO** — and region controls *sending only*; **all stored data is US-only** | None possible. A $50/mo add-on can disable content storage |
-| **Axiom** | Request logs | unset | **NO** — US East / EU Central only | None. Dataset region immutable |
-| **Google Safe Browsing** | Destination URLs | single global endpoint | **NO** — no regional endpoints | n/a (stateless) |
+| Service                              | Holds                                       | Configured region                                                                   | India region available?                                                     | Migration                                                  |
+| ------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **AWS RDS / S3 / ALB / EventBridge** | The database, everything                    | **ap-south-1**                                                                      | Yes, in use                                                                 | n/a                                                        |
+| **Tinybird**                         | Click, lead, sale, audit and API-log events | `api.us-east.aws.tinybird.co` (dev-confirmed, **prod unverified**)                  | **NO** — 10 regions, none in India                                          | New workspace + S3-sink backfill. No in-place move         |
+| **Upstash QStash**                   | Job and webhook payloads                    | `qstash-us-east-1.upstash.io` (dev-confirmed via `QSTASH_URL`, **prod unverified**) | **NO** — EU and US only                                                     | None. Hardest blocker                                      |
+| **Upstash Redis**                    | Link cache, rate limits, blocklists         | localhost shim in dev, **prod unverified**                                          | **YES** — ap-south-1 is a valid primary                                     | Primary-region move undocumented; new DB + restore         |
+| **Resend**                           | Email content, logs, webhook payloads       | not configured (SMTP used instead)                                                  | **NO** — and region controls _sending only_; **all stored data is US-only** | None possible. A $50/mo add-on can disable content storage |
+| **Axiom**                            | Request logs                                | unset                                                                               | **NO** — US East / EU Central only                                          | None. Dataset region immutable                             |
+| **Google Safe Browsing**             | Destination URLs                            | single global endpoint                                                              | **NO** — no regional endpoints                                              | n/a (stateless)                                            |
 
 **Correction (2026-12-15).** An earlier draft of this section said QStash was "pinned
 in application code" and that production reached us-east-1 "whether or not the variable
@@ -111,12 +111,12 @@ privacy. Worth its own backlog row.
 
 ### What does carry real personal data
 
-| Path | Data | Where |
-| --- | --- | --- |
-| **Audit logs** | **Real visitor/user IP** (`x-forwarded-for`), user-agent, actor name | Tinybird, 1-year TTL |
-| **API logs** | **Full request and response bodies** — customer and partner **email and name** for `/customers`, `/partners`, `/track/*` | Tinybird, 90-day TTL |
-| Webhooks / postbacks | Customer email, name, click data | Arbitrary customer-configured URLs |
-| SMTP | Recipient email, name, magic links, payout amounts | Relay unknown |
+| Path                 | Data                                                                                                                     | Where                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| **Audit logs**       | **Real visitor/user IP** (`x-forwarded-for`), user-agent, actor name                                                     | Tinybird, 1-year TTL               |
+| **API logs**         | **Full request and response bodies** — customer and partner **email and name** for `/customers`, `/partners`, `/track/*` | Tinybird, 90-day TTL               |
+| Webhooks / postbacks | Customer email, name, click data                                                                                         | Arbitrary customer-configured URLs |
+| SMTP                 | Recipient email, name, magic links, payout amounts                                                                       | Relay unknown                      |
 
 **API-log masking does not cover PII.** `lib/api-logs/mask-sensitive-fields.ts` masks
 tokens and secrets; `email` and `name` are never masked. This is the single largest
@@ -142,6 +142,7 @@ are". They belong with DP-15 (rebrand), and they are more urgent than logos.
 legitimate-interests ground.** This is the largest divergence from GDPR Art 6(1)(f).
 
 A person who clicks a short link:
+
 - is a **Data Principal** (s.2(j)) — no contract, account or relationship required;
 - has given no consent, so s.4(1)(a) is unavailable;
 - is not covered by any of s.7(b)–(i), which are State, legal, medical and employment
@@ -154,6 +155,7 @@ data to a merchant. **Do not rely on s.7(a) for third-party click telemetry with
 counsel.**
 
 The Rules then break down for non-users:
+
 - **Rule 7(1)** requires breach notice "through her user account or any mode of
   communication registered by her". A click-logged third party has neither, and the
   Rules provide no substitute — no public notice, no Board-authorised alternative.
@@ -163,7 +165,7 @@ The Rules then break down for non-users:
 **Is an IP address personal data under DPDP?** Genuinely ambiguous, and more so than
 under GDPR. DPDP s.2(t) says "data about an individual who is identifiable by or in
 relation to such data" — it names no online identifiers, has no recitals, no
-*Breyer*-style "means reasonably likely" test, and no case law. Design as though it is;
+_Breyer_-style "means reasonably likely" test, and no case law. Design as though it is;
 do not build an argument that depends on it not being.
 
 **The practical consequence here is unusually favourable:** because click events record
