@@ -184,7 +184,7 @@ apps/web/ui/partners/partner-info-cards.tsx
 apps/web/ui/program-marketplace/utils/default-exports.ts
 ```
 
-### Group 2 — ours wins, trivial to re-apply (6 files)
+### Group 2 — ours wins, trivial to re-apply (7 files)
 
 Small, self-contained edits. If a cherry-pick conflicts here, take theirs and re-apply
 ours by hand; it is a one-line job each time.
@@ -197,6 +197,7 @@ ours by hand; it is a one-line job each time.
 | `apps/web/lib/upstash/vector.ts` | placeholder URL and token | Same reason |
 | `apps/web/app/app.dub.co/(dashboard)/[slug]/links/[...link]/page-client.tsx` | renders `<LinkBuilderReferralCode />` | Call site for a component that is ours only |
 | `apps/web/ui/modals/link-builder/index.tsx` | renders `<LinkBuilderReferralCode />` | Second call site for the same component |
+| `apps/web/scripts/misc/trigger-sync-embeddings.ts` | publish target changed from `app.dub.co` to `APP_DOMAIN_WITH_NGROK` | DP-2.4. One line. Upstream has no reason to stop hardcoding its own host, so expect this one every time |
 
 The two Stripe and Upstash fallbacks are a smell, not a feature: they trade a loud boot
 failure for a silent misconfiguration. Fold them into a single startup env check under
