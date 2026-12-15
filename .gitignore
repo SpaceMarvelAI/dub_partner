@@ -19,9 +19,13 @@ dist/
 .pnpm-debug.log*
 
 # local env files
-.env*.local
-.env
-.env.dev
+# Match every .env variant (.env.bak-*, .env.save, .env.prod ...) so a
+# stray copy of a real env file can never be picked up by `git add -A`.
+# deploy/env/*.env holds deployment coordinates only, no secrets, and is
+# re-included below.
+.env*
+!.env.example
+!deploy/env/*.env
 
 # vercel
 .vercel
