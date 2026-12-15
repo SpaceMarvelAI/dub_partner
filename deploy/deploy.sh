@@ -16,6 +16,12 @@
 #   ./deploy/deploy.sh --env staging          # build + deploy to staging
 #   ./deploy/deploy.sh --rollback             # list deployable image tags
 #   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
+#   ./deploy/deploy.sh --ref <git-ref>        # build a committed ref, not the tree
+#
+# --ref builds exactly what is committed at that ref (a branch, tag or sha),
+# via `git archive`, instead of the working tree. Use it for anything that has
+# to be reproducible — a release, a rollback-to-source, a CI build. See the
+# note above the packaging step for why the working tree is still the default.
 #
 # Every build is pushed under a unique, immutable tag as well as :latest, and
 # the container is started from that exact tag — never from :latest. That is
@@ -28,8 +34,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENVIRONMENT="production"
 ROLLBACK_TAG=""
 ROLLBACK_MODE=false
+SOURCE_REF=""
 while [ $# -gt 0 ]; do
   case "$1" in
+    --ref)
+      SOURCE_REF="${2:-}"
+      [ -z "$SOURCE_REF" ] && { echo "--ref needs a git ref (branch, tag or sha)"; exit 1; }
+      shift 2
+      ;;
     --env)
       ENVIRONMENT="${2:-}"
       [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (production|staging)"; exit 1; }
@@ -64,12 +76,24 @@ SSH_KEY="${SSH_KEY:-$HOME/.ssh/dub-partner-deploy-key.pem}"
 
 IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
 
-# Immutable tag for this build. The source packaged below is the WORKING TREE,
-# not a commit, so the git sha alone would be a lie — the timestamp is what
-# actually identifies the build, and -dirty records that the tree had
-# uncommitted edits when it was built.
-GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
-git -C "$REPO_ROOT" diff --quiet 2>/dev/null || GIT_SHA="${GIT_SHA}-dirty"
+# Immutable tag for this build.
+#
+# Without --ref the source packaged below is the WORKING TREE, not a commit, so
+# the git sha alone would be a lie — the timestamp is what actually identifies
+# the build, and -dirty records that the tree had uncommitted edits when it was
+# built.
+#
+# With --ref the source IS exactly that commit, so the sha is the truth and
+# never carries -dirty: the working tree is not consulted at all (DP-10.5).
+if [ -n "$SOURCE_REF" ]; then
+  if ! GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short --verify "${SOURCE_REF}^{commit}" 2>/dev/null)"; then
+    echo "✗ --ref '${SOURCE_REF}' is not a commit in this repository"; exit 1
+  fi
+  echo "    source: committed ref ${SOURCE_REF} (${GIT_SHA}) — working tree ignored"
+else
+  GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
+  git -C "$REPO_ROOT" diff --quiet 2>/dev/null || GIT_SHA="${GIT_SHA}-dirty"
+fi
 IMAGE_TAG="$(date -u +%Y%m%d-%H%M%S)-${GIT_SHA}"
 
 step() { echo; echo "==> $1"; }
@@ -147,8 +171,19 @@ TMP_ZIP="$(mktemp -t dub-source-XXXX).zip"
 # every tracked file (read at its current on-disk content, uncommitted edits
 # included) plus untracked-but-not-gitignored files — .env is gitignored, so
 # this is as safe against secret leaks as `git archive` was.
+#
+# DP-10.5: --ref overrides that and packages `git archive <ref>` instead, for
+# builds that have to be reproducible. The auto-commit hazard above does not
+# apply there, because the operator named the commit explicitly rather than
+# relying on HEAD being current.
 rm -f "$TMP_ZIP"
-git ls-files -z --cached --others --exclude-standard | xargs -0 zip -q "$TMP_ZIP"
+if [ -n "$SOURCE_REF" ]; then
+  # `git archive` reads the committed tree only; nothing on disk is consulted,
+  # so an uncommitted edit or a stray untracked file can never reach the build.
+  git -C "$REPO_ROOT" archive --format=zip -o "$TMP_ZIP" "$GIT_SHA"
+else
+  git ls-files -z --cached --others --exclude-standard | xargs -0 zip -q "$TMP_ZIP"
+fi
 # deploy/Dockerfile, .dockerignore, buildspec.yml are tracked in the repo but
 # CodeBuild's source.zip needs them at the ZIP ROOT, not under deploy/.
 TMP_INJECT="$(mktemp -d)"
