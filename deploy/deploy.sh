@@ -14,6 +14,7 @@
 # Usage:
 #   ./deploy/deploy.sh                        # build + deploy to production
 #   ./deploy/deploy.sh --env staging          # build + deploy to staging
+#   ./deploy/deploy.sh --env dev              # build + deploy to the dub-dev EC2
 #   ./deploy/deploy.sh --rollback             # list deployable image tags
 #   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
 #
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --env)
       ENVIRONMENT="${2:-}"
-      [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (production|staging)"; exit 1; }
+      [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (dev|staging|production)"; exit 1; }
       shift 2
       ;;
     --rollback)
@@ -189,6 +190,7 @@ step "[4/5] Deploying ${IMAGE_TAG} to ${EC2_HOST} (${ENVIRONMENT})"
 # human (it can be destructive), never auto-run here against production.
 ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" bash -s <<REMOTE
   set -euo pipefail
+  [ -f /home/${EC2_USER}/.env ] || { echo "✗ /home/${EC2_USER}/.env is missing on ${EC2_HOST} - provision it before deploying"; exit 1; }
   aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
   docker pull ${IMAGE_URI}:${IMAGE_TAG}
   # Dangling layers only (-f, not -af): `docker image prune -af` deletes every
@@ -208,25 +210,29 @@ ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" 
 REMOTE
 
 # ---- 5. health check ----
-# Goes through the real public domain (DNS -> ALB -> target group -> app),
-# not http://$EC2_HOST:3000 directly — affiliate-ec2-sg only allows port
-# 3000 inbound from the ALB's security group, so a direct check from an
-# external machine (anyone actually running this script) always times out
-# regardless of whether the deploy succeeded. This also verifies the whole
+# Goes through the environment's public URL (DNS -> ALB -> app), not
+# http://$EC2_HOST:3000 directly: the EC2 security group only allows the app
+# port from the ALB, so a direct check from an external machine always times
+# out regardless of whether the deploy succeeded. This also verifies the whole
 # path real users hit, not just "is the container up".
-# The workspace dashboard host. /api/health sits under /api/ so it bypasses
-# hostname routing and any of the four hosts would answer, but checking the
-# dashboard host is what proves the path real users take.
-LIVE_URL="https://partners.spacemarvel.com"
-step "[5/5] Health check"
-sleep 5
-if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
-  echo
-  echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — ${IMAGE_TAG} live at: ${LIVE_URL}\033[0m"
-else
-  echo
-  echo -e "\033[1;31m✗ DEPLOYMENT FAILED — ${LIVE_URL}/api/health did not respond\033[0m"
-  echo "  Check:    ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
-  echo "  Roll back: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback   # lists previous tags"
-  exit 1
-fi
+# LIVE_URL comes from deploy/env/<environment>.env. Leave it empty on a host
+# without a public URL (e.g. a freshly provisioned dev instance) to skip.
+case "${LIVE_URL:-}" in
+  ""|TODO*)
+    step "[5/5] Health check skipped (no LIVE_URL configured for ${ENVIRONMENT})"
+    ;;
+  *)
+    step "[5/5] Health check"
+    sleep 5
+    if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
+      echo
+      echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — ${IMAGE_TAG} live at: ${LIVE_URL}\033[0m"
+    else
+      echo
+      echo -e "\033[1;31m✗ DEPLOYMENT FAILED — ${LIVE_URL}/api/health did not respond\033[0m"
+      echo "  Check:    ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
+      echo "  Roll back: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback   # lists previous tags"
+      exit 1
+    fi
+    ;;
+esac
