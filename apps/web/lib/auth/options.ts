@@ -31,6 +31,7 @@ import {
   incrementLoginAttempts,
 } from "./lock-account";
 import { validatePassword } from "./password";
+import { spaceMarvelProvider } from "./spacemarvel-oidc";
 import { SSO_LOGIN_PROGRAMS } from "./sso-login-programs";
 import { trackDubLead } from "./track-dub-lead";
 
@@ -134,6 +135,8 @@ export const authOptions: NextAuthOptions = {
       issuer: "https://github.com/login/oauth",
       allowDangerousEmailAccountLinking: true,
     }),
+    // SpaceMarvel dashboard SSO (OIDC). Only registered when configured.
+    ...(spaceMarvelProvider ? [spaceMarvelProvider] : []),
     {
       id: "saml",
       name: "BoxyHQ",
@@ -420,6 +423,9 @@ export const authOptions: NextAuthOptions = {
         !isAdminImpersonation &&
         account?.provider !== "saml" &&
         account?.provider !== "saml-idp" &&
+        // The SpaceMarvel dashboard is the identity provider for our own
+        // products, so a workspace SAML policy must not block it.
+        account?.provider !== "spacemarvel" &&
         account?.provider !== "credentials" // for credentials, we do the check in the CredentialsProvider
       ) {
         const ssoEnforced = await isSamlEnforcedForEmailDomain(user.email);
