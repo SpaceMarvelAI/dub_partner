@@ -2,6 +2,7 @@ import "dotenv-flow/config";
 
 import { qstash } from "@/lib/cron";
 import { crawlSitemapUrls } from "@/lib/sitemaps/import-tracked-sitemaps";
+import { APP_DOMAIN_WITH_NGROK } from "@dub/utils";
 
 const DOCS_SITEMAP_URL = "https://dub.co/docs/sitemap.xml";
 const FLOW_CONTROL_KEY = "sync-docs-embeddings";
@@ -26,7 +27,11 @@ async function main() {
     const normalizedUrl = new URL(url).toString();
 
     const response = await qstash.publishJSON({
-      url: "https://app.dub.co/api/ai/sync-embeddings",
+      // DP-2.4: was hardcoded to https://app.dub.co, which published this
+      // fan-out — and our CRON_SECRET in the Authorization header — to Dub's
+      // production app rather than ours. Every other publishJSON call site in
+      // the codebase already builds its URL from APP_DOMAIN_WITH_NGROK.
+      url: `${APP_DOMAIN_WITH_NGROK}/api/ai/sync-embeddings`,
       method: "POST",
       headers: { Authorization: `Bearer ${secret}` },
       body: { url: normalizedUrl },
