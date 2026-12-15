@@ -37,6 +37,10 @@ Cookies involved:
 
 No tokens are put in the URL.
 
+Deployment note: NextAuth's session cookie is host-only unless a cookie domain
+is configured (the existing config only sets `.dub.co` on Vercel). Keep the app
+and its API on the same host, or configure a shared cookie domain separately.
+
 ## Dashboard-side client registration
 
 The dashboard ships a management command for this exact app
@@ -111,7 +115,7 @@ protocol-relative URLs fall back to `/`.
 ## Security notes
 
 - The client secret is read server-side only and never sent to the browser.
-- PKCE + state are enforced (`checks: ["pkce", "state"]`).
+- PKCE, state and nonce are enforced (`checks: ["pkce", "state", "nonce"]`).
 - The dashboard `sub` is stored as the provider account id. The first SSO login
   may link to an existing local user by email
   (`allowDangerousEmailAccountLinking`) because the dashboard has already

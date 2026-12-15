@@ -2,6 +2,7 @@ import {
   mapSpaceMarvelProfile,
   sanitizeReturnTo,
 } from "@/lib/auth/spacemarvel-oidc";
+import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("sanitizeReturnTo", () => {
@@ -126,7 +127,7 @@ describe("spaceMarvelProvider", () => {
       clientSecret: "client-secret",
       wellKnown: "https://dashboard.example/o/.well-known/openid-configuration",
       authorization: { params: { scope: "openid profile email" } },
-      checks: ["pkce", "state"],
+      checks: ["pkce", "state", "nonce"],
     });
   });
 
@@ -148,5 +149,69 @@ describe("spaceMarvelProvider", () => {
         "https://dashboard.example/custom/.well-known/openid-configuration",
       authorization: { params: { scope: "openid email offline_access" } },
     });
+  });
+});
+
+describe("GET /api/auth/sso/oidc/login", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  const configure = () => {
+    vi.stubEnv("SPACEMARVEL_OIDC_ISSUER", "https://dashboard.example/o");
+    vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_ID", "client-id");
+    vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_SECRET", "client-secret");
+    vi.resetModules();
+  };
+
+  it("returns 404 when SpaceMarvel SSO is not configured", async () => {
+    vi.stubEnv("SPACEMARVEL_OIDC_ISSUER", "");
+    vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_ID", "");
+    vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_SECRET", "");
+    vi.resetModules();
+
+    const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
+    const res = GET(
+      new NextRequest(
+        "http://localhost:8888/api/auth/sso/oidc/login?return_to=/links",
+      ),
+    );
+
+    expect(res.status).toBe(404);
+    await expect(res.json()).resolves.toEqual({
+      error: "SpaceMarvel SSO is not configured.",
+    });
+  });
+
+  it("redirects into NextAuth with a sanitized callbackUrl", async () => {
+    configure();
+
+    const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
+    const res = GET(
+      new NextRequest(
+        "http://localhost:8888/api/auth/sso/oidc/login?return_to=//evil.com",
+      ),
+    );
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "http://localhost:8888/api/auth/signin/spacemarvel?callbackUrl=%2F",
+    );
+  });
+
+  it("preserves a valid same-origin return_to", async () => {
+    configure();
+
+    const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
+    const res = GET(
+      new NextRequest(
+        "http://localhost:8888/api/auth/sso/oidc/login?return_to=%2Flinks%3Fpage%3D2",
+      ),
+    );
+
+    expect(res.headers.get("location")).toBe(
+      "http://localhost:8888/api/auth/signin/spacemarvel?callbackUrl=%2Flinks%3Fpage%3D2",
+    );
   });
 });

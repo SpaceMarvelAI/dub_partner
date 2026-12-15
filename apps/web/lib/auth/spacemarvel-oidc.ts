@@ -50,7 +50,8 @@ export const isSpaceMarvelOidcConfigured = Boolean(
  * email sign in through SpaceMarvel instead of getting "account not linked".
  */
 export function mapSpaceMarvelProfile(profile: SpaceMarvelProfile) {
-  const email = profile.email?.trim();
+  const email =
+    typeof profile.email === "string" ? profile.email.trim() : undefined;
 
   if (!email) {
     throw new Error(
@@ -113,7 +114,7 @@ export const spaceMarvelProvider: OAuthConfig<SpaceMarvelProfile> | null =
           params: { scope: SPACEMARVEL_OIDC_SCOPES },
         },
         idToken: true,
-        checks: ["pkce", "state"],
+        checks: ["pkce", "state", "nonce"],
         clientId,
         clientSecret,
         allowDangerousEmailAccountLinking: true,

@@ -1,4 +1,7 @@
-import { sanitizeReturnTo } from "@/lib/auth/spacemarvel-oidc";
+import {
+  isSpaceMarvelOidcConfigured,
+  sanitizeReturnTo,
+} from "@/lib/auth/spacemarvel-oidc";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -14,6 +17,13 @@ import { NextRequest, NextResponse } from "next/server";
  * runs the same in dev and production.
  */
 export function GET(req: NextRequest) {
+  if (!isSpaceMarvelOidcConfigured) {
+    return NextResponse.json(
+      { error: "SpaceMarvel SSO is not configured." },
+      { status: 404 },
+    );
+  }
+
   const returnTo = sanitizeReturnTo(req.nextUrl.searchParams.get("return_to"));
 
   const signInUrl = new URL("/api/auth/signin/spacemarvel", req.nextUrl.origin);
