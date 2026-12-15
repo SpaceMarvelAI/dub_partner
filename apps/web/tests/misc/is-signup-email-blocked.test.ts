@@ -1,13 +1,13 @@
 import { isSignupEmailBlocked } from "@/lib/auth/is-signup-email-blocked";
 import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-flags";
-import { prisma } from "@dub/prisma";
+import { prisma } from "@/lib/prisma";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/email/get-email-domain-block-flags", () => ({
   getEmailDomainBlockFlags: vi.fn(),
 }));
 
-vi.mock("@dub/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     partner: { findUnique: vi.fn() },
     programApplication: { findFirst: vi.fn() },

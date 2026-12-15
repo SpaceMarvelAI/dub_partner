@@ -1,5 +1,5 @@
 import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-flags";
-import { prisma } from "@dub/prisma";
+import { prisma } from "@/lib/prisma";
 
 /**
  * DP-7.2 — whether a BRAND-NEW signup on this address should be refused
