@@ -54,16 +54,24 @@ goods or services to people in India. Moving region does not move us out of scop
 | --- | --- | --- | --- | --- |
 | **AWS RDS / S3 / ALB / EventBridge** | The database, everything | **ap-south-1** | Yes, in use | n/a |
 | **Tinybird** | Click, lead, sale, audit and API-log events | `api.us-east.aws.tinybird.co` (dev-confirmed, **prod unverified**) | **NO** — 10 regions, none in India | New workspace + S3-sink backfill. No in-place move |
-| **Upstash QStash** | Job and webhook payloads | `qstash-us-east-1.upstash.io` — **hardcoded fallback in code** | **NO** — EU and US only | None. Hardest blocker |
+| **Upstash QStash** | Job and webhook payloads | `qstash-us-east-1.upstash.io` (dev-confirmed via `QSTASH_URL`, **prod unverified**) | **NO** — EU and US only | None. Hardest blocker |
 | **Upstash Redis** | Link cache, rate limits, blocklists | localhost shim in dev, **prod unverified** | **YES** — ap-south-1 is a valid primary | Primary-region move undocumented; new DB + restore |
 | **Resend** | Email content, logs, webhook payloads | not configured (SMTP used instead) | **NO** — and region controls *sending only*; **all stored data is US-only** | None possible. A $50/mo add-on can disable content storage |
 | **Axiom** | Request logs | unset | **NO** — US East / EU Central only | None. Dataset region immutable |
 | **Google Safe Browsing** | Destination URLs | single global endpoint | **NO** — no regional endpoints | n/a (stateless) |
 
-**QStash is pinned in application code, not config** — `lib/cron/index.ts:4` and `:17`,
-`lib/jobs/send-workflows.ts:10` all read
-`process.env.QSTASH_URL || "https://qstash-us-east-1.upstash.io"`. Production reaches
-us-east-1 whether or not the variable is set.
+**Correction (2026-12-15).** An earlier draft of this section said QStash was "pinned
+in application code" and that production reached us-east-1 "whether or not the variable
+is set". Both were wrong. `lib/cron/index.ts:4` and `:17` and
+`lib/jobs/send-workflows.ts:10` read
+`process.env.QSTASH_URL || "https://qstash-us-east-1.upstash.io"` — a **fallback**, which
+applies only when `QSTASH_URL` is unset. The variable is set in `apps/web/.env` on the
+development box, so the region is configuration, not code.
+
+That does not change the conclusion, only the reason for it. Upstash publishes **no India
+QStash region at any tier**, so `QSTASH_URL` is freely settable and there is nothing to
+set it to. QStash remains the one service on this list with no migration path at all:
+every other row has an answer, even an expensive one.
 
 Operational note: **ap-south-1 ships lower default service quotas** than most regions
 (20 DB instances vs 40, 20 subnet groups vs 50). Raise them before a migration, not
