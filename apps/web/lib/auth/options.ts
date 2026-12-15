@@ -1,4 +1,5 @@
 import { isBlacklistedEmail } from "@/lib/edge-config";
+import { isSignupEmailBlocked } from "@/lib/auth/is-signup-email-blocked";
 import { jackson } from "@/lib/jackson";
 import { welcomeUserJob } from "@/lib/jobs/handlers/welcome-user-job";
 import { prisma } from "@/lib/prisma";
@@ -435,6 +436,13 @@ export const authOptions: NextAuthOptions = {
           select: { id: true, name: true, image: true },
         });
         if (!userExists || !profile) {
+          // DP-7.2: a brand-new OAuth signup gets the same disposable- and
+          // blocked-domain check the OTP path applies in lib/actions/send-otp.ts.
+          // Guarded on !userExists so an existing account whose domain has since
+          // been listed keeps working — this blocks registration, not login.
+          if (!userExists && (await isSignupEmailBlocked(user.email))) {
+            return false;
+          }
           return true;
         }
         // if the user already exists via email,
