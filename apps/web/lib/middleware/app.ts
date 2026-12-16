@@ -20,6 +20,7 @@ const isPublicPath = (path: string) =>
     "/share/",
     "/deeplink/",
     "/unsubscribe/",
+    "/report-abuse",
     "/auth/reset-password/",
   ].some((p) => path.startsWith(p));
 
