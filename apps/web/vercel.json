@@ -95,6 +95,14 @@
     {
       "path": "/api/cron/rewards/queue-custom-commissions",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/links/rescan",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/domains/blocklist-check",
+      "schedule": "30 6 * * *"
     }
   ],
   "functions": {

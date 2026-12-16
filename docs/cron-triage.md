@@ -17,7 +17,7 @@ Verdicts:
 - **NEEDS-DECISION** — would work, but only if a feature/credential we have not
   committed to is enabled. Harmless to leave unscheduled until then.
 
-**Totals: 16 KEEP · 5 DROP · 4 NEEDS-DECISION.**
+**Totals (before DP-4.2/DP-8.1 added rows 26-27, both KEEP): 16 KEEP · 5 DROP · 4 NEEDS-DECISION.**
 
 All route files below are relative to `apps/web/app/(ee)/api/cron/`.
 
@@ -48,6 +48,8 @@ All route files below are relative to `apps/web/app/(ee)/api/cron/`.
 | 23 | `/api/cron/queue/retry` | `* * * * *` | **KEEP** | `queue/retry/route.ts` → `lib/jobs/outbox.publishPendingJobs()` republishes jobs that failed to reach QStash at dispatch time. This is the safety net for *every* other QStash-backed job; arguably the single most important cron here. |
 | 24 | `/api/cron/campaigns/queue-scheduled` | `* * * * *` | **KEEP** | `campaigns/queue-scheduled/route.ts` releases due marketing broadcasts and scheduled transactional workflows. Scheduled campaigns simply never send without it. |
 | 25 | `/api/cron/rewards/queue-custom-commissions` | `0 0 * * *` | **KEEP** | `rewards/queue-custom-commissions/route.ts` dispatches `create-custom-commission-job` for rewards due today. Partner-program core; QStash dedup keys make it safe to re-run. |
+| 26 | `/api/cron/links/rescan` | `0 * * * *` | **KEEP** | `links/rescan/route.ts` (DP-4.2) re-checks the stalest 1000 links against Safe Browsing and quarantines bad ones (DP-4.3). No-op without `GOOGLE_SAFE_BROWSING_API_KEY`. |
+| 27 | `/api/cron/domains/blocklist-check` | `30 6 * * *` | **KEEP** | `domains/blocklist-check/route.ts` (DP-8.1) checks every verified short domain against Safe Browsing and alerts on listing (DP-8.2). No-op without the API key. |
 
 ## Notes that affect scheduling
 

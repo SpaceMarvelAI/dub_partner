@@ -8,6 +8,9 @@ model Link {
   expiresAt       DateTime? // when the link expires – stored on Redis via ttl
   expiredUrl      String?   @db.Text // URL to redirect the user to when the link is expired
   disabledAt      DateTime? // when the link was disabled
+  quarantinedAt   DateTime? // when Safe Browsing flagged the destination (DP-4.3); visitors see an interstitial
+  quarantineReason String?  @db.VarChar(255) // comma-separated Safe Browsing threat types
+  lastScannedAt   DateTime? // last destination rescan (DP-4.2)
   password        String? // password to access the link
   trackConversion Boolean   @default(false) // whether to track conversions or not
   proxy           Boolean   @default(false) // Proxy to use custom OG tags (stored on redis) – if false, will use OG tags from target url
@@ -102,5 +105,6 @@ model Link {
   @@index([domain, createdAt]) // for bulk link deletion workflows (by domain) + deleting old short-lived links
   @@index(folderId) // used in /api/folders
   @@index(userId) // for relation to User table, used in /api/cron/cleanup/e2e-tests too
+  @@index(lastScannedAt) // DP-4.2 rescan cron picks the stalest links first
   @@index(partnerGroupDefaultLinkId)
 }

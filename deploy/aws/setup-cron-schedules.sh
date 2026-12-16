@@ -121,6 +121,8 @@ KEEP_PATHS=(
   /api/cron/queue/retry
   /api/cron/campaigns/queue-scheduled
   /api/cron/rewards/queue-custom-commissions
+  /api/cron/links/rescan
+  /api/cron/domains/blocklist-check
 )
 
 # DROP + NEEDS-DECISION, purely so an unclassified new cron stands out.
