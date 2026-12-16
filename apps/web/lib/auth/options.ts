@@ -446,11 +446,10 @@ export const authOptions: NextAuthOptions = {
             return false;
           }
           // DP-18.1 invite-only gate and DP-7.1 bulk-signup throttle, new accounts only
-          if (
-            !userExists &&
-            (!isEmailAllowedToSignup(user.email) ||
-              (await isSignupRateLimited(user.email)))
-          ) {
+          if (!userExists && !isEmailAllowedToSignup(user.email)) {
+            return "/waitlist"; // NextAuth redirects to a returned URL
+          }
+          if (!userExists && (await isSignupRateLimited(user.email))) {
             return false;
           }
           return true;
