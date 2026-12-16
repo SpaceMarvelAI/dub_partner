@@ -17,6 +17,13 @@ export default function DeleteAccountSection() {
             and their respective stats. This action cannot be undone - please
             proceed with caution.
           </p>
+          <p className="text-sm text-neutral-500">
+            Want a copy first?{" "}
+            <a href="/api/user/export" className="underline">
+              Download your data
+            </a>
+            .
+          </p>
         </div>
         <div className="border-b border-red-200" />
 
