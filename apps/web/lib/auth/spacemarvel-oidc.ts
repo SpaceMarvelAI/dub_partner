@@ -21,10 +21,23 @@ export interface SpaceMarvelProfile {
   email?: string;
   email_verified?: boolean;
   name?: string;
+  full_name?: string;
   given_name?: string;
   family_name?: string;
-  picture?: string;
-  [claim: string]: unknown;
+  picture?: string | null;
+  // Extended dashboard userinfo claims. Typed as unknown because some names
+  // collide with standard OIDC claims that have a different shape (address is
+  // an object in OIDC, a string in the dashboard), and NextAuth's Profile type
+  // must stay assignable to this interface.
+  phone?: unknown;
+  address?: unknown;
+  bio?: unknown;
+  employer?: unknown;
+  github_company?: unknown;
+  github_location?: unknown;
+  github_top_languages?: unknown;
+  theme?: unknown;
+  profile_slug?: unknown;
 }
 
 const issuer = process.env.SPACEMARVEL_OIDC_ISSUER?.replace(/\/+$/, "");
@@ -36,11 +49,53 @@ const wellKnown =
   (issuer ? `${issuer}/.well-known/openid-configuration` : undefined);
 
 export const SPACEMARVEL_OIDC_SCOPES =
-  process.env.SPACEMARVEL_OIDC_SCOPES || "openid profile email";
+  process.env.SPACEMARVEL_OIDC_SCOPES || "openid profile email offline_access";
+
+export const SPACEMARVEL_OIDC_PROVIDER_ID = "spacemarvel";
+
+// Shared by the provider below and by server helpers that call the dashboard
+// (token refresh, revocation, Dashboard JWT exchange). Never import this into
+// client code: clientSecret must stay server-side.
+export const spaceMarvelOidcSettings = {
+  issuer,
+  wellKnown,
+  clientId,
+  clientSecret,
+  scopes: SPACEMARVEL_OIDC_SCOPES,
+  tokenEndpoint: issuer ? `${issuer}/token/` : undefined,
+  revokeEndpoint: issuer ? `${issuer}/revoke_token/` : undefined,
+  // The Dashboard REST API lives next to the OIDC issuer (`<base>/o`).
+  dashboardBaseUrl: (
+    process.env.SPACEMARVEL_DASHBOARD_URL ||
+    issuer?.replace(/\/o$/, "") ||
+    ""
+  ).replace(/\/+$/, ""),
+};
 
 export const isSpaceMarvelOidcConfigured = Boolean(
   wellKnown && clientId && clientSecret,
 );
+
+const EMAIL_IN_TEXT = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+/** True when the value is, or contains, something shaped like an email address. */
+export function looksLikeEmail(value: unknown): boolean {
+  return typeof value === "string" && EMAIL_IN_TEXT.test(value);
+}
+
+export function getSpaceMarvelDisplayName(profile: SpaceMarvelProfile): string {
+  const candidates = [
+    profile.full_name,
+    profile.name,
+    [profile.given_name, profile.family_name].filter(Boolean).join(" "),
+  ]
+    .map((candidate) => candidate?.trim())
+    .filter((candidate): candidate is string => Boolean(candidate));
+
+  // A full_name that is (or contains) an email address is never used as a
+  // display name - the dashboard sometimes falls back to the email.
+  return candidates.find((candidate) => !looksLikeEmail(candidate)) ?? "";
+}
 
 /**
  * Map the dashboard's userinfo / ID token claims to the NextAuth user shape.
@@ -59,12 +114,7 @@ export function mapSpaceMarvelProfile(profile: SpaceMarvelProfile) {
     );
   }
 
-  const name =
-    profile.name?.trim() ||
-    [profile.given_name, profile.family_name]
-      .map((part) => part?.trim())
-      .filter(Boolean)
-      .join(" ");
+  const name = getSpaceMarvelDisplayName(profile);
 
   return {
     id: profile.sub || email,
@@ -106,7 +156,7 @@ export function sanitizeReturnTo(
 export const spaceMarvelProvider: OAuthConfig<SpaceMarvelProfile> | null =
   isSpaceMarvelOidcConfigured
     ? {
-        id: "spacemarvel",
+        id: SPACEMARVEL_OIDC_PROVIDER_ID,
         name: "SpaceMarvel",
         type: "oauth",
         wellKnown,

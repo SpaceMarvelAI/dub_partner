@@ -26,6 +26,18 @@ model User {
   defaultWorkspace String? // slug of the user's default workspace
   defaultPartnerId String? // the user's default partner ID
 
+  // SpaceMarvel dashboard profile mirror. Kept in sync from the dashboard's
+  // OIDC userinfo claims at sign-in and via the profile-sync webhook.
+  phone              String?
+  address            String?
+  bio                String? @db.Text
+  employer           String?
+  profileSlug        String? @unique
+  githubTopLanguages Json?
+  githubCompany      String?
+  githubLocation     String?
+  theme              String?
+
   // internal fields
   source   String? // where the user came from
   sentMail Boolean @default(false)

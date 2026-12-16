@@ -73,6 +73,17 @@ describe("mapSpaceMarvelProfile", () => {
     ).toMatchObject({ name: "Person Name" });
   });
 
+  it("prefers full_name over name", () => {
+    expect(
+      mapSpaceMarvelProfile({
+        sub: "user_123",
+        email: "person@spacemarvel.ai",
+        name: "Short",
+        full_name: "Full Name",
+      }),
+    ).toMatchObject({ name: "Full Name" });
+  });
+
   it("falls back to the email when no name is present", () => {
     expect(
       mapSpaceMarvelProfile({
@@ -126,7 +137,9 @@ describe("spaceMarvelProvider", () => {
       clientId: "client-id",
       clientSecret: "client-secret",
       wellKnown: "https://dashboard.example/o/.well-known/openid-configuration",
-      authorization: { params: { scope: "openid profile email" } },
+      authorization: {
+        params: { scope: "openid profile email offline_access" },
+      },
       checks: ["pkce", "state", "nonce"],
     });
   });
@@ -155,6 +168,7 @@ describe("spaceMarvelProvider", () => {
 describe("GET /api/auth/sso/oidc/login", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.resetModules();
   });
 
@@ -165,6 +179,46 @@ describe("GET /api/auth/sso/oidc/login", () => {
     vi.resetModules();
   };
 
+  const mockNextAuth = () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+
+    vi.stubGlobal(
+      "fetch",
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+
+        if (url === "http://127.0.0.1:8888/api/auth/csrf") {
+          return new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+            status: 200,
+            headers: {
+              "set-cookie":
+                "next-auth.csrf-token=csrf-token%7Chash; Path=/; HttpOnly",
+            },
+          });
+        }
+
+        if (url === "http://127.0.0.1:8888/api/auth/signin/spacemarvel") {
+          return new Response(
+            JSON.stringify({
+              url: "https://dashboard.example/o/authorize/?state=abc",
+            }),
+            {
+              status: 200,
+              headers: {
+                "set-cookie": "next-auth.state=state-value; Path=/; HttpOnly",
+              },
+            },
+          );
+        }
+
+        throw new Error(`unexpected fetch: ${url}`);
+      },
+    );
+
+    return calls;
+  };
+
   it("returns 404 when SpaceMarvel SSO is not configured", async () => {
     vi.stubEnv("SPACEMARVEL_OIDC_ISSUER", "");
     vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_ID", "");
@@ -172,7 +226,7 @@ describe("GET /api/auth/sso/oidc/login", () => {
     vi.resetModules();
 
     const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
-    const res = GET(
+    const res = await GET(
       new NextRequest(
         "http://localhost:8888/api/auth/sso/oidc/login?return_to=/links",
       ),
@@ -184,34 +238,60 @@ describe("GET /api/auth/sso/oidc/login", () => {
     });
   });
 
-  it("redirects into NextAuth with a sanitized callbackUrl", async () => {
+  it("starts the OAuth flow with a CSRF-backed POST and redirects to the dashboard", async () => {
     configure();
+    const calls = mockNextAuth();
 
     const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
-    const res = GET(
+    const res = await GET(
       new NextRequest(
         "http://localhost:8888/api/auth/sso/oidc/login?return_to=//evil.com",
+        {
+          headers: { cookie: "next-auth.callback-url=http%3A%2F%2Flocalhost" },
+        },
       ),
     );
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
-      "http://localhost:8888/api/auth/signin/spacemarvel?callbackUrl=%2F",
+      "https://dashboard.example/o/authorize/?state=abc",
     );
+
+    const signInCall = calls.find((call) =>
+      call.url.endsWith("/api/auth/signin/spacemarvel"),
+    );
+    expect(signInCall?.init?.method).toBe("POST");
+
+    const body = String(signInCall?.init?.body);
+    expect(body).toContain("csrfToken=csrf-token");
+    expect(body).toContain("callbackUrl=%2F");
+    expect(body).toContain("json=true");
+
+    // The CSRF cookie returned by /api/auth/csrf is forwarded to the POST.
+    expect(signInCall?.init?.headers).toMatchObject({
+      cookie: expect.stringContaining("next-auth.csrf-token="),
+    });
+
+    // NextAuth's flow cookies are forwarded to the browser.
+    expect(res.headers.get("set-cookie")).toContain("next-auth.state");
   });
 
   it("preserves a valid same-origin return_to", async () => {
     configure();
+    const calls = mockNextAuth();
 
     const { GET } = await import("../../app/api/auth/sso/oidc/login/route");
-    const res = GET(
+    await GET(
       new NextRequest(
         "http://localhost:8888/api/auth/sso/oidc/login?return_to=%2Flinks%3Fpage%3D2",
       ),
     );
 
-    expect(res.headers.get("location")).toBe(
-      "http://localhost:8888/api/auth/signin/spacemarvel?callbackUrl=%2Flinks%3Fpage%3D2",
+    const signInCall = calls.find((call) =>
+      call.url.endsWith("/api/auth/signin/spacemarvel"),
+    );
+    expect(String(signInCall?.init?.body)).toContain(
+      "callbackUrl=%2Flinks%3Fpage%3D2",
     );
   });
 });

@@ -31,7 +31,24 @@ import {
   incrementLoginAttempts,
 } from "./lock-account";
 import { validatePassword } from "./password";
-import { spaceMarvelProvider } from "./spacemarvel-oidc";
+import {
+  spaceMarvelProvider,
+  type SpaceMarvelProfile,
+} from "./spacemarvel-oidc";
+import {
+  fetchSpaceMarvelUserinfo,
+  syncSpaceMarvelUserProfile,
+  type SyncedProfileFields,
+} from "./spacemarvel-profile";
+import {
+  isSpaceMarvelSessionActive,
+  logoutSpaceMarvelDevice,
+  recordSpaceMarvelSession,
+} from "./spacemarvel-sessions";
+import {
+  revokeSpaceMarvelTokens,
+  updateSpaceMarvelAccountTokens,
+} from "./spacemarvel-tokens";
 import { SSO_LOGIN_PROGRAMS } from "./sso-login-programs";
 import { trackDubLead } from "./track-dub-lead";
 
@@ -554,14 +571,71 @@ export const authOptions: NextAuthOptions = {
     jwt: async ({
       token,
       user,
+      account,
+      profile,
       trigger,
     }: {
       token: JWT;
       user: User | AdapterUser | UserProps;
+      account?: {
+        provider?: string;
+        providerAccountId?: string;
+        access_token?: string | null;
+        refresh_token?: string | null;
+        expires_at?: number | null;
+        id_token?: string | null;
+        scope?: string | null;
+        token_type?: string | null;
+      } | null;
+      profile?: SpaceMarvelProfile | null;
       trigger?: "signIn" | "update" | "signUp";
     }) => {
+      let syncedProfile: SyncedProfileFields = {};
+
+      if (account?.provider === "spacemarvel") {
+        // The adapter only stores tokens when an account is first linked, so
+        // persist the dashboard tokens again on every SpaceMarvel sign-in.
+        if (account.providerAccountId) {
+          await updateSpaceMarvelAccountTokens({
+            providerAccountId: account.providerAccountId,
+            access_token: account.access_token,
+            refresh_token: account.refresh_token,
+            expires_at: account.expires_at,
+            id_token: account.id_token,
+            scope: account.scope,
+            token_type: account.token_type,
+          });
+        }
+
+        // NextAuth only writes User.name/image on creation; keep them in sync
+        // with the dashboard on every login.
+        if (token.sub) {
+          // The dashboard's ID token has no `picture`; only userinfo carries the full profile.
+          const userinfo = account.access_token
+            ? await fetchSpaceMarvelUserinfo(account.access_token)
+            : null;
+          syncedProfile = await syncSpaceMarvelUserProfile(token.sub, {
+            ...(profile ?? {}),
+            ...(userinfo ?? {}),
+          });
+
+          // Allow-list this device by the dashboard's session id, so the dashboard's
+          // back-channel logout can end this dub session (ChatPlatform's ActiveSession).
+          const sid = (profile as Record<string, unknown> | null | undefined)?.sid;
+          if (typeof sid === "string" && sid) {
+            token.spacemarvelSid = sid;
+            await recordSpaceMarvelSession(sid, token.sub);
+          }
+        }
+      }
+
       if (user) {
-        token.user = user;
+        // Only name/image ride in the session cookie; the other profile fields are read from the DB.
+        token.user = {
+          ...user,
+          ...(syncedProfile.name !== undefined && { name: syncedProfile.name }),
+          ...(syncedProfile.image !== undefined && { image: syncedProfile.image }),
+        };
       }
 
       // refresh the user's data if they update their name / email
@@ -584,6 +658,20 @@ export const authOptions: NextAuthOptions = {
         if (refreshedUser) {
           token.user = refreshedUser;
         } else {
+          return {};
+        }
+      }
+
+      // A SpaceMarvel session ends when the dashboard logs that device out.
+      if (!account && typeof token.spacemarvelSid === "string") {
+        let active = true;
+        try {
+          active = await isSpaceMarvelSessionActive(token.spacemarvelSid);
+        } catch (error) {
+          // A DB hiccup must not log everyone out; the next request checks again.
+          console.error("SpaceMarvel session check failed", error instanceof Error ? error.name : "unknown");
+        }
+        if (!active) {
           return {};
         }
       }
@@ -678,6 +766,22 @@ export const authOptions: NextAuthOptions = {
       // Complete any outstanding program applications
       if (message.user.email) {
         waitUntil(completeProgramApplications(message.user.email));
+      }
+    },
+    async signOut(message) {
+      // Best-effort revocation of this user's SpaceMarvel dashboard tokens.
+      // revokeSpaceMarvelTokens never throws and is a no-op for non-SSO users.
+      const token = "token" in message ? message.token : null;
+      const userId = token?.sub;
+
+      if (userId) {
+        // Log this device out of the dashboard (and so every SpaceMarvel app) while the
+        // DOT token still works, then revoke the tokens.
+        await logoutSpaceMarvelDevice({
+          userId,
+          sid: typeof token?.spacemarvelSid === "string" ? token.spacemarvelSid : undefined,
+        });
+        await revokeSpaceMarvelTokens(userId);
       }
     },
   },
