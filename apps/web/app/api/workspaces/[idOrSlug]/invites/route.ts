@@ -3,6 +3,7 @@ import { inviteUser } from "@/lib/api/users";
 import { assertRoleAllowedForPlan } from "@/lib/api/workspaces/assert-role-plan";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { wouldExceedQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import { ratelimit, redis } from "@/lib/upstash";
 import { inviteTeammatesSchema } from "@/lib/zod/schemas/invites";
@@ -126,8 +127,11 @@ export const POST = withWorkspace(
     }
 
     if (
-      workspaceUserCount + workspaceInviteCount + teammates.length >
-      workspace.usersLimit
+      wouldExceedQuota(
+        workspaceUserCount + workspaceInviteCount,
+        teammates.length,
+        workspace.usersLimit,
+      )
     ) {
       throw new DubApiError({
         code: "exceeded_limit",

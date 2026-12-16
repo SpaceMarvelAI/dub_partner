@@ -6,6 +6,7 @@ import { getDefaultProgramIdOrThrow } from "@/lib/api/programs/get-default-progr
 import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import {
   createGroupSchema,
@@ -89,7 +90,7 @@ export const POST = withWorkspace(
         });
       }
 
-      if (groupsCount >= workspace.groupsLimit) {
+      if (isAtQuota(groupsCount, workspace.groupsLimit)) {
         throw new DubApiError({
           code: "exceeded_limit",
           message: exceededLimitError({

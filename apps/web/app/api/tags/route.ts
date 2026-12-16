@@ -2,6 +2,7 @@ import { createId } from "@/lib/api/create-id";
 import { DubApiError } from "@/lib/api/errors";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import {
   LinkTagSchema,
@@ -102,7 +103,7 @@ export const POST = withWorkspace(
       },
     });
 
-    if (tagsCount >= workspace.tagsLimit) {
+    if (isAtQuota(tagsCount, workspace.tagsLimit)) {
       throw new DubApiError({
         code: "exceeded_limit",
         message: exceededLimitError({

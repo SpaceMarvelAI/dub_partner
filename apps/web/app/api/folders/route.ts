@@ -3,6 +3,7 @@ import { DubApiError } from "@/lib/api/errors";
 import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { getFolders } from "@/lib/folder/get-folders";
 import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { prisma } from "@/lib/prisma";
@@ -63,7 +64,7 @@ export const POST = withWorkspace(
 
           const { foldersUsage, foldersLimit } = result[0];
 
-          if (foldersUsage >= foldersLimit) {
+          if (isAtQuota(foldersUsage, foldersLimit)) {
             throw new DubApiError({
               code: "exceeded_limit",
               message: exceededLimitError({
