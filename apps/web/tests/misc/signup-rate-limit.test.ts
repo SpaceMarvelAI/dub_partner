@@ -1,0 +1,42 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const assertRateLimit = vi.fn();
+vi.mock("@/lib/upstash/assert-rate-limit", () => ({ assertRateLimit }));
+vi.mock("@/lib/api/utils/get-ip", () => ({ getIP: async () => "1.2.3.4" }));
+
+import {
+  SIGNUP_DOMAIN_POLICY,
+  SIGNUP_IP_POLICY,
+  isSignupRateLimited,
+} from "@/lib/auth/signup-rate-limit";
+
+describe("signup rate limit (DP-7.1)", () => {
+  beforeEach(() => assertRateLimit.mockReset());
+
+  it("checks IP and domain for a company email", async () => {
+    expect(await isSignupRateLimited("a@acme.com")).toBe(false);
+    expect(assertRateLimit).toHaveBeenCalledWith({
+      policy: SIGNUP_IP_POLICY,
+      identifier: "1.2.3.4",
+    });
+    expect(assertRateLimit).toHaveBeenCalledWith({
+      policy: SIGNUP_DOMAIN_POLICY,
+      identifier: "acme.com",
+    });
+  });
+
+  it("skips the domain cap for generic providers", async () => {
+    await isSignupRateLimited("a@proton.me");
+    expect(assertRateLimit).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns true when throttled", async () => {
+    assertRateLimit.mockRejectedValue({ code: "rate_limit_exceeded" });
+    expect(await isSignupRateLimited("a@acme.com")).toBe(true);
+  });
+
+  it("fails open on other errors", async () => {
+    assertRateLimit.mockRejectedValue(new Error("redis down"));
+    expect(await isSignupRateLimited("a@acme.com")).toBe(false);
+  });
+});

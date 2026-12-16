@@ -3,6 +3,8 @@
 import { getIP } from "@/lib/api/utils/get-ip";
 import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-flags";
 import { prisma } from "@/lib/prisma";
+import { assertSignupRateLimit } from "@/lib/auth/signup-rate-limit";
+import { SIGNUP_CLOSED_MESSAGE, isEmailAllowedToSignup } from "@/lib/auth/signup-gating";
 import { assertRateLimit } from "@/lib/upstash/assert-rate-limit";
 import { RATELIMIT_POLICIES } from "@/lib/upstash/ratelimit-policies";
 import { sendEmail } from "@dub/email";
@@ -75,6 +77,12 @@ export const sendOtpAction = actionClient
         "User already exists. Please login instead of requesting a new OTP.",
       );
     }
+
+    // DP-18.1 invite-only gate and DP-7.1 bulk-signup throttle (new accounts only)
+    if (!isEmailAllowedToSignup(email)) {
+      throw new Error(SIGNUP_CLOSED_MESSAGE);
+    }
+    await assertSignupRateLimit(email);
 
     const code = generateOTP();
 

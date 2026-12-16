@@ -1,4 +1,6 @@
 import { isSignupEmailBlocked } from "@/lib/auth/is-signup-email-blocked";
+import { isSignupRateLimited } from "@/lib/auth/signup-rate-limit";
+import { isEmailAllowedToSignup } from "@/lib/auth/signup-gating";
 import { isBlacklistedEmail } from "@/lib/edge-config";
 import { jackson } from "@/lib/jackson";
 import { welcomeUserJob } from "@/lib/jobs/handlers/welcome-user-job";
@@ -441,6 +443,14 @@ export const authOptions: NextAuthOptions = {
           // Guarded on !userExists so an existing account whose domain has since
           // been listed keeps working — this blocks registration, not login.
           if (!userExists && (await isSignupEmailBlocked(user.email))) {
+            return false;
+          }
+          // DP-18.1 invite-only gate and DP-7.1 bulk-signup throttle, new accounts only
+          if (
+            !userExists &&
+            (!isEmailAllowedToSignup(user.email) ||
+              (await isSignupRateLimited(user.email)))
+          ) {
             return false;
           }
           return true;
