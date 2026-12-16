@@ -1,0 +1,6 @@
+// DP-18.1: invite-only signup waitlist (no relations; additive)
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now())
+}
