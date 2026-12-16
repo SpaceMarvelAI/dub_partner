@@ -5,62 +5,62 @@ import { submittedLeadFormSchema } from "@/lib/zod/schemas/submitted-lead-form";
 import { AnimatedEmptyState } from "@/ui/shared/animated-empty-state";
 import { SubmitLeadSheet } from "@/ui/submitted-leads/submit-lead-sheet";
 import { Button } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { useMemo, useState } from "react";
 import * as z from "zod/v4";
 
 const EMPTY_STATE_CARDS = [
   {
-    logoSrc: "https://assets.dub.co/cms/logo-nvidia.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-nvidia.svg`,
     programName: "Nvidia",
     name: "Noah Thompson",
     status: "New",
     statusClassName: "bg-blue-100 text-blue-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-openai.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-openai.svg`,
     programName: "OpenAI",
     name: "Ava Robinson",
     status: "Qualified",
     statusClassName: "bg-violet-100 text-violet-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-google.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-google.svg`,
     programName: "Google",
     name: "Sophie Carter",
     status: "New",
     statusClassName: "bg-blue-100 text-blue-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-microsoft.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-microsoft.svg`,
     programName: "Microsoft",
     name: "Chloe Scott",
     status: "Closed won",
     statusClassName: "bg-green-100 text-green-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-meta.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-meta.svg`,
     programName: "Meta",
     name: "Liam Johnson",
     status: "Qualified",
     statusClassName: "bg-violet-100 text-violet-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-slack.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-slack.svg`,
     programName: "Slack",
     name: "Oliver Green",
     status: "New",
     statusClassName: "bg-blue-100 text-blue-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-netflix.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-netflix.svg`,
     programName: "Netflix",
     name: "Ella Martinez",
     status: "Closed won",
     statusClassName: "bg-green-100 text-green-700",
   },
   {
-    logoSrc: "https://assets.dub.co/cms/logo-apple.svg",
+    logoSrc: `${ASSETS_BASE_URL}/cms/logo-apple.svg`,
     programName: "Apple",
     name: "Amelia Adams",
     status: "Qualified",

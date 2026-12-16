@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -81,7 +81,7 @@ export default function DubLaunchWeekDay2({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/partner-tags.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/partner-tags.jpg`}
                   width={560}
                   height={320}
                   alt="Partner Tags"
@@ -171,7 +171,7 @@ export default function DubLaunchWeekDay2({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/filter-analytics-partner-tag.png"
+                  src={`${ASSETS_BASE_URL}/cms/filter-analytics-partner-tag.png`}
                   width={560}
                   height={320}
                   alt="Filter analytics by partner tag"

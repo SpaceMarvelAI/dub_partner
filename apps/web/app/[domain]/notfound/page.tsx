@@ -6,7 +6,7 @@ import { FeaturesSection } from "@/ui/placeholders/features-section";
 import { Hero } from "@/ui/placeholders/hero";
 import { LearnMoreButton } from "@/ui/placeholders/learn-more-button";
 import { GlobeSearch } from "@dub/ui";
-import { cn, constructMetadata } from "@dub/utils";
+import { cn, constructMetadata, ASSETS_BASE_URL } from "@dub/utils";
 import { redirect } from "next/navigation";
 
 export const revalidate = false; // cache indefinitely
@@ -15,7 +15,7 @@ export const metadata = constructMetadata({
   title: "Link Not Found",
   description:
     "This link does not exist on Dub. Please check the URL and try again.",
-  image: "https://assets.dub.co/misc/notfoundlink.jpg",
+  image: `${ASSETS_BASE_URL}/misc/notfoundlink.jpg`,
   noIndex: true,
 });
 

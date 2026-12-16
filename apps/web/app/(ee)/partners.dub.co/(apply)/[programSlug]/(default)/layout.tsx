@@ -3,7 +3,7 @@ import { getProgramSlugs } from "@/lib/fetchers/get-program-slugs";
 import { DEFAULT_PARTNER_GROUP } from "@/lib/zod/schemas/groups";
 import { formatRewardDescription } from "@/ui/partners/format-reward-description";
 import { Wordmark } from "@dub/ui";
-import { APP_DOMAIN, PARTNERS_DOMAIN } from "@dub/utils";
+import { APP_DOMAIN, PARTNERS_DOMAIN, ASSETS_BASE_URL } from "@dub/utils";
 import { constructMetadata } from "@dub/utils/src/functions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -98,7 +98,7 @@ export default async function ApplyLayout(
       {/* Background grid */}
       <div className="absolute inset-0 flex h-fit w-full items-center justify-center">
         <img
-          src="https://assets.dub.co/misc/program-apply-grid.svg"
+          src={`${ASSETS_BASE_URL}/misc/program-apply-grid.svg`}
           alt=""
           width={1280}
           height={480}

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -48,7 +48,7 @@ export default function ConnectedPaypalAccount({
               <Row className="mb-4">
                 <Column align="left">
                   <Img
-                    src="https://assets.dub.co/misc/paypal-wordmark.png"
+                    src={`${ASSETS_BASE_URL}/misc/paypal-wordmark.png`}
                     width="120"
                     height="30"
                     alt="PayPal"

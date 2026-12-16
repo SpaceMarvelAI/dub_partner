@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -64,7 +64,7 @@ export default function DubPartnerRewind({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/misc/partner-rewind-2025/hero.jpg"
+                  src={`${ASSETS_BASE_URL}/misc/partner-rewind-2025/hero.jpg`}
                   width="500"
                   height="292"
                   alt="Dub Partner Rewind"

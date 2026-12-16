@@ -1,7 +1,7 @@
 import { Tooltip } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 
-const TRUSTED_BADGE_SRC = "https://assets.dub.co/icons/trusted-badge.svg";
+const TRUSTED_BADGE_SRC = `${ASSETS_BASE_URL}/icons/trusted-badge.svg`;
 
 export function TrustedPartnerBadge({
   variant = "overlay",

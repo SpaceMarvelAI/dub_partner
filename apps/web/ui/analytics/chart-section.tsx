@@ -6,7 +6,7 @@ import {
   ToggleGroup,
   useRouterStuff,
 } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { useContext, useMemo } from "react";
@@ -158,7 +158,7 @@ function ConversionTrackingPaywall() {
           className="group relative flex aspect-video w-full max-w-80 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
         >
           <BlurImage
-            src="https://assets.dub.co/blog/conversion-analytics.png"
+            src={`${ASSETS_BASE_URL}/blog/conversion-analytics.png`}
             alt="thumbnail"
             fill
             className="object-cover"

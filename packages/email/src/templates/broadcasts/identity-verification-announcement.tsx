@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -62,7 +62,7 @@ export default function IdentityVerificationAnnouncement({
 
             <Section className="mb-10 text-center">
               <Img
-                src="https://assets.dub.co/email-assets/partner-verify-identity-hero.jpg"
+                src={`${ASSETS_BASE_URL}/email-assets/partner-verify-identity-hero.jpg`}
                 width="196"
                 height="153"
                 alt="Identity verification"

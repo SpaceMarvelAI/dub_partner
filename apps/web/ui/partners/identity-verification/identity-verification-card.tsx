@@ -3,7 +3,7 @@
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import { useIdentityVerificationPromo } from "@/ui/partners/identity-verification/use-identity-verification-promo";
 import { Grid, buttonVariants } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +46,7 @@ export function IdentityVerificationCard() {
             style={{ "--r": "0.5%" } as CSSProperties}
           >
             <Image
-              src="https://assets.dub.co/misc/verified-badge-shield.png"
+              src={`${ASSETS_BASE_URL}/misc/verified-badge-shield.png`}
               alt="Verified badge shield"
               width={128}
               height={128}

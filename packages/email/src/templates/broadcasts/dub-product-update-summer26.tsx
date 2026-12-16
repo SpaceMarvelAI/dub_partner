@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -70,7 +70,7 @@ export default function DubProductUpdateSummer26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/bounties-campaigns-improvements.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/bounties-campaigns-improvements.jpg`}
                   width={560}
                   height={320}
                   alt="Improvements to bounties and email campaigns"
@@ -127,7 +127,7 @@ export default function DubProductUpdateSummer26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/reward-metadata-conditions.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/reward-metadata-conditions.jpg`}
                   width={560}
                   height={320}
                   alt="Reward partners based on custom metadata"
@@ -189,7 +189,7 @@ export default function DubProductUpdateSummer26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/retainer-rewards.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/retainer-rewards.jpg`}
                   width={560}
                   height={320}
                   alt="Retainer-style custom rewards"
@@ -242,7 +242,7 @@ export default function DubProductUpdateSummer26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/improved-yearly-pricing.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/improved-yearly-pricing.jpg`}
                   width={560}
                   height={320}
                   alt="Improved yearly pricing"
@@ -297,7 +297,7 @@ export default function DubProductUpdateSummer26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/domain%20authorization.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/domain%20authorization.jpg`}
                   width={560}
                   height={320}
                   alt="One-click DNS setup with Domain Connect"

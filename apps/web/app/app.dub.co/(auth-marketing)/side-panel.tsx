@@ -1,4 +1,4 @@
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import Link from "next/link";
 import { CustomerLogos } from "./customer-logos";
 
@@ -31,13 +31,13 @@ export function SidePanel() {
         <div className="flex flex-col gap-6">
           <div className="relative overflow-hidden rounded-xl border border-neutral-900/10">
             <img
-              src="https://assets.dub.co/cms/framer-thumbnail.jpg"
+              src={`${ASSETS_BASE_URL}/cms/framer-thumbnail.jpg`}
               alt="Framer team"
               className="aspect-[16/12] w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-neutral-900 to-transparent opacity-30" />
             <img
-              src="https://assets.dub.co/companies/framer.svg"
+              src={`${ASSETS_BASE_URL}/companies/framer.svg`}
               alt="Framer"
               className="absolute left-6 top-6 h-8 w-auto brightness-0 invert"
             />

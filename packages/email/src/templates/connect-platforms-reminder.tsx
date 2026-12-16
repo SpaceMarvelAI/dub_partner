@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -64,7 +64,7 @@ export default function ConnectPlatformsReminder({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/email-assets/connect-social-platforms.jpg"
+                  src={`${ASSETS_BASE_URL}/email-assets/connect-social-platforms.jpg`}
                   width="500"
                   height="292"
                   alt="Connect your social platforms"

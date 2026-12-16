@@ -3,7 +3,7 @@
 import { PageContent } from "@/ui/layout/page-content";
 import { useAdvancedUpsellModal } from "@/ui/partners/advanced-upsell-modal";
 import { Button } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 
 export function MessagesUpsell() {
   const { advancedUpsellModal, setShowAdvancedUpsellModal } =
@@ -29,7 +29,7 @@ export function MessagesUpsell() {
           <DemoMessage
             isCurrentUser={true}
             avatarIndex={6}
-            programImage="https://assets.dub.co/misc/acme-logo.png"
+            programImage={`${ASSETS_BASE_URL}/misc/acme-logo.png`}
             text="That’d be perfect! I’ll send you the launch assets. 🎉🎉🎉"
           />
           <DemoMessage
@@ -93,7 +93,7 @@ const DemoMessage = ({
           className="size-8 shrink-0 rounded-full bg-neutral-300"
           style={{
             backgroundImage:
-              "url(https://assets.dub.co/partners/partner-images.jpg)",
+              `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
             backgroundSize: "1400%", // 14 images
             backgroundPositionX: (14 - (avatarIndex % 14)) * 100 + "%",
           }}

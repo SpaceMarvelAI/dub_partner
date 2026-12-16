@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -65,7 +65,7 @@ export default function ProgramMarketplaceAnnouncement({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/misc/program-marketplace-email-header.jpg"
+                  src={`${ASSETS_BASE_URL}/misc/program-marketplace-email-header.jpg`}
                   width="500"
                   height="292"
                   alt="Dub Program Marketplace"
@@ -116,7 +116,7 @@ export default function ProgramMarketplaceAnnouncement({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/10m-payouts.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/10m-payouts.jpg`}
                   width="1200"
                   height="630"
                   alt="$10M Payouts"

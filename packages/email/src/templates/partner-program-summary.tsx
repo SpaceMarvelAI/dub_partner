@@ -3,6 +3,7 @@ import {
   DUB_LOGO,
   DUB_WORDMARK,
   nFormatter,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import {
   Body,
@@ -27,10 +28,10 @@ const PARTNERS_URL = "https://partners.dub.co";
 const MAX_PROGRAM_CARDS = 3;
 
 const ICONS = {
-  earnings: "https://assets.dub.co/misc/icons/nucleo/money-bills.png",
-  clicks: "https://assets.dub.co/misc/icons/nucleo/cursor-rays.png",
-  leads: "https://assets.dub.co/misc/icons/nucleo/user-plus.png",
-  sales: "https://assets.dub.co/misc/icons/nucleo/invoice-dollar.png",
+  earnings: `${ASSETS_BASE_URL}/misc/icons/nucleo/money-bills.png`,
+  clicks: `${ASSETS_BASE_URL}/misc/icons/nucleo/cursor-rays.png`,
+  leads: `${ASSETS_BASE_URL}/misc/icons/nucleo/user-plus.png`,
+  sales: `${ASSETS_BASE_URL}/misc/icons/nucleo/invoice-dollar.png`,
 } as const;
 
 const percentStateMap = {

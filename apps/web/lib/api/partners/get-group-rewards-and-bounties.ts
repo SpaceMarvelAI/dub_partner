@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { formatDiscountDescription } from "@/ui/partners/format-discount-description";
 import { formatRewardDescription } from "@/ui/partners/format-reward-description";
 import { BountyType, EventType, Reward } from "@prisma/client";
@@ -5,16 +6,16 @@ import { getGroupOrThrow } from "../groups/get-group-or-throw";
 import { serializeReward } from "./serialize-reward";
 
 const REWARD_ICONS: Record<EventType, string> = {
-  click: "https://assets.dub.co/email-assets/icons/cursor-rays.png",
-  lead: "https://assets.dub.co/email-assets/icons/user-plus.png",
-  sale: "https://assets.dub.co/email-assets/icons/invoice-dollar.png",
-  referral: "https://assets.dub.co/email-assets/icons/nodes-4.png",
-  custom: "https://assets.dub.co/cms/icon-calendar-bounty.png",
+  click: `${ASSETS_BASE_URL}/email-assets/icons/cursor-rays.png`,
+  lead: `${ASSETS_BASE_URL}/email-assets/icons/user-plus.png`,
+  sale: `${ASSETS_BASE_URL}/email-assets/icons/invoice-dollar.png`,
+  referral: `${ASSETS_BASE_URL}/email-assets/icons/nodes-4.png`,
+  custom: `${ASSETS_BASE_URL}/cms/icon-calendar-bounty.png`,
 };
 
 const BOUNTY_ICONS: Record<BountyType, string> = {
-  submission: "https://assets.dub.co/email-assets/icons/heart.png",
-  performance: "https://assets.dub.co/email-assets/icons/trophy.png",
+  submission: `${ASSETS_BASE_URL}/email-assets/icons/heart.png`,
+  performance: `${ASSETS_BASE_URL}/email-assets/icons/trophy.png`,
 };
 
 export async function getGroupRewardsAndBounties({
@@ -49,7 +50,7 @@ export async function getGroupRewardsAndBounties({
         ? [
             {
               label: formatDiscountDescription(group.discount),
-              icon: "https://assets.dub.co/email-assets/icons/gift.png",
+              icon: `${ASSETS_BASE_URL}/email-assets/icons/gift.png`,
             },
           ]
         : []),

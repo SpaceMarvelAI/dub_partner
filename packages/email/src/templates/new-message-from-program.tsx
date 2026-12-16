@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, OG_AVATAR_URL } from "@dub/utils";
+import { DUB_WORDMARK, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -27,7 +27,7 @@ export default function NewMessageFromProgram({
   program = {
     name: "Acme",
     slug: "acme",
-    logo: "https://assets.dub.co/misc/acme-logo.png",
+    logo: `${ASSETS_BASE_URL}/misc/acme-logo.png`,
   },
   messages = [
     {
@@ -106,7 +106,7 @@ export default function NewMessageFromProgram({
             <Section className="my-8">
               <div className="flex items-center">
                 <Img
-                  src={program.logo || "https://assets.dub.co/wordmark.png"}
+                  src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                   width="32"
                   height="32"
                   alt={program.name}

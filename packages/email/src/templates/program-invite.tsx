@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, getPrettyUrl } from "@dub/utils";
+import { DUB_WORDMARK, getPrettyUrl, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -106,26 +106,26 @@ export default function ProgramInvite({
   program = {
     name: "Acme",
     slug: "acme",
-    logo: "https://assets.dub.co/misc/acme-logo.png",
+    logo: `${ASSETS_BASE_URL}/misc/acme-logo.png`,
     website: "https://acme.dub.sh",
   },
   rewards = [
     {
-      icon: "https://assets.dub.co/email-assets/icons/invoice-dollar.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/invoice-dollar.png`,
       label: "Earn up to 65% per sale for 1 year",
     },
     {
-      icon: "https://assets.dub.co/email-assets/icons/gift.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/gift.png`,
       label: "New users get 20% off for 3 months",
     },
   ],
   bounties = [
     {
-      icon: "https://assets.dub.co/email-assets/icons/heart.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/heart.png`,
       label: "Create a YouTube video about Acme",
     },
     {
-      icon: "https://assets.dub.co/email-assets/icons/trophy.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/trophy.png`,
       label: "Earn $100 after generating $1,000 in revenue",
     },
   ],
@@ -205,7 +205,7 @@ export default function ProgramInvite({
                       <Img
                         src={
                           program.logo ||
-                          "https://assets.dub.co/misc/acme-logo.png"
+                          `${ASSETS_BASE_URL}/misc/acme-logo.png`
                         }
                         width="40"
                         height="40"

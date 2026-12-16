@@ -1,4 +1,4 @@
-import { capitalize, DUB_WORDMARK, formatDateTime } from "@dub/utils";
+import { capitalize, DUB_WORDMARK, formatDateTime, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -36,7 +36,7 @@ export default function PartnerRewardUpdated({
   },
   rewardSnapshot = {
     description: "30% per sale for the customers lifetime",
-    icon: "https://assets.dub.co/email-assets/icons/invoice-dollar.png",
+    icon: `${ASSETS_BASE_URL}/email-assets/icons/invoice-dollar.png`,
     activityDescription:
       "We're increasing rewards to better align with market rates.",
   },
@@ -77,7 +77,7 @@ export default function PartnerRewardUpdated({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />

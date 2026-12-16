@@ -3,7 +3,7 @@
 import useWorkspace from "@/lib/swr/use-workspace";
 import { CountryFlag } from "@/ui/shared/country-flag";
 import { buttonVariants } from "@dub/ui";
-import { capitalize, cn, nFormatter } from "@dub/utils";
+import { capitalize, cn, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
 import Link from "next/link";
 
 export function ProgramEmptyState({
@@ -103,7 +103,7 @@ function ExamplePartnerCell({
               className="aspect-square h-full rounded-lg border border-neutral-300 bg-neutral-300"
               style={{
                 backgroundImage:
-                  "url(https://assets.dub.co/partners/partner-images.jpg)",
+                  `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
                 backgroundSize: "1400%", // 14 images
                 backgroundPositionX: (14 - (partner.index % 14)) * 100 + "%",
               }}

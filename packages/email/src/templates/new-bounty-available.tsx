@@ -1,4 +1,4 @@
-import { currencyFormatter, DUB_WORDMARK, formatDate } from "@dub/utils";
+import { currencyFormatter, DUB_WORDMARK, formatDate, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -19,8 +19,8 @@ import { BountyThumbnailImage } from "../components/bounty-thumbnail";
 import { Footer } from "../components/footer";
 
 const ICONS = {
-  calendar: "https://assets.dub.co/cms/icon-calendar-bounty.png",
-  gift: "https://assets.dub.co/cms/icon-gift-bounty.png",
+  calendar: `${ASSETS_BASE_URL}/cms/icon-calendar-bounty.png`,
+  gift: `${ASSETS_BASE_URL}/cms/icon-gift-bounty.png`,
 } as const;
 
 type Icon = keyof typeof ICONS;

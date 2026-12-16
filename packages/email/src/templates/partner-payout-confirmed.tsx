@@ -1,4 +1,4 @@
-import { currencyFormatter, DUB_WORDMARK, formatDate } from "@dub/utils";
+import { currencyFormatter, DUB_WORDMARK, formatDate, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -101,7 +101,7 @@ export default function PartnerPayoutConfirmed({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />

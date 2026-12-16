@@ -1,4 +1,4 @@
-import { ACME_PROGRAM_ID, DEMO_PROGRAM_ID } from "@dub/utils";
+import { ACME_PROGRAM_ID, DEMO_PROGRAM_ID, ASSETS_BASE_URL } from "@dub/utils";
 
 export const PROGRAM_ONBOARDING_PARTNERS_LIMIT = 5;
 export const MAX_PARTNERS_INVITES_PER_REQUEST = 50;
@@ -10,37 +10,37 @@ export const PROGRAM_IMPORT_SOURCES = [
   {
     id: "rewardful",
     value: "Rewardful",
-    image: "https://assets.dub.co/misc/icons/rewardful.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/rewardful.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-rewardful",
   },
   {
     id: "tolt",
     value: "Tolt",
-    image: "https://assets.dub.co/misc/icons/tolt.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/tolt.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-tolt",
   },
   {
     id: "partnerstack",
     value: "PartnerStack",
-    image: "https://assets.dub.co/misc/icons/partnerstack.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/partnerstack.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-partnerstack",
   },
   {
     id: "firstpromoter",
     value: "FirstPromoter",
-    image: "https://assets.dub.co/misc/icons/firstpromoter.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/firstpromoter.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-firstpromoter",
   },
   {
     id: "tapfiliate",
     value: "Tapfiliate",
-    image: "https://assets.dub.co/misc/icons/tapfiliate.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/tapfiliate.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-tapfiliate",
   },
   {
     id: "lemonsqueezy",
     value: "Lemon Squeezy",
-    image: "https://assets.dub.co/misc/icons/lemonsqueezy.svg",
+    image: `${ASSETS_BASE_URL}/misc/icons/lemonsqueezy.svg`,
     helpUrl: "https://dub.co/help/article/migrating-from-lemonsqueezy",
   },
 ] as const;

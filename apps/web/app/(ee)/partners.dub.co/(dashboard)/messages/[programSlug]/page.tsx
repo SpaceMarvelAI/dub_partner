@@ -41,6 +41,7 @@ import {
   formatDate,
   getPrettyUrl,
   nFormatter,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
@@ -266,7 +267,7 @@ export default function PartnerMessagesProgramPage() {
                 ) : (
                   <>
                     <img
-                      src={program?.logo || "https://assets.dub.co/logo.png"}
+                      src={program?.logo || `${ASSETS_BASE_URL}/logo.png`}
                       alt={`${program?.name} logo`}
                       className="size-7 shrink-0 rounded-full"
                     />

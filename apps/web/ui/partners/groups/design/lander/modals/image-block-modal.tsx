@@ -2,7 +2,7 @@ import { uploadLanderImageAction } from "@/lib/actions/partners/upload-lander-im
 import useWorkspace from "@/lib/swr/use-workspace";
 import { programLanderImageBlockSchema } from "@/lib/zod/schemas/program-lander";
 import { Button, FileUpload, Modal } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { useAction } from "next-safe-action/hooks";
 import { Dispatch, SetStateAction, useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -192,7 +192,7 @@ export function ImageBlockThumbnail() {
   return (
     <div className="relative aspect-[4/3] w-1/2 overflow-hidden rounded">
       <img
-        src="https://assets.dub.co/misc/fun-thumbnail.jpg"
+        src={`${ASSETS_BASE_URL}/misc/fun-thumbnail.jpg`}
         className="object-cover"
       />
     </div>

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -45,7 +45,7 @@ export default function NetworkPartnerApplicationApproved({
 
             <Section className="mb-8 mt-8 text-center">
               <Img
-                src="https://assets.dub.co/misc/program-marketplace-email-header.jpg"
+                src={`${ASSETS_BASE_URL}/misc/program-marketplace-email-header.jpg`}
                 width="500"
                 height="292"
                 alt="Dub Program Marketplace"

@@ -1,4 +1,4 @@
-import { currencyFormatter, DUB_WORDMARK, pluralize } from "@dub/utils";
+import { currencyFormatter, DUB_WORDMARK, pluralize, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -74,7 +74,7 @@ export default function ProgramPayoutReminder({
                 <Column className="w-1/2">
                   <Stats
                     title="Total payout amount"
-                    icon="https://assets.dub.co/misc/icons/nucleo/money-bills.png"
+                    icon={`${ASSETS_BASE_URL}/misc/icons/nucleo/money-bills.png`}
                     value={currencyFormatter(payout.amount)}
                   />
                 </Column>
@@ -82,7 +82,7 @@ export default function ProgramPayoutReminder({
                 <Column className="w-1/2">
                   <Stats
                     title="Partners awaiting payout"
-                    icon="https://assets.dub.co/misc/icons/nucleo/users.png"
+                    icon={`${ASSETS_BASE_URL}/misc/icons/nucleo/users.png`}
                     value={payout.partnersCount}
                   />
                 </Column>

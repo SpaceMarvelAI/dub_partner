@@ -1,4 +1,4 @@
-import { cn, createHref } from "@dub/utils";
+import { cn, createHref, ASSETS_BASE_URL } from "@dub/utils";
 import { Link as NavigationMenuLink } from "@radix-ui/react-navigation-menu";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
@@ -83,7 +83,7 @@ function ProgramMarketplaceLogos() {
               }}
             >
               <img
-                src={`https://assets.dub.co/companies/icons/${logo}.svg`}
+                src={`${ASSETS_BASE_URL}/companies/icons/${logo}.svg`}
                 alt={`${logo} logo`}
                 decoding="async"
                 className="size-full object-cover"

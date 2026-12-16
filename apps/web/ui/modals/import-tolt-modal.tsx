@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { setToltTokenAction } from "@/lib/actions/partners/set-tolt-token";
 import { startToltImportAction } from "@/lib/actions/partners/start-tolt-import";
 import useWorkspace from "@/lib/swr/use-workspace";
@@ -56,7 +57,7 @@ function ImportToltModal({
       <div className="flex flex-col items-center justify-center space-y-3 border-b border-neutral-200 px-4 py-8 sm:px-16">
         <div className="flex items-center space-x-3 py-4">
           <img
-            src="https://assets.dub.co/misc/icons/tolt.svg"
+            src={`${ASSETS_BASE_URL}/misc/icons/tolt.svg`}
             alt="Tolt logo"
             className="h-10 w-10 rounded-full"
           />

@@ -17,7 +17,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { cn, currencyFormatter, fetcher } from "@dub/utils";
+import { cn, currencyFormatter, fetcher, ASSETS_BASE_URL } from "@dub/utils";
 import { Command } from "cmdk";
 import { ArrowRight, ServerOff, Users } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
@@ -159,7 +159,7 @@ function ImportRewardfulModal({
       <div className="flex flex-col items-center justify-center space-y-3 border-b border-neutral-200 px-4 py-4 pt-8 sm:px-8">
         <div className="flex items-center space-x-3">
           <img
-            src="https://assets.dub.co/misc/icons/rewardful.svg"
+            src={`${ASSETS_BASE_URL}/misc/icons/rewardful.svg`}
             alt="Rewardful logo"
             className="h-10 w-10 rounded-full"
           />

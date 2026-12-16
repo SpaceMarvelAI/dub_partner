@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -21,7 +22,7 @@ export default function CampaignEmail({
   program = {
     name: "Acme",
     slug: "acme",
-    logo: "https://assets.dub.co/misc/acme-logo.png",
+    logo: `${ASSETS_BASE_URL}/misc/acme-logo.png`,
     messagingEnabledAt: new Date(),
   },
   campaign = {
@@ -58,7 +59,7 @@ export default function CampaignEmail({
             <Section className="my-8">
               <div className="flex items-center">
                 <Img
-                  src={program.logo || "https://assets.dub.co/wordmark.png"}
+                  src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                   width="32"
                   height="32"
                   alt={program.name}

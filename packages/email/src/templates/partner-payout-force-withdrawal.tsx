@@ -1,4 +1,4 @@
-import { currencyFormatter } from "@dub/utils";
+import { currencyFormatter, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -74,7 +74,7 @@ export default function PartnerPayoutForceWithdrawal({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src="https://assets.dub.co/logo.png"
+                src={`${ASSETS_BASE_URL}/logo.png`}
                 height="32"
                 alt="Dub logo"
               />

@@ -39,6 +39,7 @@ import {
   formatDate,
   getApexDomain,
   getPrettyUrl,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import { Cell, Row } from "@tanstack/react-table";
 import { Command } from "cmdk";
@@ -411,7 +412,7 @@ export function CustomersTable({
                 <div className="h-40 w-full max-w-[480px] overflow-hidden [mask-image:linear-gradient(black,transparent)]">
                   <div className="relative h-96 w-full overflow-hidden rounded-lg border border-neutral-200">
                     <Image
-                      src="https://assets.dub.co/misc/customer-screenshot.jpg"
+                      src={`${ASSETS_BASE_URL}/misc/customer-screenshot.jpg`}
                       fill
                       className="object-contain object-top"
                       alt="Customer overview screenshot"

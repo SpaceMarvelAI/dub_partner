@@ -2,7 +2,7 @@ import { getNetworkProgram } from "@/lib/fetchers/get-network-program";
 import { PROGRAM_CATEGORIES_MAP } from "@/lib/network/program-categories";
 import { MarketplaceExternalRouter } from "@/ui/program-marketplace/external/marketplace-external-router";
 import { Analytics as DubAnalytics } from "@dub/analytics/react";
-import { APP_DOMAIN, constructMetadata } from "@dub/utils";
+import { APP_DOMAIN, constructMetadata, ASSETS_BASE_URL } from "@dub/utils";
 import { Category } from "@prisma/client";
 import { Metadata } from "next";
 
@@ -21,7 +21,7 @@ export async function generateMetadata(props: {
 
   let title = `Best SaaS affiliate programs in ${currentYear}`;
   let description = `Browse and apply to the best SaaS affiliate programs on Dub's Partner Network.`;
-  let image = "https://assets.dub.co/og/marketplace.jpg";
+  let image = `${ASSETS_BASE_URL}/og/marketplace.jpg`;
 
   if (segments.length === 1 && segments[0] === "all") {
     title = `Top SaaS affiliate programs in ${currentYear}`;

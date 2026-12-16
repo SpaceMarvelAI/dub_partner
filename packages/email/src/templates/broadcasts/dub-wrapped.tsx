@@ -1,4 +1,4 @@
-import { COUNTRIES, DUB_WORDMARK, smartTruncate } from "@dub/utils";
+import { COUNTRIES, DUB_WORDMARK, smartTruncate, ASSETS_BASE_URL } from "@dub/utils";
 import { nFormatter } from "@dub/utils/src/functions";
 import {
   Body,
@@ -23,7 +23,7 @@ export default function DubWrapped({
   workspace = {
     name: "Dub",
     slug: "dub",
-    logo: "https://assets.dub.co/wordmark.png",
+    logo: `${ASSETS_BASE_URL}/wordmark.png`,
   },
   stats = {
     "Total Links": 1429,
@@ -117,7 +117,7 @@ export default function DubWrapped({
       title: "Free .LINK domains on all paid plans",
       description:
         "We partnered with Nova Registry to offer a <b>1-year free .link custom domain</b> to all paying Dub customers. By using a custom domain, you get <b>30% higher click-through rates</b> and better brand recognition.",
-      image: "https://assets.dub.co/blog/free-dot-link.jpg",
+      image: `${ASSETS_BASE_URL}/blog/free-dot-link.jpg`,
       cta: {
         text: "Read the announcement",
         href: "https://ship.dub.co/free-domains",
@@ -127,7 +127,7 @@ export default function DubWrapped({
       title: "New link builder + dashboard",
       description:
         "We launched a new link builder, rebuilt from the ground up, to help you manage your links better. We also gave our dashboard a makeover as well.",
-      image: "https://assets.dub.co/changelog/new-dashboard.jpg",
+      image: `${ASSETS_BASE_URL}/changelog/new-dashboard.jpg`,
       cta: {
         text: "Read the announcement",
         href: "https://ship.dub.co/builder",
@@ -137,7 +137,7 @@ export default function DubWrapped({
       title: "Dub API General Availability",
       description:
         "Our Dub API went GA, allowing you to build your powerful integrations with Dub. We also launched <b>native SDKs in 5 different languages</b>: TypeScript, Python, Ruby, PHP, and Go.",
-      image: "https://assets.dub.co/blog/dub-api.jpg",
+      image: `${ASSETS_BASE_URL}/blog/dub-api.jpg`,
       cta: {
         text: "Read the announcement",
         href: "https://dub.co/blog/announcing-dub-api",
@@ -170,7 +170,7 @@ export default function DubWrapped({
             <Section className="my-8 rounded-lg border border-solid border-neutral-200 p-2">
               <div>
                 <Img
-                  src="https://assets.dub.co/misc/year-in-review-header.jpg"
+                  src={`${ASSETS_BASE_URL}/misc/year-in-review-header.jpg`}
                   alt="header"
                   className="max-w-[500px] rounded-lg"
                 />
@@ -226,7 +226,7 @@ export default function DubWrapped({
               </Text>
             ))}
             <Img
-              src="https://assets.dub.co/misc/year-in-review-2024.jpg"
+              src={`${ASSETS_BASE_URL}/misc/year-in-review-2024.jpg`}
               alt="Thank you"
               className="max-w-[500px] rounded-lg"
             />
@@ -286,7 +286,7 @@ export default function DubWrapped({
               Thank you again, and happy holidays!
             </Text>
             <Img
-              src="https://assets.dub.co/misc/email-signature.png"
+              src={`${ASSETS_BASE_URL}/misc/email-signature.png`}
               alt="Email signature"
               className="max-w-[200px]"
             />

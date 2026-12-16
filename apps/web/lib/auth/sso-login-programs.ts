@@ -1,8 +1,9 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 export const SSO_LOGIN_PROGRAMS = [
   {
     name: "Framer",
     slug: "framer",
-    logo: "https://assets.dub.co/companies/framer.svg",
+    logo: `${ASSETS_BASE_URL}/companies/framer.svg`,
     applyUrl: "https://www.framer.com/creators",
     oauth: {
       clientId: process.env.FRAMER_CLIENT_ID as string,
@@ -16,7 +17,7 @@ export const SSO_LOGIN_PROGRAMS = [
   {
     name: "Beehiiv",
     slug: "beehiiv",
-    logo: "https://assets.dub.co/companies/beehiiv.svg",
+    logo: `${ASSETS_BASE_URL}/companies/beehiiv.svg`,
     applyUrl: "https://www.beehiiv.com/partners",
     oauth: {
       clientId: process.env.BEEHIIV_CLIENT_ID as string,

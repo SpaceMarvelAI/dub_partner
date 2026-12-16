@@ -36,6 +36,7 @@ import {
   formatDate,
   getPrettyUrl,
   PARTNERS_DOMAIN,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import { Row } from "@tanstack/react-table";
 import { Check, HelpCircle, Lock } from "lucide-react";
@@ -138,7 +139,7 @@ function NetworkReferralsEmptyState({
               className="size-7 shrink-0 rounded-full border border-neutral-300 bg-neutral-300"
               style={{
                 backgroundImage:
-                  "url(https://assets.dub.co/partners/partner-images.jpg)",
+                  `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
                 backgroundSize: "1400%",
                 backgroundPositionX: (14 - (partner.index % 14)) * 100 + "%",
               }}
@@ -627,7 +628,7 @@ function NetworkReferralsPromoCard() {
                 style={{ boxShadow: cardShadow }}
               >
                 <Image
-                  src="https://assets.dub.co/misc/network-referral-card.png"
+                  src={`${ASSETS_BASE_URL}/misc/network-referral-card.png`}
                   alt=""
                   width={398}
                   height={230}

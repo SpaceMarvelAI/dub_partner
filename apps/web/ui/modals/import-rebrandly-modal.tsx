@@ -13,7 +13,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { fetcher, nFormatter } from "@dub/utils";
+import { fetcher, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -103,7 +103,7 @@ function ImportRebrandlyModal({
       <div className="flex flex-col items-center justify-center space-y-3 border-b border-neutral-200 px-4 py-8 sm:px-16">
         <div className="flex items-center space-x-3 py-4">
           <img
-            src="https://assets.dub.co/misc/icons/rebrandly.svg"
+            src={`${ASSETS_BASE_URL}/misc/icons/rebrandly.svg`}
             alt="Rebrandly logo"
             className="h-12 w-12"
           />

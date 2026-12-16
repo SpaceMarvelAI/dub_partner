@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 import type { RewardJob } from "@/lib/api/rewards/queue-reward-processing";
 import { queueBatchEmail } from "@/lib/email/queue-batch-email";
 import { RewardProps } from "@/lib/types";
@@ -5,11 +6,11 @@ import type PartnerRewardUpdated from "@dub/email/templates/partner-reward-updat
 import { Program, Reward, User } from "@prisma/client";
 
 const REWARD_ICONS: Record<RewardProps["event"], string> = {
-  click: "https://assets.dub.co/email-assets/icons/cursor-rays.png",
-  lead: "https://assets.dub.co/email-assets/icons/user-plus.png",
-  sale: "https://assets.dub.co/email-assets/icons/invoice-dollar.png",
-  referral: "https://assets.dub.co/email-assets/icons/nodes-4.png",
-  custom: "https://assets.dub.co/cms/icon-calendar-bounty.png",
+  click: `${ASSETS_BASE_URL}/email-assets/icons/cursor-rays.png`,
+  lead: `${ASSETS_BASE_URL}/email-assets/icons/user-plus.png`,
+  sale: `${ASSETS_BASE_URL}/email-assets/icons/invoice-dollar.png`,
+  referral: `${ASSETS_BASE_URL}/email-assets/icons/nodes-4.png`,
+  custom: `${ASSETS_BASE_URL}/cms/icon-calendar-bounty.png`,
 };
 
 interface NotifyPartnerRewardChangeParams {

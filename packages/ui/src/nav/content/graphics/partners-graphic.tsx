@@ -1,4 +1,4 @@
-import { capitalize, cn, nFormatter } from "@dub/utils";
+import { capitalize, cn, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
 
 export const PARTNERS = [
   {
@@ -59,7 +59,7 @@ export function PartnersGraphic({ className }: { className?: string }) {
                     className="bg-bg-emphasis aspect-square h-full"
                     style={{
                       backgroundImage:
-                        "url(https://assets.dub.co/partners/partner-images.jpg)",
+                        `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
                       backgroundSize: "1400%", // 14 images
                       backgroundPositionX: (14 - (idx % 14)) * 100 + "%",
                     }}

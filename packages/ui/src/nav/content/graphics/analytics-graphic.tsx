@@ -1,4 +1,4 @@
-import { capitalize, cn } from "@dub/utils";
+import { capitalize, cn, ASSETS_BASE_URL } from "@dub/utils";
 import { Link2 } from "lucide-react";
 import { CursorRays } from "../../../icons";
 
@@ -99,7 +99,7 @@ export function AnalyticsGraphic({ className }: { className?: string }) {
                   className="bg-bg-emphasis size-11 rounded-full"
                   style={{
                     backgroundImage:
-                      "url(https://assets.dub.co/home/people.png)",
+                      `url(${ASSETS_BASE_URL}/home/people.png)`,
                     backgroundSize: "3600%", // 36 images
                     backgroundPositionX: CUSTOMER.avatarIndex * 100 + "%",
                   }}

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -80,7 +80,7 @@ export default function DubLaunchWeekDay4({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/mcp-logs.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/mcp-logs.jpg`}
                   width={560}
                   height={320}
                   alt="Dub MCP Server"
@@ -144,7 +144,7 @@ export default function DubLaunchWeekDay4({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/platform-logs.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/platform-logs.jpg`}
                   width={560}
                   height={320}
                   alt="Dub Platform Logs"

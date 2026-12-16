@@ -1,4 +1,4 @@
-import { currencyFormatter, nFormatter, pluralize } from "@dub/utils";
+import { currencyFormatter, nFormatter, pluralize, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -67,7 +67,7 @@ export default function ProgramPayoutThankYou({
           <Container className="mx-auto my-0 max-w-[600px] py-0">
             <Section className="mb-8 mt-0 text-center">
               <Img
-                src="https://assets.dub.co/misc/payout-thank-you-header.jpg"
+                src={`${ASSETS_BASE_URL}/misc/payout-thank-you-header.jpg`}
                 width="600"
                 alt="Thank you"
                 style={{

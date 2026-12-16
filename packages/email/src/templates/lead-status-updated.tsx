@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, OG_AVATAR_URL } from "@dub/utils";
+import { DUB_WORDMARK, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -105,7 +105,7 @@ export default function LeadStatusUpdated({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/envelope.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/envelope.png`}
                               width="14"
                               height="14"
                               className="opacity-75"
@@ -137,7 +137,7 @@ export default function LeadStatusUpdated({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/office-building.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/office-building.png`}
                               width="14"
                               height="14"
                               alt="office building"
