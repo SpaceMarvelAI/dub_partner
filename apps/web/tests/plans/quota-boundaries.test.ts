@@ -1,15 +1,15 @@
+import {
+  throwIfAIUsageExceeded,
+  throwIfClicksUsageExceeded,
+  throwIfLinksUsageExceeded,
+} from "@/lib/api/links/usage-checks";
 import { WorkspaceWithUsers } from "@/lib/types";
 import { getPlanDetails } from "@dub/utils";
 import { describe, expect, it, vi } from "vitest";
 
-// usage-checks imports the Prisma client; these checks are pure so stub it out
+// usage-checks imports the Prisma client; these checks are pure so stub it out.
+// vi.mock is hoisted above the imports, so the static import above is safe.
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-
-const {
-  throwIfAIUsageExceeded,
-  throwIfClicksUsageExceeded,
-  throwIfLinksUsageExceeded,
-} = await import("@/lib/api/links/usage-checks");
 
 const ws = (overrides: Partial<WorkspaceWithUsers>) =>
   ({ plan: "free", planPeriod: null, ...overrides }) as WorkspaceWithUsers;
