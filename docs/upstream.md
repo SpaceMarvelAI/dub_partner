@@ -163,6 +163,23 @@ Owner: `TODO(owner)` — DP-16.3 is not closed until a name is here.
 4. **Re-read this finding before any large upstream operation.** If someone proposes
    "catching up with upstream", the answer is in the table above.
 
+### Schedule and owners
+
+Names are not filled in: the backlog does not say who they are. Status: **Proposed -
+needs owner sign-off.**
+
+| Duty                                                                  | When                                | Owner         |
+| --------------------------------------------------------------------- | ----------------------------------- | ------------- |
+| Fetch upstream, review the shared-file commit queue (step 2)          | First working day of each month     | `TODO(owner)` |
+| Cherry-pick security and correctness fixes, open a PR                 | Same week, within 5 working days    | `TODO(owner)` |
+| Refresh the drift table and `upstream-shared-files.txt`               | Same session as the review          | `TODO(owner)` |
+| Out-of-band review when a security advisory is published for Dub      | Within 2 working days of hearing it | `TODO(owner)` |
+| Backup for all of the above                                           | n/a                                 | `TODO(backup)` |
+
+A monthly pass is done when the queue is empty or each skipped commit has a one-line
+reason in the PR description. Check the Group 3 and Group 4 files first
+(`lib/auth/options.ts` and `lib/storage.ts` conflict most).
+
 ## Disposition of the 26 both-sides files
 
 ### Group 1 — our product, deleted upstream (10 files)
