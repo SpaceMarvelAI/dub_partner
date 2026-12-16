@@ -12,7 +12,10 @@ import {
 } from "@/lib/auth/signup-rate-limit";
 
 describe("signup rate limit (DP-7.1)", () => {
-  beforeEach(() => assertRateLimit.mockReset());
+  // braces matter: returning the mock would make vitest call it as a cleanup hook
+  beforeEach(() => {
+    assertRateLimit.mockReset();
+  });
 
   it("checks IP and domain for a company email", async () => {
     expect(await isSignupRateLimited("a@acme.com")).toBe(false);
