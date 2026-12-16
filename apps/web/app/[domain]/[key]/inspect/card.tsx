@@ -1,5 +1,5 @@
 import { CopyButton, Flag, LinkLogo } from "@dub/ui";
-import { getApexDomain, linkConstructor } from "@dub/utils";
+import { APP_DOMAIN, getApexDomain, linkConstructor } from "@dub/utils";
 import Link from "next/link";
 
 export default function LinkInspectorCard({
@@ -40,7 +40,7 @@ export default function LinkInspectorCard({
         </div>
       </div>
       <Link
-        href={`https://dub.co/legal/abuse?link=${linkConstructor({
+        href={`${APP_DOMAIN}/report-abuse?link=${linkConstructor({
           domain,
           key,
         })}`}

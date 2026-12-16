@@ -1,0 +1,30 @@
+// DP-6.1 / DP-6.4: public abuse reports + takedown audit log (no relations; additive)
+model AbuseReport {
+  id            String    @id @default(cuid())
+  url           String    @db.VarChar(1000) // reported short link / URL
+  reason        String    @db.VarChar(50) // phishing | malware | spam | copyright | other
+  details       String?   @db.Text
+  reporterEmail String    @db.VarChar(255)
+  reporterName  String?   @db.VarChar(255)
+  status        String    @default("open") @db.VarChar(20) // open | actioned | dismissed
+  linkId        String? // resolved link id, if matched
+  resolvedBy    String? // admin userId
+  resolvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index(linkId)
+}
+
+model TakedownAuditLog {
+  id        String   @id @default(cuid())
+  actorId   String // admin userId
+  action    String   @db.VarChar(40) // disable_link | disable_workspace | dismiss_report
+  targetId  String // link id / workspace id / report id
+  reportId  String?
+  reason    String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([targetId])
+  @@index(createdAt)
+}
