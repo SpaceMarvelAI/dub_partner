@@ -7,17 +7,14 @@ import {
 import { NextResponse } from "next/server";
 
 /**
- * GET /api/spacemarvel/billing/invoices/[id][?workspace_id=...]
+ * GET /api/spacemarvel/billing/invoices/[id][?subscription_workspace_id=...]
  *
  * The dashboard's GET /api/v1/subscriptions/payments/{id}/invoice/ redirects
  * to the Dodo-hosted PDF. fetch follows that redirect, and we stream the
  * result back as a download.
  */
 export const GET = withSession(async ({ params, searchParams, session }) => {
-  const workspaceId =
-    searchParams.workspace_id ??
-    searchParams.subscription_workspace_id ??
-    searchParams.org_id;
+  const subscriptionWorkspaceId = searchParams.subscription_workspace_id;
   const invoiceId = params.id;
 
   return withDashboardErrors(async () => {
@@ -25,7 +22,7 @@ export const GET = withSession(async ({ params, searchParams, session }) => {
       session.user.id,
       `/api/v1/subscriptions/payments/${encodeURIComponent(invoiceId)}/invoice/`,
       { method: "GET" },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
 
     if (!response.ok) {

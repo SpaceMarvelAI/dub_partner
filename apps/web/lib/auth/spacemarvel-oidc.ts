@@ -38,15 +38,13 @@ export interface SpaceMarvelProfile {
   github_top_languages?: unknown;
   theme?: unknown;
   profile_slug?: unknown;
-  // Plan / workspace claims come from the same userinfo response.
+  // Plan / subscription workspace claims come from the same userinfo response.
   plan?: unknown;
   plan_type?: unknown;
   org_plan?: unknown;
   user_plan?: unknown;
   business_plan_lapsed?: unknown;
   subscription_workspace_id?: unknown;
-  workspace_id?: unknown;
-  org_id?: unknown;
 }
 
 const issuer = process.env.SPACEMARVEL_OIDC_ISSUER?.replace(/\/+$/, "");

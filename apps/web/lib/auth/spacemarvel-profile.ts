@@ -88,8 +88,7 @@ export async function verifySpaceMarvelSyncToken(
     throw new Error("Sync token has an invalid kind claim");
   }
 
-  const subscriptionWorkspaceId =
-    payload.subscription_workspace_id ?? payload.workspace_id;
+  const subscriptionWorkspaceId = payload.subscription_workspace_id;
 
   return {
     sub: payload.sub,
@@ -335,11 +334,10 @@ export async function syncSpaceMarvelPlanClaims(
       data.spacemarvelPlanLapsed = claims.business_plan_lapsed;
     }
 
-    const workspaceId =
-      textClaim(claims.subscription_workspace_id) ??
-      textClaim(claims.workspace_id) ??
-      textClaim(claims.org_id);
-    if (workspaceId) data.spacemarvelWorkspaceId = workspaceId;
+    const subscriptionWorkspaceId = textClaim(claims.subscription_workspace_id);
+    if (subscriptionWorkspaceId) {
+      data.spacemarvelSubscriptionWorkspaceId = subscriptionWorkspaceId;
+    }
 
     await prisma.user.update({ where: { id: userId }, data });
     if (mapWorkspaces) {
@@ -367,14 +365,14 @@ export async function syncMappedWorkspacePlan(
     return;
   }
 
-  // A plan belongs to one Dashboard workspace (team). Only that team's Owner may carry it onto
+  // A plan belongs to one subscription workspace (team). Only that team's Owner may carry it onto
   // dub, and only onto dub workspaces linked to that team (unlinked ones they own get linked).
   // Members of a paid team never upgrade their own dub workspaces with it.
   const raw = claims as Record<string, unknown>;
-  const dashboardWorkspaceId = textClaim(raw.subscription_workspace_id);
+  const subscriptionWorkspaceId = textClaim(raw.subscription_workspace_id);
   const role = textClaim(raw.role)?.toLowerCase();
 
-  if (!dashboardWorkspaceId || role !== "owner") {
+  if (!subscriptionWorkspaceId || role !== "owner") {
     return;
   }
 
@@ -384,8 +382,8 @@ export async function syncMappedWorkspacePlan(
       role: "owner",
       project: {
         OR: [
-          { spacemarvelWorkspaceId: dashboardWorkspaceId },
-          { spacemarvelWorkspaceId: null },
+          { spacemarvelSubscriptionWorkspaceId: subscriptionWorkspaceId },
+          { spacemarvelSubscriptionWorkspaceId: null },
         ],
       },
     },
@@ -409,12 +407,12 @@ export async function syncMappedWorkspacePlan(
     where: {
       id: { in: owned.map((row) => row.projectId) },
       OR: [
-        { spacemarvelWorkspaceId: dashboardWorkspaceId },
-        { spacemarvelWorkspaceId: null },
+        { spacemarvelSubscriptionWorkspaceId: subscriptionWorkspaceId },
+        { spacemarvelSubscriptionWorkspaceId: null },
       ],
     },
     data: {
-      spacemarvelWorkspaceId: dashboardWorkspaceId,
+      spacemarvelSubscriptionWorkspaceId: subscriptionWorkspaceId,
       ...(mappedPlan && { plan: mappedPlan }),
       ...(lapsed !== undefined && { spacemarvelPlanLapsed: lapsed }),
     },

@@ -331,16 +331,22 @@ describe("concurrent refresh", () => {
   });
 });
 
-
 describe("dashboard JWT cache", () => {
   const jwtWithExp = (exp: number) =>
     `h.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.s`;
 
   it("reuses a cached JWT instead of exchanging again", async () => {
     const { account, tokens } = await load();
-    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "dot",
+      refresh_token: "r",
+      expires_at: now() + 3600,
+    });
     const jwt = jwtWithExp(now() + 3600);
-    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwt })));
+    const calls = mockFetch(
+      () => new Response(JSON.stringify({ access_token: jwt })),
+    );
 
     expect(await tokens.getDashboardJwt("user-1")).toBe(jwt);
     expect(await tokens.getDashboardJwt("user-1")).toBe(jwt);
@@ -349,8 +355,16 @@ describe("dashboard JWT cache", () => {
 
   it("does not cache a JWT that is about to expire", async () => {
     const { account, tokens } = await load();
-    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
-    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwtWithExp(now() + 30) })));
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "dot",
+      refresh_token: "r",
+      expires_at: now() + 3600,
+    });
+    const calls = mockFetch(
+      () =>
+        new Response(JSON.stringify({ access_token: jwtWithExp(now() + 30) })),
+    );
 
     await tokens.getDashboardJwt("user-1");
     await tokens.getDashboardJwt("user-1");
@@ -359,8 +373,18 @@ describe("dashboard JWT cache", () => {
 
   it("clears a user's cached JWTs", async () => {
     const { account, tokens } = await load();
-    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
-    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwtWithExp(now() + 3600) })));
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "dot",
+      refresh_token: "r",
+      expires_at: now() + 3600,
+    });
+    const calls = mockFetch(
+      () =>
+        new Response(
+          JSON.stringify({ access_token: jwtWithExp(now() + 3600) }),
+        ),
+    );
 
     await tokens.getDashboardJwt("user-1");
     await tokens.clearDashboardJwtCache("user-1");
@@ -393,7 +417,9 @@ describe("getDashboardJwt", () => {
     expect(new Headers(calls[0].init?.headers).get("authorization")).toBe(
       "Bearer dot-token",
     );
-    expect(calls[0].init?.body).toBe(JSON.stringify({ workspace_id: "ws-1" }));
+    expect(calls[0].init?.body).toBe(
+      JSON.stringify({ subscription_workspace_id: "ws-1" }),
+    );
   });
 
   it("falls back to the DOT token when the exchange fails", async () => {

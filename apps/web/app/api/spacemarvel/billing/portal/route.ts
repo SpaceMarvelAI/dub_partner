@@ -14,19 +14,16 @@ import { NextResponse } from "next/server";
  */
 export const POST = withSession(async ({ req, session }) => {
   const body = (await req.json().catch(() => null)) as {
-    workspace_id?: string;
     subscription_workspace_id?: string;
-    org_id?: string;
   } | null;
-  const workspaceId =
-    body?.workspace_id ?? body?.subscription_workspace_id ?? body?.org_id;
+  const subscriptionWorkspaceId = body?.subscription_workspace_id;
 
   return withDashboardErrors(async () => {
     const response = await dashboardFetch(
       session.user.id,
       "/api/v1/subscriptions/customer-portal/",
       { method: "POST" },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
     const data = await response.json().catch(() => null);
 

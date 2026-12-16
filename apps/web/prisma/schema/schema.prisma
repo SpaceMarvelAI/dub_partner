@@ -43,13 +43,13 @@ model User {
   sentMail Boolean @default(false)
 
   // SpaceMarvel dashboard billing (Dodo) mirror - never put in the session
-  spacemarvelPlan         String?
-  spacemarvelPlanType     String?
-  spacemarvelOrgPlan      String?
-  spacemarvelUserPlan     String?
-  spacemarvelPlanLapsed   Boolean   @default(false)
-  spacemarvelWorkspaceId  String?
-  spacemarvelPlanSyncedAt DateTime?
+  spacemarvelPlan                    String?
+  spacemarvelPlanType                String?
+  spacemarvelOrgPlan                 String?
+  spacemarvelUserPlan                String?
+  spacemarvelPlanLapsed              Boolean   @default(false)
+  spacemarvelSubscriptionWorkspaceId String?
+  spacemarvelPlanSyncedAt            DateTime?
 
   // relational data
   accounts                Account[]

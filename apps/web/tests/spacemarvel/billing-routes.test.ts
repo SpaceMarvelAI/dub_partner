@@ -135,12 +135,16 @@ describe("GET /api/spacemarvel/billing/plans", () => {
 describe("GET /api/spacemarvel/billing/status", () => {
   it("calls the dashboard with the JWT and mirrors the plan", async () => {
     vi.mocked(dashboardFetch).mockResolvedValue(
-      json({ plan: "business", org_id: "ws-9", status: "active" }),
+      json({
+        plan: "business",
+        subscription_workspace_id: "ws-9",
+        status: "active",
+      }),
     );
 
     const response = await call(
       getStatus,
-      request("/api/spacemarvel/billing/status?workspace_id=ws-9"),
+      request("/api/spacemarvel/billing/status?subscription_workspace_id=ws-9"),
     );
 
     expect(response.status).toBe(200);
@@ -148,11 +152,34 @@ describe("GET /api/spacemarvel/billing/status", () => {
       "user-1",
       "/api/v1/subscriptions/status/?subscription_workspace_id=ws-9",
       { method: "GET" },
-      { requireJwt: true, workspaceId: "ws-9" },
+      { requireJwt: true, subscriptionWorkspaceId: "ws-9" },
     );
     expect(syncSpaceMarvelPlanClaims).toHaveBeenCalledWith(
       "user-1",
       { plan: "business", subscription_workspace_id: "ws-9" },
+      { mapWorkspaces: false },
+    );
+  });
+
+  it("ignores the retired names workspace_id and org_id", async () => {
+    vi.mocked(dashboardFetch).mockResolvedValue(
+      json({ plan: "business", org_id: "ws-9", status: "active" }),
+    );
+
+    await call(
+      getStatus,
+      request("/api/spacemarvel/billing/status?workspace_id=ws-1&org_id=ws-2"),
+    );
+
+    expect(dashboardFetch).toHaveBeenCalledWith(
+      "user-1",
+      "/api/v1/subscriptions/status/",
+      { method: "GET" },
+      { requireJwt: true, subscriptionWorkspaceId: undefined },
+    );
+    expect(syncSpaceMarvelPlanClaims).toHaveBeenCalledWith(
+      "user-1",
+      { plan: "business", subscription_workspace_id: undefined },
       { mapWorkspaces: false },
     );
   });
@@ -198,7 +225,7 @@ describe("POST /api/spacemarvel/billing/checkout", () => {
           billing_period: "yearly",
         }),
       }),
-      { requireJwt: true, workspaceId: undefined },
+      { requireJwt: true, subscriptionWorkspaceId: undefined },
     );
     await expect(response.json()).resolves.toMatchObject({
       checkout_url: "https://checkout.dodo/x",
@@ -223,7 +250,9 @@ describe("POST /api/spacemarvel/billing/portal", () => {
 
     const response = await call(
       postPortal,
-      postJson("/api/spacemarvel/billing/portal", { workspace_id: "ws-1" }),
+      postJson("/api/spacemarvel/billing/portal", {
+        subscription_workspace_id: "ws-1",
+      }),
     );
 
     await expect(response.json()).resolves.toEqual({
@@ -233,13 +262,13 @@ describe("POST /api/spacemarvel/billing/portal", () => {
       "user-1",
       "/api/v1/subscriptions/customer-portal/",
       { method: "POST" },
-      { requireJwt: true, workspaceId: "ws-1" },
+      { requireJwt: true, subscriptionWorkspaceId: "ws-1" },
     );
   });
 });
 
 describe("POST /api/spacemarvel/billing/cancel", () => {
-  it("forwards the org and cancellation reason", async () => {
+  it("forwards the subscription workspace and cancellation reason", async () => {
     vi.mocked(dashboardFetch).mockResolvedValue(
       json({ status: "success", message: "cancelled" }),
     );
@@ -247,7 +276,7 @@ describe("POST /api/spacemarvel/billing/cancel", () => {
     const response = await call(
       postCancel,
       postJson("/api/spacemarvel/billing/cancel", {
-        workspace_id: "ws-1",
+        subscription_workspace_id: "ws-1",
         reason: "too_expensive",
         reason_detail: "budget",
       }),
@@ -258,7 +287,7 @@ describe("POST /api/spacemarvel/billing/cancel", () => {
       String(vi.mocked(dashboardFetch).mock.calls[0][2]?.body),
     );
     expect(body).toEqual({
-      org_id: "ws-1",
+      subscription_workspace_id: "ws-1",
       reason: "too_expensive",
       reason_detail: "budget",
     });
@@ -274,7 +303,7 @@ describe("GET /api/spacemarvel/billing/payments", () => {
     await call(
       getPayments,
       request(
-        "/api/spacemarvel/billing/payments?workspace_id=ws-1&page_number=2&page_size=5",
+        "/api/spacemarvel/billing/payments?subscription_workspace_id=ws-1&page_number=2&page_size=5",
       ),
     );
 
@@ -282,13 +311,13 @@ describe("GET /api/spacemarvel/billing/payments", () => {
       "user-1",
       "/api/v1/subscriptions/payments/?page_number=2&page_size=5&subscription_workspace_id=ws-1",
       { method: "GET" },
-      { requireJwt: true, workspaceId: "ws-1" },
+      { requireJwt: true, subscriptionWorkspaceId: "ws-1" },
     );
   });
 
   it("passes a dashboard 4xx through with its message", async () => {
     vi.mocked(dashboardFetch).mockResolvedValue(
-      json({ error: "Only org admins can view org payments." }, 403),
+      json({ error: "Only admins can view these payments." }, 403),
     );
 
     const response = await call(
@@ -298,7 +327,7 @@ describe("GET /api/spacemarvel/billing/payments", () => {
 
     expect(response.status).toBe(403);
     await expect(response.json()).resolves.toEqual({
-      error: "Only org admins can view org payments.",
+      error: "Only admins can view these payments.",
     });
   });
 });
@@ -327,7 +356,7 @@ describe("GET /api/spacemarvel/billing/invoices/[id]", () => {
       "user-1",
       "/api/v1/subscriptions/payments/pay_1/invoice/",
       { method: "GET" },
-      { requireJwt: true, workspaceId: undefined },
+      { requireJwt: true, subscriptionWorkspaceId: undefined },
     );
   });
 });

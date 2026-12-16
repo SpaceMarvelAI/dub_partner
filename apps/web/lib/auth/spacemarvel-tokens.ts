@@ -288,7 +288,7 @@ async function clearSpaceMarvelTokens(
  */
 export async function getDashboardJwt(
   userId: string,
-  workspaceId?: string,
+  subscriptionWorkspaceId?: string,
 ): Promise<string | null> {
   const dotToken = await getSpaceMarvelAccessToken(userId);
 
@@ -297,7 +297,7 @@ export async function getDashboardJwt(
   }
 
   try {
-    return await cachedDashboardJwt(userId, dotToken, workspaceId);
+    return await cachedDashboardJwt(userId, dotToken, subscriptionWorkspaceId);
   } catch {
     return dotToken;
   }
@@ -308,25 +308,29 @@ export async function getDashboardJwt(
  * returning the DOT token, for Dashboard APIs that reject the DOT token.
  */
 // Dashboard JWTs are cached server-side in Redis (never in the session cookie or the browser),
-// per user + workspace, until ~60 s before they expire. Redis trouble only costs a fresh exchange.
+// per user + subscription workspace, until ~60 s before they expire. Redis trouble only costs a fresh exchange.
 const JWT_CACHE_PREFIX = "spacemarvel:dashjwt";
 const JWT_CACHE_MARGIN_SECONDS = 60;
-// Short cap so a role/workspace change on the Dashboard reaches dub within minutes.
+// Short cap so a role/subscription workspace change on the Dashboard reaches dub within minutes.
 const JWT_CACHE_MAX_SECONDS = 10 * 60;
 
-const jwtCacheKey = (userId: string, workspaceId?: string) =>
-  `${JWT_CACHE_PREFIX}:${userId}:${workspaceId || "default"}`;
-const jwtCacheIndexKey = (userId: string) => `${JWT_CACHE_PREFIX}:${userId}:keys`;
+const jwtCacheKey = (userId: string, subscriptionWorkspaceId?: string) =>
+  `${JWT_CACHE_PREFIX}:${userId}:${subscriptionWorkspaceId || "default"}`;
+const jwtCacheIndexKey = (userId: string) =>
+  `${JWT_CACHE_PREFIX}:${userId}:keys`;
 
 function jwtTtlSeconds(jwt: string): number | null {
   try {
-    const payload = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8")) as {
+    const payload = JSON.parse(
+      Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"),
+    ) as {
       exp?: number;
     };
     if (typeof payload.exp !== "number") {
       return null;
     }
-    const ttl = payload.exp - Math.floor(Date.now() / 1000) - JWT_CACHE_MARGIN_SECONDS;
+    const ttl =
+      payload.exp - Math.floor(Date.now() / 1000) - JWT_CACHE_MARGIN_SECONDS;
     return ttl > 0 ? Math.min(ttl, JWT_CACHE_MAX_SECONDS) : null;
   } catch {
     return null;
@@ -336,10 +340,10 @@ function jwtTtlSeconds(jwt: string): number | null {
 async function cachedDashboardJwt(
   userId: string,
   dotToken: string,
-  workspaceId?: string,
+  subscriptionWorkspaceId?: string,
   { fresh = false }: { fresh?: boolean } = {},
 ): Promise<string> {
-  const key = jwtCacheKey(userId, workspaceId);
+  const key = jwtCacheKey(userId, subscriptionWorkspaceId);
   if (!fresh) {
     try {
       const hit = await redis.get<string>(key);
@@ -351,7 +355,7 @@ async function cachedDashboardJwt(
     }
   }
 
-  const jwt = await exchangeDashboardJwt(dotToken, workspaceId);
+  const jwt = await exchangeDashboardJwt(dotToken, subscriptionWorkspaceId);
   const ttl = jwtTtlSeconds(jwt);
   if (ttl) {
     try {
@@ -377,7 +381,7 @@ export async function clearDashboardJwtCache(userId: string): Promise<void> {
 
 async function exchangeDashboardJwt(
   dotToken: string,
-  workspaceId?: string,
+  subscriptionWorkspaceId?: string,
 ): Promise<string> {
   const endpoint = spaceMarvelOidcSettings.dashboardBaseUrl
     ? `${spaceMarvelOidcSettings.dashboardBaseUrl}/api/rbac/auth/dashboard-token/`
@@ -398,8 +402,8 @@ async function exchangeDashboardJwt(
         authorization: `Bearer ${dotToken}`,
         "content-type": "application/json",
       },
-      body: workspaceId
-        ? JSON.stringify({ workspace_id: workspaceId })
+      body: subscriptionWorkspaceId
+        ? JSON.stringify({ subscription_workspace_id: subscriptionWorkspaceId })
         : undefined,
       cache: "no-store",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -439,15 +443,15 @@ async function exchangeDashboardJwt(
  * Options:
  * - `requireJwt`: throw SpaceMarvelReconnectError when the Dashboard JWT
  *   exchange fails instead of falling back to the DOT token.
- * - `workspaceId`: scope the exchanged Dashboard JWT to this workspace.
+ * - `subscriptionWorkspaceId`: scope the exchanged Dashboard JWT to this subscription workspace.
  */
 export async function dashboardFetch(
   userId: string,
   path: string,
   init?: RequestInit,
-  options: { requireJwt?: boolean; workspaceId?: string } = {},
+  options: { requireJwt?: boolean; subscriptionWorkspaceId?: string } = {},
 ): Promise<Response> {
-  const { requireJwt = false, workspaceId } = options;
+  const { requireJwt = false, subscriptionWorkspaceId } = options;
   const dashboardBaseUrl = spaceMarvelOidcSettings.dashboardBaseUrl;
   const url = /^https?:\/\//.test(path)
     ? path
@@ -459,7 +463,7 @@ export async function dashboardFetch(
 
   const resolveBearer = async (): Promise<string> => {
     if (!requireJwt) {
-      const jwt = await getDashboardJwt(userId, workspaceId);
+      const jwt = await getDashboardJwt(userId, subscriptionWorkspaceId);
       if (!jwt) {
         throw new Error(
           "No SpaceMarvel dashboard token available for this user.",
@@ -476,7 +480,9 @@ export async function dashboardFetch(
       );
     }
 
-    return cachedDashboardJwt(userId, dotToken, workspaceId, { fresh: forceFresh });
+    return cachedDashboardJwt(userId, dotToken, subscriptionWorkspaceId, {
+      fresh: forceFresh,
+    });
   };
 
   let forceFresh = false;

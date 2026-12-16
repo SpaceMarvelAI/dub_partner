@@ -14,9 +14,7 @@ const checkoutSchema = z.object({
   tier: z.string().min(1).optional(),
   interval: z.enum(["monthly", "yearly"]).optional(),
   billing_period: z.enum(["monthly", "yearly"]).optional(),
-  workspace_id: z.string().optional(),
   subscription_workspace_id: z.string().optional(),
-  org_id: z.string().optional(),
   preview: z.boolean().optional(),
   billing_address: z.record(z.string(), z.string()).optional(),
   addon_credits: z.number().optional(),
@@ -47,13 +45,14 @@ export const POST = withSession(async ({ req, session }) => {
     return NextResponse.json({ error: "plan is required" }, { status: 400 });
   }
 
-  const workspaceId =
-    body.workspace_id ?? body.subscription_workspace_id ?? body.org_id;
+  const subscriptionWorkspaceId = body.subscription_workspace_id;
 
   const dashboardBody = {
     tier,
     billing_period: body.billing_period ?? body.interval ?? "monthly",
-    ...(workspaceId && { subscription_workspace_id: workspaceId }),
+    ...(subscriptionWorkspaceId && {
+      subscription_workspace_id: subscriptionWorkspaceId,
+    }),
     ...(body.preview !== undefined && { preview: body.preview }),
     ...(body.billing_address && { billing_address: body.billing_address }),
     ...(body.addon_credits !== undefined && {
@@ -71,7 +70,7 @@ export const POST = withSession(async ({ req, session }) => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(dashboardBody),
       },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
     const data = await response.json().catch(() => null);
 

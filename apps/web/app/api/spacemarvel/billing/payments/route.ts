@@ -7,22 +7,19 @@ import {
 import { NextResponse } from "next/server";
 
 /**
- * GET /api/spacemarvel/billing/payments[?workspace_id=...&page_number=1&page_size=10]
+ * GET /api/spacemarvel/billing/payments[?subscription_workspace_id=...&page_number=1&page_size=10]
  *
  * Proxies GET /api/v1/subscriptions/payments/.
  */
 export const GET = withSession(async ({ searchParams, session }) => {
-  const workspaceId =
-    searchParams.workspace_id ??
-    searchParams.subscription_workspace_id ??
-    searchParams.org_id;
+  const subscriptionWorkspaceId = searchParams.subscription_workspace_id;
   const query = new URLSearchParams({
     page_number: searchParams.page_number ?? "1",
     page_size: searchParams.page_size ?? "10",
   });
 
-  if (workspaceId) {
-    query.set("subscription_workspace_id", workspaceId);
+  if (subscriptionWorkspaceId) {
+    query.set("subscription_workspace_id", subscriptionWorkspaceId);
   }
 
   return withDashboardErrors(async () => {
@@ -30,7 +27,7 @@ export const GET = withSession(async ({ searchParams, session }) => {
       session.user.id,
       `/api/v1/subscriptions/payments/?${query.toString()}`,
       { method: "GET" },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
     const data = await response.json().catch(() => null);
 

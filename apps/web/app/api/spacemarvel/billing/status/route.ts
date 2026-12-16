@@ -8,26 +8,23 @@ import {
 import { NextResponse } from "next/server";
 
 /**
- * GET /api/spacemarvel/billing/status[?workspace_id=...]
+ * GET /api/spacemarvel/billing/status[?subscription_workspace_id=...]
  *
  * Proxies GET /api/v1/subscriptions/status/ with the Dashboard JWT and
  * mirrors the returned plan onto the local User row.
  */
 export const GET = withSession(async ({ searchParams, session }) => {
-  const workspaceId =
-    searchParams.workspace_id ??
-    searchParams.subscription_workspace_id ??
-    searchParams.org_id;
+  const subscriptionWorkspaceId = searchParams.subscription_workspace_id;
 
   return withDashboardErrors(async () => {
-    const query = workspaceId
-      ? `?subscription_workspace_id=${encodeURIComponent(workspaceId)}`
+    const query = subscriptionWorkspaceId
+      ? `?subscription_workspace_id=${encodeURIComponent(subscriptionWorkspaceId)}`
       : "";
     const response = await dashboardFetch(
       session.user.id,
       `/api/v1/subscriptions/status/${query}`,
       { method: "GET" },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
     const data = await response.json().catch(() => null);
 
@@ -39,7 +36,10 @@ export const GET = withSession(async ({ searchParams, session }) => {
     // plans change only at a sign-in that proves Dashboard ownership.
     await syncSpaceMarvelPlanClaims(
       session.user.id,
-      { plan: data?.plan, subscription_workspace_id: data?.org_id },
+      {
+        plan: data?.plan,
+        subscription_workspace_id: data?.subscription_workspace_id,
+      },
       { mapWorkspaces: false },
     );
 

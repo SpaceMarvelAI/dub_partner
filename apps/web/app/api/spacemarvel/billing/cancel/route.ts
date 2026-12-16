@@ -14,17 +14,16 @@ import { NextResponse } from "next/server";
  */
 export const POST = withSession(async ({ req, session }) => {
   const body = (await req.json().catch(() => null)) as {
-    workspace_id?: string;
     subscription_workspace_id?: string;
-    org_id?: string;
     reason?: string;
     reason_detail?: string;
   } | null;
-  const workspaceId =
-    body?.workspace_id ?? body?.subscription_workspace_id ?? body?.org_id;
+  const subscriptionWorkspaceId = body?.subscription_workspace_id;
 
   const dashboardBody = {
-    ...(workspaceId && { org_id: workspaceId }),
+    ...(subscriptionWorkspaceId && {
+      subscription_workspace_id: subscriptionWorkspaceId,
+    }),
     ...(body?.reason && { reason: body.reason }),
     ...(body?.reason_detail && { reason_detail: body.reason_detail }),
   };
@@ -38,7 +37,7 @@ export const POST = withSession(async ({ req, session }) => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(dashboardBody),
       },
-      { requireJwt: true, workspaceId },
+      { requireJwt: true, subscriptionWorkspaceId },
     );
     const data = await response.json().catch(() => null);
 
