@@ -150,10 +150,11 @@ describe("GET /api/spacemarvel/billing/status", () => {
       { method: "GET" },
       { requireJwt: true, workspaceId: "ws-9" },
     );
-    expect(syncSpaceMarvelPlanClaims).toHaveBeenCalledWith("user-1", {
-      plan: "business",
-      subscription_workspace_id: "ws-9",
-    });
+    expect(syncSpaceMarvelPlanClaims).toHaveBeenCalledWith(
+      "user-1",
+      { plan: "business", subscription_workspace_id: "ws-9" },
+      { mapWorkspaces: false },
+    );
   });
 
   it("maps a dead dashboard credential to spacemarvel_reconnect", async () => {

@@ -35,10 +35,13 @@ export const GET = withSession(async ({ searchParams, session }) => {
       return dashboardErrorResponse(data, response.status);
     }
 
-    await syncSpaceMarvelPlanClaims(session.user.id, {
-      plan: data?.plan,
-      subscription_workspace_id: data?.org_id,
-    });
+    // Status carries no role, so it only refreshes the user's own plan fields; dub workspace
+    // plans change only at a sign-in that proves Dashboard ownership.
+    await syncSpaceMarvelPlanClaims(
+      session.user.id,
+      { plan: data?.plan, subscription_workspace_id: data?.org_id },
+      { mapWorkspaces: false },
+    );
 
     return NextResponse.json(data ?? {});
   });

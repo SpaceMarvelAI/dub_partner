@@ -451,28 +451,37 @@ describe("syncSpaceMarvelPlanClaims", () => {
     expect(data).not.toHaveProperty("spacemarvelPlanLapsed");
   });
 
-  it("maps the plan and lapsed flag onto owned workspaces when enabled", async () => {
+  const OWNED_FILTER = {
+    userId: "u1",
+    role: "owner",
+    project: { OR: [{ spacemarvelWorkspaceId: "team-1" }, { spacemarvelWorkspaceId: null }] },
+  };
+
+  it("a Dashboard team Owner maps the plan onto dub workspaces of that team (linking unlinked ones)", async () => {
     vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise,starter=business");
     const { prisma, profile } = await load();
     prisma.user.update.mockResolvedValue({});
-    prisma.projectUsers.findMany.mockResolvedValue([
-      { projectId: "p1" },
-      { projectId: "p2" },
-    ]);
+    prisma.projectUsers.findMany.mockResolvedValue([{ projectId: "p1" }, { projectId: "p2" }]);
     prisma.project.updateMany.mockResolvedValue({ count: 2 });
 
     await profile.syncSpaceMarvelPlanClaims("u1", {
       org_plan: "business",
       business_plan_lapsed: true,
-    });
+      subscription_workspace_id: "team-1",
+      role: "Owner",
+    } as never);
 
+    expect(prisma.projectUsers.findMany).toHaveBeenCalledWith({ where: OWNED_FILTER, select: { projectId: true } });
     expect(prisma.project.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["p1", "p2"] } },
-      data: { plan: "enterprise", spacemarvelPlanLapsed: true },
+      where: {
+        id: { in: ["p1", "p2"] },
+        OR: [{ spacemarvelWorkspaceId: "team-1" }, { spacemarvelWorkspaceId: null }],
+      },
+      data: { spacemarvelWorkspaceId: "team-1", plan: "enterprise", spacemarvelPlanLapsed: true },
     });
   });
 
-  it("leaves an unmapped plan unchanged but still updates lapsed", async () => {
+  it("leaves an unmapped plan unchanged but still updates lapsed and the link", async () => {
     vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise");
     const { prisma, profile } = await load();
     prisma.user.update.mockResolvedValue({});
@@ -482,11 +491,42 @@ describe("syncSpaceMarvelPlanClaims", () => {
     await profile.syncSpaceMarvelPlanClaims("u1", {
       org_plan: "free",
       business_plan_lapsed: true,
-    });
+      subscription_workspace_id: "team-1",
+      role: "owner",
+    } as never);
 
-    expect(prisma.project.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["p1"] } },
-      data: { spacemarvelPlanLapsed: true },
-    });
+    expect(prisma.project.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { spacemarvelWorkspaceId: "team-1", spacemarvelPlanLapsed: true } }),
+    );
+  });
+
+  it("a member of a paid team (not Owner) never changes their own dub workspaces", async () => {
+    vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise");
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+
+    await profile.syncSpaceMarvelPlanClaims("u1", {
+      org_plan: "business",
+      subscription_workspace_id: "team-1",
+      role: "Member",
+    } as never);
+
+    expect(prisma.projectUsers.findMany).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("does nothing without the Dashboard workspace id, or when told not to map", async () => {
+    vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise");
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+
+    await profile.syncSpaceMarvelPlanClaims("u1", { org_plan: "business", role: "Owner" } as never);
+    await profile.syncSpaceMarvelPlanClaims(
+      "u1",
+      { org_plan: "business", subscription_workspace_id: "team-1", role: "Owner" } as never,
+      { mapWorkspaces: false },
+    );
+
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 });

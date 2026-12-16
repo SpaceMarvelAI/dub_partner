@@ -77,6 +77,8 @@ model Project {
   // Set from the SpaceMarvel dashboard's business_plan_lapsed claim when
   // SPACEMARVEL_PLAN_MAP is configured. Lapsed workspaces are read-only.
   spacemarvelPlanLapsed Boolean @default(false)
+  // The Dashboard workspace (team) this dub workspace's plan comes from; set when its Dashboard owner signs in.
+  spacemarvelWorkspaceId String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   usageLastChecked DateTime  @default(now())
@@ -103,6 +105,7 @@ model Project {
   utmTemplates          UtmTemplate[]
   yearInReviews         YearInReview[]
 
+  @@index([spacemarvelWorkspaceId])
   @@index(usageLastChecked(sort: Asc))
   @@index(trialEndsAt)
 }

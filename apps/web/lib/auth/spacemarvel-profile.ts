@@ -312,6 +312,7 @@ export async function syncSpaceMarvelUserProfile(
 export async function syncSpaceMarvelPlanClaims(
   userId: string,
   claims: SpaceMarvelProfile,
+  { mapWorkspaces = true }: { mapWorkspaces?: boolean } = {},
 ): Promise<void> {
   try {
     const data: Prisma.UserUpdateInput = {
@@ -341,7 +342,9 @@ export async function syncSpaceMarvelPlanClaims(
     if (workspaceId) data.spacemarvelWorkspaceId = workspaceId;
 
     await prisma.user.update({ where: { id: userId }, data });
-    await syncMappedWorkspacePlan(userId, claims);
+    if (mapWorkspaces) {
+      await syncMappedWorkspacePlan(userId, claims);
+    }
   } catch (error) {
     console.error(
       "Failed to sync SpaceMarvel plan",
@@ -364,8 +367,28 @@ export async function syncMappedWorkspacePlan(
     return;
   }
 
+  // A plan belongs to one Dashboard workspace (team). Only that team's Owner may carry it onto
+  // dub, and only onto dub workspaces linked to that team (unlinked ones they own get linked).
+  // Members of a paid team never upgrade their own dub workspaces with it.
+  const raw = claims as Record<string, unknown>;
+  const dashboardWorkspaceId = textClaim(raw.subscription_workspace_id);
+  const role = textClaim(raw.role)?.toLowerCase();
+
+  if (!dashboardWorkspaceId || role !== "owner") {
+    return;
+  }
+
   const owned = await prisma.projectUsers.findMany({
-    where: { userId, role: "owner" },
+    where: {
+      userId,
+      role: "owner",
+      project: {
+        OR: [
+          { spacemarvelWorkspaceId: dashboardWorkspaceId },
+          { spacemarvelWorkspaceId: null },
+        ],
+      },
+    },
     select: { projectId: true },
   });
 
@@ -382,13 +405,16 @@ export async function syncMappedWorkspacePlan(
       ? claims.business_plan_lapsed
       : undefined;
 
-  if (!mappedPlan && lapsed === undefined) {
-    return;
-  }
-
   await prisma.project.updateMany({
-    where: { id: { in: owned.map((row) => row.projectId) } },
+    where: {
+      id: { in: owned.map((row) => row.projectId) },
+      OR: [
+        { spacemarvelWorkspaceId: dashboardWorkspaceId },
+        { spacemarvelWorkspaceId: null },
+      ],
+    },
     data: {
+      spacemarvelWorkspaceId: dashboardWorkspaceId,
       ...(mappedPlan && { plan: mappedPlan }),
       ...(lapsed !== undefined && { spacemarvelPlanLapsed: lapsed }),
     },
