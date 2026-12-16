@@ -1,0 +1,58 @@
+# Build and deploy to STAGING on merge to main (DP-10.4). Staging only — there
+# is deliberately no production job here; prod stays a manual ./deploy/deploy.sh.
+#
+# Inert until you opt in: set repo variable STAGING_DEPLOY_ENABLED=true after
+# DP-10.1 has provisioned staging and EC2_HOST is filled in deploy/env/staging.env.
+#
+# Required (repo secrets):
+#   AWS_STAGING_DEPLOY_ROLE_ARN  IAM role trusted for GitHub OIDC; needs
+#                                s3:PutObject on the source bucket, codebuild:
+#                                StartBuild/BatchGetBuilds, ecr:DescribeImages
+#   STAGING_SSH_KEY              private key for the staging EC2 user (the
+#                                staging SG must allow SSH from the runner)
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Install SSH key
+        env:
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null "$HOME/staging.pem"
+          printf '%s\n' "$KEY" > "$HOME/staging.pem"
+
+      # The unit-test gate is not run here (it needs the local dev DB that
+      # deploy.sh normally targets); --skip-tests says so explicitly. --ref
+      # builds exactly the merged commit, not the runner's working tree.
+      - name: Build and deploy to staging
+        env:
+          SHA: ${{ github.sha }}
+        run: SSH_KEY="$HOME/staging.pem" ./deploy/deploy.sh --env staging --ref "$SHA" --skip-tests
