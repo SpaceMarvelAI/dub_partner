@@ -6,8 +6,7 @@
 // regardless of response time, so a slow server cannot throttle the test and
 // hide its own breaking point (closed-model VUs would).
 //
-//   BASE_URL   required, e.g. https://stg-partners.spacemarvel.com is NOT a
-//              short-link host; use the staging short domain's URL
+//   BASE_URL   required: the staging short-link domain, e.g. https://stg-short.example.com
 //   LINKS      required, comma-separated paths that exist on staging: "/abc,/def"
 //              (seed them first, DP-10.6). Several, so Redis cache hits and
 //              misses both get exercised.
