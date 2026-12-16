@@ -1,9 +1,10 @@
+import { BRAND_APP_URL, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
 import { Hr, Link, Tailwind, Text } from "@react-email/components";
 
 export function Footer({
   email,
   marketing,
-  unsubscribeUrl = "https://app.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_APP_URL}/account/settings`,
   notificationSettingsUrl,
 }: {
   email: string;
@@ -20,7 +21,7 @@ export function Footer({
         are concerned about your account's safety, please{" "}
         <Link
           className="text-neutral-700 underline"
-          href="https://dub.co/support"
+          href={`https://${BRAND_DOMAIN}/support`}
         >
           reach out to let us know
         </Link>
@@ -41,7 +42,7 @@ export function Footer({
         </Text>
       )}
       <Text className="text-[12px] text-neutral-500">
-        Dub Technologies, Inc.
+        {BRAND_NAME} Technologies, Inc.
         <br />
         2261 Market Street STE 5906
         <br />

@@ -1,3 +1,5 @@
+import { ASSETS_BASE_URL, BRAND_SHORT_DOMAIN } from "./brand";
+
 // Self-hosted deployments serve the app, admin console, partner portal and API
 // from their own domains instead of Dub's. Each NEXT_PUBLIC_* var below holds a
 // full origin (e.g. "https://admin.example.com"); the *_HOSTNAMES sets match on
@@ -21,7 +23,7 @@ const SELF_HOSTED_HOSTNAMES = {
 const hostnameSet = (...hostnames: (string | undefined)[]) =>
   new Set(hostnames.filter((hostname): hostname is string => !!hostname));
 
-export const SHORT_DOMAIN = process.env.NEXT_PUBLIC_SHORT_DOMAIN || "dub.sh";
+export const SHORT_DOMAIN = BRAND_SHORT_DOMAIN;
 
 export const API_HOSTNAMES = hostnameSet(
   "api.dub.co",
@@ -100,11 +102,11 @@ export const isAppHostname = (hostname: string) => {
   ).has(hostname);
 };
 
-export const DUB_LOGO = "https://assets.dub.co/logo.png";
-export const DUB_LOGO_SQUARE = "https://assets.dub.co/logo-square.png";
-export const DUB_QR_LOGO = "https://assets.dub.co/logo.png";
-export const DUB_WORDMARK = "https://assets.dub.co/wordmark.png";
-export const DUB_THUMBNAIL = "https://assets.dub.co/thumbnail.jpg";
+export const DUB_LOGO = `${ASSETS_BASE_URL}/logo.png`;
+export const DUB_LOGO_SQUARE = `${ASSETS_BASE_URL}/logo-square.png`;
+export const DUB_QR_LOGO = `${ASSETS_BASE_URL}/logo.png`;
+export const DUB_WORDMARK = `${ASSETS_BASE_URL}/wordmark.png`;
+export const DUB_THUMBNAIL = `${ASSETS_BASE_URL}/thumbnail.jpg`;
 
 // Membership of this workspace is what grants admin access, in both
 // lib/middleware/admin.ts and lib/auth/admin.ts. The upstream default is
