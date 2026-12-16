@@ -32,12 +32,16 @@ describe("signup rate limit (DP-7.1)", () => {
   });
 
   it("returns true when throttled", async () => {
-    assertRateLimit.mockRejectedValue({ code: "rate_limit_exceeded" });
+    assertRateLimit.mockImplementation(async () => {
+      throw { code: "rate_limit_exceeded" };
+    });
     expect(await isSignupRateLimited("a@acme.com")).toBe(true);
   });
 
   it("fails open on other errors", async () => {
-    assertRateLimit.mockRejectedValue(new Error("redis down"));
+    assertRateLimit.mockImplementation(async () => {
+      throw new Error("redis down");
+    });
     expect(await isSignupRateLimited("a@acme.com")).toBe(false);
   });
 });
