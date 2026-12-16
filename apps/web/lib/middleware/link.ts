@@ -155,6 +155,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     rewrite,
     expiresAt,
     disabledAt,
+    quarantinedAt,
     ios,
     android,
     expiredUrl,
@@ -260,6 +261,16 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
       headers: {
         ...DUB_HEADERS,
         ...STATIC_PAGES_CACHE_HEADERS,
+        "X-Robots-Tag": "googlebot: noindex",
+      },
+    });
+  }
+
+  // DP-4.3: Safe Browsing quarantine – visitors get a warning page, not a redirect
+  if (quarantinedAt) {
+    return NextResponse.rewrite(new URL(`/${domain}/quarantined`, req.url), {
+      headers: {
+        ...DUB_HEADERS,
         "X-Robots-Tag": "googlebot: noindex",
       },
     });
