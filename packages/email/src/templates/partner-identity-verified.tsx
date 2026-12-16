@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Container,
@@ -41,7 +41,7 @@ export default function PartnerIdentityVerified({
 
             <Text className="text-sm leading-6 text-neutral-600">
               Hi {partner.name}, your identity has been verified for your
-              partner profile on Dub!
+              partner profile on {BRAND_NAME}!
             </Text>
 
             <Section className="mb-8 text-center">

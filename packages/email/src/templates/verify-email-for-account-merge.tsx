@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Column,
@@ -36,7 +36,7 @@ export default function VerifyEmailForAccountMerge({
               <Img
                 src={DUB_WORDMARK}
                 height="32"
-                alt="Dub"
+                alt={BRAND_NAME}
                 className="mr-auto"
               />
             </Section>

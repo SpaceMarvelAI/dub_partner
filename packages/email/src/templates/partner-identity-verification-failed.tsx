@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, DUPLICATE_IDENTITY_DECLINE_REASON } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  DUPLICATE_IDENTITY_DECLINE_REASON,
+  BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -98,14 +103,14 @@ export default function PartnerIdentityVerificationFailed({
                     <>
                       Please{" "}
                       <Link
-                        href="https://dub.co/help/article/merging-partner-accounts"
+                        href={`https://${BRAND_DOMAIN}/help/article/merging-partner-accounts`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         merge your accounts
                       </Link>{" "}
                       or{" "}
                       <Link
-                        href="https://dub.co/support"
+                        href={`https://${BRAND_DOMAIN}/support`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         contact support
@@ -123,7 +128,7 @@ export default function PartnerIdentityVerificationFailed({
               <Section className="mb-10 mt-6">
                 <Link
                   className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-medium text-white no-underline"
-                  href="https://partners.dub.co/profile"
+                  href={`${BRAND_PARTNERS_URL}/profile`}
                 >
                   Go to your dashboard
                 </Link>

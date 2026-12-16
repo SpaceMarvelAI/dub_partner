@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_PARTNERS_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -66,7 +66,7 @@ export default function DefaultPayoutMethodChanged({
 
             <Section className="mb-6">
               <Link
-                href="https://partners.dub.co/payouts?settings=true"
+                href={`${BRAND_PARTNERS_URL}/payouts?settings=true`}
                 className="box-border block w-full rounded-md bg-black px-0 py-3 text-center text-sm font-medium leading-none text-white no-underline"
               >
                 View payout settings

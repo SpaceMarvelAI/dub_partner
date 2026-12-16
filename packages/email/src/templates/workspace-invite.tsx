@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Container,
@@ -30,15 +30,15 @@ export default function WorkspaceInvite({
   return (
     <Html>
       <Head />
-      <Preview>Join {workspaceName} on Dub</Preview>
+      <Preview>Join {workspaceName} on {BRAND_NAME}</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-xl font-medium text-black">
-              Join {workspaceName} on Dub
+              Join {workspaceName} on {BRAND_NAME}
             </Heading>
             {workspaceUser && workspaceUserEmail ? (
               <Text className="text-sm leading-6 text-black">
@@ -50,12 +50,12 @@ export default function WorkspaceInvite({
                   {workspaceUserEmail}
                 </Link>
                 ) has invited you to join the <strong>{workspaceName}</strong>{" "}
-                workspace on Dub!
+                workspace on {BRAND_NAME}!
               </Text>
             ) : (
               <Text className="text-sm leading-6 text-black">
                 You have been invited to join the{" "}
-                <strong>{workspaceName}</strong> workspace on Dub!
+                <strong>{workspaceName}</strong> workspace on {BRAND_NAME}!
               </Text>
             )}
             <Section className="mb-8 mt-8">

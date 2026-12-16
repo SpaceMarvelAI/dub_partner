@@ -1,4 +1,10 @@
-import { currencyFormatter, DUB_WORDMARK, pluralize, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  pluralize,
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -90,7 +96,7 @@ export default function ProgramPayoutReminder({
 
               <Section className="mt-6 text-center">
                 <Link
-                  href={`https://app.dub.co/${workspace.slug}/program/payouts?status=pending&confirmPayouts=true`}
+                  href={`${BRAND_APP_URL}/${workspace.slug}/program/payouts?status=pending&confirmPayouts=true`}
                   className="box-border block w-full rounded-lg bg-black px-0 py-4 text-center text-sm leading-none text-white no-underline"
                 >
                   Review and confirm payouts

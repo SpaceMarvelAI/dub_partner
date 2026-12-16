@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -90,7 +96,7 @@ export default function NewMessageFromProgram({
   }[];
   email: string;
 }) {
-  const threadUrl = `https://partners.dub.co/messages/${program.slug}`;
+  const threadUrl = `${BRAND_PARTNERS_URL}/messages/${program.slug}`;
 
   return (
     <Html>
@@ -100,7 +106,7 @@ export default function NewMessageFromProgram({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-8 max-w-[600px] px-8 py-8">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Section className="my-8">
@@ -121,9 +127,9 @@ export default function NewMessageFromProgram({
                   </Heading>
                   <Link
                     className="text-[13px] font-medium text-neutral-500 underline"
-                    href={`https://partners.dub.co/programs/${program.slug}`}
+                    href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
                   >
-                    View program in Dub
+                    View program in {BRAND_NAME}
                   </Link>
                 </Section>
               </div>
@@ -187,7 +193,7 @@ export default function NewMessageFromProgram({
                 className="mt-4 block rounded-lg bg-neutral-900 px-6 py-3 text-center text-[13px] font-medium text-white no-underline"
                 href={threadUrl}
               >
-                Reply in Dub
+                Reply in {BRAND_NAME}
               </Link>
             </Section>
 

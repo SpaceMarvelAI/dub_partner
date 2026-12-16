@@ -1,4 +1,10 @@
-import { capitalize, DUB_WORDMARK, formatDateTime, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  capitalize,
+  DUB_WORDMARK,
+  formatDateTime,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -129,7 +135,7 @@ export default function PartnerRewardUpdated({
             <Section className="mb-8 mt-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-semibold text-white no-underline"
-                href={`https://partners.dub.co/programs/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
               >
                 Go to your dashboard
               </Link>
@@ -150,7 +156,7 @@ export default function PartnerRewardUpdated({
                 </>
               ) : (
                 <Link
-                  href={`https://partners.dub.co/messages/${program.slug}`}
+                  href={`${BRAND_PARTNERS_URL}/messages/${program.slug}`}
                   className="font-semibold text-neutral-700 underline underline-offset-2"
                 >
                   reach out to the {program.name} team ↗
@@ -161,7 +167,7 @@ export default function PartnerRewardUpdated({
 
             <Footer
               email={partner.email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

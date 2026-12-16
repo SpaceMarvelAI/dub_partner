@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -147,7 +152,7 @@ export default function PartnerApplicationApproved({
             <Text className="ml-1 text-sm leading-5 text-black">
               1. Find your unique referral links in the{" "}
               <Link
-                href={`https://partners.dub.co/programs/${program.slug}/links`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}/links`}
                 className="font-semibold text-black underline"
               >
                 Links
@@ -163,14 +168,14 @@ export default function PartnerApplicationApproved({
             <Text className="ml-1 text-sm leading-5 text-black">
               3. Track your{" "}
               <Link
-                href={`https://partners.dub.co/programs/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
                 className="font-semibold text-black underline"
               >
                 link performance
               </Link>{" "}
               and{" "}
               <Link
-                href={`https://partners.dub.co/programs/${program.slug}/earnings`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}/earnings`}
                 className="font-semibold text-black underline"
               >
                 earnings
@@ -181,7 +186,7 @@ export default function PartnerApplicationApproved({
             <Text className="ml-1 text-sm leading-5 text-black">
               4. Learn how to{" "}
               <Link
-                href="https://dub.co/help/article/navigating-partner-program"
+                href={`https://${BRAND_DOMAIN}/help/article/navigating-partner-program`}
                 className="font-semibold text-black underline"
               >
                 navigate the program dashboard
@@ -193,7 +198,7 @@ export default function PartnerApplicationApproved({
               <Text className="ml-1 text-sm leading-5 text-black">
                 5. Connect your Stripe account to{" "}
                 <Link
-                  href="https://dub.co/help/article/receiving-payouts"
+                  href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts`}
                   className="font-semibold text-black underline"
                 >
                   enable payouts
@@ -207,7 +212,7 @@ export default function PartnerApplicationApproved({
             <Section className="mb-8 mt-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-semibold text-white no-underline"
-                href={`https://partners.dub.co/programs/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
               >
                 Go to your dashboard
               </Link>
@@ -217,7 +222,7 @@ export default function PartnerApplicationApproved({
               If you have any questions about the program please don't hesitate
               to{" "}
               <Link
-                href={`https://partners.dub.co/messages/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/messages/${program.slug}`}
                 className="font-semibold text-neutral-700 underline underline-offset-2"
               >
                 reach out to the {program.name} team ↗
@@ -232,7 +237,7 @@ export default function PartnerApplicationApproved({
 
             <Footer
               email={partner.email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

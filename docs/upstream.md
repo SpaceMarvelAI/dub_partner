@@ -281,6 +281,7 @@ values. Every one has the upstream Dub value as default, so unset env changes no
 | `NEXT_PUBLIC_SHORT_DOMAIN` | dub.sh | `SHORT_DOMAIN` (also add to deploy/buildspec.yml and Dockerfile) |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | support@BRAND_DOMAIN | email reply-to |
 | `NEXT_PUBLIC_BRAND_APP_URL` | https://app.BRAND_DOMAIN | unsubscribe / footer links |
+| `NEXT_PUBLIC_BRAND_PARTNERS_URL` | https://partners.BRAND_DOMAIN | partner-facing email links (DP-15.3) |
 | `NEXT_PUBLIC_ASSETS_URL` | https://assets.dub.co | logos, favicons, OG image, next/image host |
 | `NEXT_PUBLIC_BRAND_TAGLINE`, `_DESCRIPTION`, `_TWITTER` | Dub values | metadata |
 | `EMAIL_FROM_PRIMARY`, `_NOTIFICATIONS`, `_MARKETING` | Dub senders | Resend `from` |
@@ -290,7 +291,9 @@ values. Every one has the upstream Dub value as default, so unset env changes no
 ## Assets
 
 Upload the same layout as assets.dub.co (logo.png, logo-square.png, wordmark.png, thumbnail.jpg,
-favicons/*) to your bucket and set `NEXT_PUBLIC_ASSETS_URL`.
+favicons/*) to your bucket and set `NEXT_PUBLIC_ASSETS_URL`. All ~215 former `https://assets.dub.co` literals now use `ASSETS_BASE_URL` (DP-15.1).
+
+Vercel-env app/api/partners/admin hosts in `main.ts` derive from `NEXT_PUBLIC_BRAND_DOMAIN` (DP-15.2); the existing `NEXT_PUBLIC_APP_DOMAIN`, `_ADMIN_DOMAIN`, `_PARTNERS_DOMAIN`, `_API_DOMAIN` overrides still apply. Email templates (except `broadcasts/`, which are Dub product announcements, and `ship.dub.co` changelog links) use `BRAND_NAME`, `BRAND_APP_URL`, `BRAND_PARTNERS_URL`, `BRAND_DOMAIN`.
 
 ## Known remaining hardcoded Dub references (fix only when touched, to keep diffs small)
 

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_PARTNERS_URL, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Container,
@@ -24,21 +24,21 @@ export default function NetworkPartnerApplicationSubmitted({
   return (
     <Html>
       <Head />
-      <Preview>Dub Partner Network application submitted</Preview>
+      <Preview>{BRAND_NAME} Partner Network application submitted</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-8 max-w-[600px] px-8 py-8">
             <Section className="mt-2">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} width="61" height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-8 mt-10 p-0 text-xl font-semibold text-neutral-900">
-              Dub Partner Network application submitted
+              {BRAND_NAME} Partner Network application submitted
             </Heading>
 
             <Text className="text-sm leading-6 text-neutral-600">
               {name ? `Hi ${name}, t` : "T"}hanks for applying to the{" "}
-              <strong>Dub Partner Network</strong>!
+              <strong>{BRAND_NAME} Partner Network</strong>!
             </Text>
 
             <Text className="text-sm leading-6 text-neutral-600">
@@ -55,7 +55,7 @@ export default function NetworkPartnerApplicationSubmitted({
             <Section className="mb-10 mt-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-medium text-white no-underline"
-                href="https://partners.dub.co"
+                href={`${BRAND_PARTNERS_URL}`}
               >
                 View dashboard
               </Link>
@@ -63,7 +63,7 @@ export default function NetworkPartnerApplicationSubmitted({
 
             <Footer
               email={email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

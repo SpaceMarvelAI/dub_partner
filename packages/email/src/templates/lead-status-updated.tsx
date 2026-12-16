@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -163,7 +168,7 @@ export default function LeadStatusUpdated({
 
             <Footer
               email={partner.email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

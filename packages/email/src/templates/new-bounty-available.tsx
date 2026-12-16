@@ -1,4 +1,12 @@
-import { currencyFormatter, DUB_WORDMARK, formatDate, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  formatDate,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -33,7 +41,7 @@ export default function NewBountyAvailable({
     endsAt: new Date(),
     rewardAmount: 10000,
     description:
-      "How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](https://dub.co). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.",
+      "How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](https://${BRAND_DOMAIN}). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.",
   },
   program = {
     name: "Acme",
@@ -75,7 +83,7 @@ export default function NewBountyAvailable({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-8 max-w-[600px] px-8 py-8">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="bt-5 mx-0 mt-10 p-0 text-lg font-medium text-black">
@@ -146,7 +154,7 @@ export default function NewBountyAvailable({
 
               <Section className="px-6 pb-6 text-center">
                 <Link
-                  href={`https://partners.dub.co/programs/${program.slug}/bounties/${bounty.id}`}
+                  href={`${BRAND_PARTNERS_URL}/programs/${program.slug}/bounties/${bounty.id}`}
                   className="box-border block w-full rounded-md bg-black px-2 py-4 text-center text-sm font-medium leading-none text-white no-underline"
                 >
                   View bounty

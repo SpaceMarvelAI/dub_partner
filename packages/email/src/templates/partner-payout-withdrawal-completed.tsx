@@ -1,4 +1,9 @@
-import { currencyFormatter, DUB_WORDMARK } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -60,7 +65,7 @@ export default function PartnerPayoutWithdrawalCompleted({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
@@ -96,7 +101,7 @@ export default function PartnerPayoutWithdrawalCompleted({
             <Text className="text-sm leading-6 text-neutral-600">
               If you still have any questions, please{" "}
               <Link
-                href="https://dub.co/contact/support"
+                href={`https://${BRAND_DOMAIN}/contact/support`}
                 className="font-medium text-black underline"
               >
                 reach out to us

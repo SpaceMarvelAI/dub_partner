@@ -4,6 +4,8 @@ import {
   DUB_WORDMARK,
   nFormatter,
   ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -22,7 +24,7 @@ import {
 } from "@react-email/components";
 import { Footer } from "../components/footer";
 
-const PARTNERS_URL = "https://partners.dub.co";
+const PARTNERS_URL = `${BRAND_PARTNERS_URL}`;
 
 // The top programs get a card with full stats, the rest are listed in a compact table
 const MAX_PROGRAM_CARDS = 3;
@@ -160,14 +162,14 @@ export default function PartnerProgramSummary({
     <Html>
       <Head />
       <Preview>
-        See how you performed across your top Dub programs in{" "}
+        See how you performed across your top {BRAND_NAME} programs in{" "}
         {reportingPeriod.month}, compared with the previous month.
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-1 mt-10 p-0 text-lg font-semibold leading-7 text-neutral-800">
@@ -175,7 +177,7 @@ export default function PartnerProgramSummary({
             </Heading>
 
             <Text className="m-0 text-sm leading-5 text-neutral-600">
-              See how you performed across your top Dub programs, compared with
+              See how you performed across your top {BRAND_NAME} programs, compared with
               the previous month.
             </Text>
 

@@ -1,4 +1,9 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -38,7 +43,7 @@ export default function AdvancedPlanDowngradeNotice({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-xl font-medium text-black">
               Advanced plan features have been removed
@@ -51,7 +56,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href="https://dub.co/help/article/email-campaigns"
+                href={`https://${BRAND_DOMAIN}/help/article/email-campaigns`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Email campaigns
@@ -61,7 +66,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href="https://dub.co/help/article/messaging-partners"
+                href={`https://${BRAND_DOMAIN}/help/article/messaging-partners`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Messaging center
@@ -71,7 +76,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href="https://dub.co/help/article/partner-rewards"
+                href={`https://${BRAND_DOMAIN}/help/article/partner-rewards`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Advanced reward conditions
@@ -81,7 +86,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href="https://dub.co/help/article/risk-monitoring"
+                href={`https://${BRAND_DOMAIN}/help/article/risk-monitoring`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Risk events
@@ -91,7 +96,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               • If you've set up the{" "}
               <Link
-                href="https://dub.co/docs/partners/embedded-referrals"
+                href={`https://${BRAND_DOMAIN}/docs/partners/embedded-referrals`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Embedded Referral Dashboard
@@ -104,7 +109,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Section className="mb-8 mt-8">
               <Link
                 className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
-                href={`https://app.dub.co/${workspace.slug}/settings/billing/upgrade?plan=advanced`}
+                href={`${BRAND_APP_URL}/${workspace.slug}/settings/billing/upgrade?plan=advanced`}
               >
                 Upgrade to Advanced
               </Link>

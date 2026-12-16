@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -58,7 +64,7 @@ export default function NewLeadSubmitted({
     image: string | null;
   };
 }) {
-  const leadUrl = `https://app.dub.co/${workspace.slug}/program/customers/leads?leadId=${lead.id}`;
+  const leadUrl = `${BRAND_APP_URL}/${workspace.slug}/program/customers/leads?leadId=${lead.id}`;
 
   return (
     <Html>
@@ -83,7 +89,7 @@ export default function NewLeadSubmitted({
                 href={leadUrl}
                 className="text-neutral-600 underline underline-offset-4"
               >
-                full details on Dub
+                full details on {BRAND_NAME}
               </Link>
               .
             </Text>
@@ -270,13 +276,13 @@ export default function NewLeadSubmitted({
                 href={leadUrl}
                 className="box-border block w-full rounded-lg bg-black px-0 py-4 text-center text-sm font-semibold leading-none text-white no-underline"
               >
-                Review on Dub
+                Review on {BRAND_NAME}
               </Link>
             </Section>
 
             <Footer
               email={email}
-              notificationSettingsUrl={`https://app.dub.co/${workspace.slug}/settings/notifications`}
+              notificationSettingsUrl={`${BRAND_APP_URL}/${workspace.slug}/settings/notifications`}
             />
           </Container>
         </Body>

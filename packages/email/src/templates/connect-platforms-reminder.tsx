@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -16,7 +21,7 @@ import { Footer } from "../components/footer";
 
 export default function ConnectPlatformsReminder({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://partners.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_PARTNERS_URL}/account/settings`,
 }) {
   return (
     <Html>
@@ -41,7 +46,7 @@ export default function ConnectPlatformsReminder({
                 src={DUB_WORDMARK}
                 width="65"
                 height="32"
-                alt="Dub"
+                alt={BRAND_NAME}
                 style={{
                   display: "block",
                   margin: "0 auto",
@@ -54,7 +59,7 @@ export default function ConnectPlatformsReminder({
             </Heading>
 
             <Text className="mx-auto mb-8 mt-0 max-w-[420px] text-center text-base leading-6 text-neutral-600">
-              Improve your reputation score in the Dub partner network by
+              Improve your reputation score in the {BRAND_NAME} partner network by
               verifying your social platforms.
             </Text>
 
