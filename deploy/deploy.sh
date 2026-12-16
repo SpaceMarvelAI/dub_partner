@@ -17,6 +17,7 @@
 #   ./deploy/deploy.sh --rollback             # list deployable image tags
 #   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
 #   ./deploy/deploy.sh --ref <git-ref>        # build a committed ref, not the tree
+#   ./deploy/deploy.sh --skip-tests           # CI: the workflow already ran the suite
 #
 # --ref builds exactly what is committed at that ref (a branch, tag or sha),
 # via `git archive`, instead of the working tree. Use it for anything that has
@@ -35,6 +36,7 @@ ENVIRONMENT="production"
 ROLLBACK_TAG=""
 ROLLBACK_MODE=false
 SOURCE_REF=""
+SKIP_TESTS=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --ref)
@@ -42,6 +44,7 @@ while [ $# -gt 0 ]; do
       [ -z "$SOURCE_REF" ] && { echo "--ref needs a git ref (branch, tag or sha)"; exit 1; }
       shift 2
       ;;
+    --skip-tests) SKIP_TESTS=true; shift ;;   # CI runs the suite itself (DP-10.4)
     --env)
       ENVIRONMENT="${2:-}"
       [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (production|staging)"; exit 1; }
@@ -139,6 +142,7 @@ fi
 # never pass in a local pre-deploy gate. Computed at run-time (not a static
 # list) so it stays correct as the test suite evolves.
 step "[2/5] Running test suite (apps/web)"
+if $SKIP_TESTS; then echo "    skipped (--skip-tests)"; else
 (
   cd apps/web
   pnpm prisma:generate
@@ -159,6 +163,7 @@ step "[2/5] Running test suite (apps/web)"
   echo "    (skipping ${#EXCLUDE_ARGS[@]} tests that need live external infra: E2E server+tokens, or an ngrok tunnel)"
   CI=true pnpm exec dotenv-flow -e .env -- vitest run -no-file-parallelism --bail=1 "${EXCLUDE_ARGS[@]}"
 )
+fi
 
 # ---- 3. package source + build/push via CodeBuild ----
 step "[3/5] Packaging source"
@@ -252,7 +257,8 @@ REMOTE
 # The workspace dashboard host. /api/health sits under /api/ so it bypasses
 # hostname routing and any of the four hosts would answer, but checking the
 # dashboard host is what proves the path real users take.
-LIVE_URL="https://partners.spacemarvel.com"
+# LIVE_URL comes from deploy/env/<env>.env (DP-10.4: it used to be hardcoded to
+# production here, so a staging deploy health-checked production).
 step "[5/5] Health check"
 sleep 5
 if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
