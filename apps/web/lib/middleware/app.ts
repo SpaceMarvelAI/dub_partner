@@ -18,6 +18,7 @@ const isPublicPath = (path: string) =>
   [
     "/marketplace/",
     "/share/",
+    "/legal/",
     "/deeplink/",
     "/unsubscribe/",
     "/auth/reset-password/",
