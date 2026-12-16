@@ -9,6 +9,7 @@ import { parseRequestBody } from "@/lib/api/utils";
 import { isNonEmptyJson } from "@/lib/api/utils/is-non-empty-json";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import {
@@ -215,7 +216,7 @@ export const POST = withWorkspace(
           },
         });
 
-        if (totalDomains >= workspace.domainsLimit) {
+        if (isAtQuota(totalDomains, workspace.domainsLimit)) {
           throw new DubApiError({
             code: "exceeded_limit",
             message: exceededLimitError({
