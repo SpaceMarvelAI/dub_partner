@@ -69,7 +69,9 @@ module.exports = withPlausibleProxy({
   images: {
     remotePatterns: [
       {
-        hostname: "assets.dub.co", // for Dub's static assets
+        hostname: process.env.NEXT_PUBLIC_ASSETS_URL
+          ? new URL(process.env.NEXT_PUBLIC_ASSETS_URL).hostname
+          : "assets.dub.co", // for static assets (brand-configurable)
       },
       {
         hostname: "dubassets.com", // for Dub's user generated images
