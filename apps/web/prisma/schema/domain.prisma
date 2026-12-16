@@ -8,6 +8,8 @@ model Domain {
   primary                 Boolean  @default(false)
   archived                Boolean  @default(false)
   lastChecked             DateTime @default(now())
+  blocklistCheckedAt      DateTime? // last daily blocklist check (DP-8.1)
+  blocklistedAt           DateTime? // set while the domain is on a blocklist (DP-8.1)
   logo                    String?
   appleAppSiteAssociation Json?
   assetLinks              Json?
