@@ -36,8 +36,9 @@ export const GET = withSession(async ({ params, searchParams, session }) => {
     return new NextResponse(response.body, {
       status: 200,
       headers: {
-        "content-type":
-          response.headers.get("content-type") ?? "application/pdf",
+        // Never trust the upstream type: always a PDF download, no sniffing.
+        "content-type": "application/pdf",
+        "x-content-type-options": "nosniff",
         "content-disposition": `attachment; filename="invoice-${String(invoiceId).replace(/[^A-Za-z0-9_-]/g, "") || "download"}.pdf"`,
       },
     });

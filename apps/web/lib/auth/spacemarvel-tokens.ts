@@ -311,7 +311,8 @@ export async function getDashboardJwt(
 // per user + workspace, until ~60 s before they expire. Redis trouble only costs a fresh exchange.
 const JWT_CACHE_PREFIX = "spacemarvel:dashjwt";
 const JWT_CACHE_MARGIN_SECONDS = 60;
-const JWT_CACHE_MAX_SECONDS = 6 * 60 * 60;
+// Short cap so a role/workspace change on the Dashboard reaches dub within minutes.
+const JWT_CACHE_MAX_SECONDS = 10 * 60;
 
 const jwtCacheKey = (userId: string, workspaceId?: string) =>
   `${JWT_CACHE_PREFIX}:${userId}:${workspaceId || "default"}`;
