@@ -1,28 +1,36 @@
 import { Metadata } from "next";
+import {
+  ASSETS_BASE_URL,
+  BRAND_DESCRIPTION,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  BRAND_TWITTER,
+} from "../constants/brand";
 
 export function constructMetadata({
   title,
   fullTitle,
-  description = "Dub is the modern link attribution platform for short links, conversion tracking, and affiliate programs.",
-  image = "https://assets.dub.co/thumbnail.jpg",
+  description = BRAND_DESCRIPTION,
+  image = `${ASSETS_BASE_URL}/thumbnail.jpg`,
   video,
   icons = [
     {
       rel: "apple-touch-icon",
       sizes: "32x32",
-      url: "https://assets.dub.co/favicons/apple-touch-icon.png",
+      url: `${ASSETS_BASE_URL}/favicons/apple-touch-icon.png`,
     },
     {
       rel: "icon",
       type: "image/png",
       sizes: "32x32",
-      url: "https://assets.dub.co/favicons/favicon-32x32.png",
+      url: `${ASSETS_BASE_URL}/favicons/favicon-32x32.png`,
     },
     {
       rel: "icon",
       type: "image/png",
       sizes: "16x16",
-      url: "https://assets.dub.co/favicons/favicon-16x16.png",
+      url: `${ASSETS_BASE_URL}/favicons/favicon-16x16.png`,
     },
   ],
   url,
@@ -44,7 +52,7 @@ export function constructMetadata({
   return {
     title:
       fullTitle ||
-      (title ? `${title} | Dub` : "Dub - The Modern Link Attribution Platform"),
+      (title ? `${title} | ${BRAND_NAME}` : `${BRAND_NAME} - ${BRAND_TAGLINE}`),
     description,
     openGraph: {
       title,
@@ -67,10 +75,10 @@ export function constructMetadata({
       ...(video && {
         player: video,
       }),
-      creator: "@dubdotco",
+      creator: BRAND_TWITTER,
     },
     icons,
-    metadataBase: new URL("https://dub.co"),
+    metadataBase: new URL(`https://${BRAND_DOMAIN}`),
     ...((url || canonicalUrl) && {
       alternates: {
         canonical: url || canonicalUrl,
