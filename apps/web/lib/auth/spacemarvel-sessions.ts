@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { spaceMarvelOidcSettings } from "./spacemarvel-oidc";
-import { getSpaceMarvelAccessToken } from "./spacemarvel-tokens";
+import { clearDashboardJwtCache, getSpaceMarvelAccessToken } from "./spacemarvel-tokens";
 
 // Single logout with the SpaceMarvel Dashboard, same model as ChatPlatform's ActiveSession:
 // each signed-in device is allow-listed by the Dashboard's device-session id (`sid`).
@@ -69,7 +69,11 @@ export async function verifySpaceMarvelLogoutToken(
  */
 export async function applySpaceMarvelLogout({ sub, sid }: { sub: string; sid?: string }) {
   if (sid) {
+    const row = await prisma.spaceMarvelSession.findUnique({ where: { sid }, select: { userId: true } });
     const { count } = await prisma.spaceMarvelSession.deleteMany({ where: { sid } });
+    if (row) {
+      await clearDashboardJwtCache(row.userId);
+    }
     return count;
   }
 
@@ -83,6 +87,7 @@ export async function applySpaceMarvelLogout({ sub, sid }: { sub: string; sid?: 
   const { count } = await prisma.spaceMarvelSession.deleteMany({
     where: { userId: account.userId },
   });
+  await clearDashboardJwtCache(account.userId);
   return count;
 }
 

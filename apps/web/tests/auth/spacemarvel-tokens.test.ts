@@ -26,6 +26,33 @@ const DASHBOARD_TOKEN_URL =
 
 const now = () => Math.floor(Date.now() / 1000);
 
+const fakeRedisStore = new Map<string, unknown>();
+const fakeRedisSets = new Map<string, Set<string>>();
+vi.mock("@/lib/upstash/redis", () => ({
+  redis: {
+    get: vi.fn(async (k: string) => fakeRedisStore.get(k) ?? null),
+    set: vi.fn(async (k: string, v: unknown) => {
+      fakeRedisStore.set(k, v);
+      return "OK";
+    }),
+    sadd: vi.fn(async (k: string, m: string) => {
+      const set = fakeRedisSets.get(k) ?? new Set<string>();
+      set.add(m);
+      fakeRedisSets.set(k, set);
+      return 1;
+    }),
+    expire: vi.fn(async () => 1),
+    smembers: vi.fn(async (k: string) => [...(fakeRedisSets.get(k) ?? [])]),
+    del: vi.fn(async (...keys: string[]) => {
+      keys.forEach((k) => {
+        fakeRedisStore.delete(k);
+        fakeRedisSets.delete(k);
+      });
+      return keys.length;
+    }),
+  },
+}));
+
 async function load() {
   vi.resetModules();
 
@@ -62,6 +89,8 @@ function mockFetch(
 }
 
 beforeEach(() => {
+  fakeRedisStore.clear();
+  fakeRedisSets.clear();
   vi.stubEnv("SPACEMARVEL_OIDC_ISSUER", "https://dashboard.example/o");
   vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_ID", "client-id");
   vi.stubEnv("SPACEMARVEL_OIDC_CLIENT_SECRET", "client-secret");
@@ -87,7 +116,6 @@ describe("updateSpaceMarvelAccountTokens", () => {
       scope: "openid profile email offline_access",
       token_type: "Bearer",
     });
-
 
     expect(account.updateMany).toHaveBeenCalledWith({
       where: { provider: "spacemarvel", providerAccountId: "sub-1" },
@@ -225,7 +253,10 @@ describe("getSpaceMarvelAccessToken", () => {
         }),
     );
 
-    account.findUnique.mockResolvedValue({ access_token: "old", refresh_token: "dead" });
+    account.findUnique.mockResolvedValue({
+      access_token: "old",
+      refresh_token: "dead",
+    });
     expect(await tokens.getSpaceMarvelAccessToken("user-1")).toBeNull();
     expect(account.updateMany).toHaveBeenCalledWith({
       where: { id: "acct", refresh_token: "dead" },
@@ -246,21 +277,50 @@ describe("concurrent refresh", () => {
 
   it("uses the winner's tokens instead of clearing on invalid_grant", async () => {
     const { account, tokens } = await load();
-    account.findFirst.mockResolvedValue({ id: "acct", access_token: "old", refresh_token: "spent", expires_at: now() - 10 });
-    account.findUnique.mockResolvedValue({ access_token: "fresh-access", refresh_token: "rotated" });
-    mockFetch(() => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 }));
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "old",
+      refresh_token: "spent",
+      expires_at: now() - 10,
+    });
+    account.findUnique.mockResolvedValue({
+      access_token: "fresh-access",
+      refresh_token: "rotated",
+    });
+    mockFetch(
+      () =>
+        new Response(JSON.stringify({ error: "invalid_grant" }), {
+          status: 400,
+        }),
+    );
 
-    expect(await tokens.getSpaceMarvelAccessToken("user-1")).toBe("fresh-access");
+    expect(await tokens.getSpaceMarvelAccessToken("user-1")).toBe(
+      "fresh-access",
+    );
     expect(account.updateMany).not.toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ refresh_token: null }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ refresh_token: null }),
+      }),
     );
   });
 
   it("runs one refresh for parallel callers", async () => {
     const { account, tokens } = await load();
-    account.findFirst.mockResolvedValue({ id: "acct", access_token: "old", refresh_token: "r1", expires_at: now() - 10 });
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "old",
+      refresh_token: "r1",
+      expires_at: now() - 10,
+    });
     const calls = mockFetch(
-      () => new Response(JSON.stringify({ access_token: "a2", refresh_token: "r2", expires_in: 3600 })),
+      () =>
+        new Response(
+          JSON.stringify({
+            access_token: "a2",
+            refresh_token: "r2",
+            expires_in: 3600,
+          }),
+        ),
     );
     const [a, b] = await Promise.all([
       tokens.getSpaceMarvelAccessToken("user-1"),
@@ -268,6 +328,44 @@ describe("concurrent refresh", () => {
     ]);
     expect([a, b]).toEqual(["a2", "a2"]);
     expect(calls).toHaveLength(1);
+  });
+});
+
+
+describe("dashboard JWT cache", () => {
+  const jwtWithExp = (exp: number) =>
+    `h.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.s`;
+
+  it("reuses a cached JWT instead of exchanging again", async () => {
+    const { account, tokens } = await load();
+    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
+    const jwt = jwtWithExp(now() + 3600);
+    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwt })));
+
+    expect(await tokens.getDashboardJwt("user-1")).toBe(jwt);
+    expect(await tokens.getDashboardJwt("user-1")).toBe(jwt);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("does not cache a JWT that is about to expire", async () => {
+    const { account, tokens } = await load();
+    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
+    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwtWithExp(now() + 30) })));
+
+    await tokens.getDashboardJwt("user-1");
+    await tokens.getDashboardJwt("user-1");
+    expect(calls).toHaveLength(2);
+  });
+
+  it("clears a user's cached JWTs", async () => {
+    const { account, tokens } = await load();
+    account.findFirst.mockResolvedValue({ id: "acct", access_token: "dot", refresh_token: "r", expires_at: now() + 3600 });
+    const calls = mockFetch(() => new Response(JSON.stringify({ access_token: jwtWithExp(now() + 3600) })));
+
+    await tokens.getDashboardJwt("user-1");
+    await tokens.clearDashboardJwtCache("user-1");
+    await tokens.getDashboardJwt("user-1");
+    expect(calls).toHaveLength(2);
   });
 });
 
@@ -406,5 +504,48 @@ describe("revokeSpaceMarvelTokens", () => {
     await expect(
       tokens.revokeSpaceMarvelTokens("user-1"),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("dashboardFetch requireJwt", () => {
+  const accountWithValidToken = (account: { findFirst: Mock }) =>
+    account.findFirst.mockResolvedValue({
+      id: "acct",
+      access_token: "dot-token",
+      refresh_token: "refresh-1",
+      expires_at: now() + 3600,
+    });
+
+  it("throws SpaceMarvelReconnectError when the JWT exchange fails", async () => {
+    const { account, tokens } = await load();
+    accountWithValidToken(account);
+    mockFetch((url) =>
+      url === DASHBOARD_TOKEN_URL
+        ? new Response("nope", { status: 500 })
+        : new Response("ok"),
+    );
+
+    await expect(
+      tokens.dashboardFetch("user-1", "/api/v1/thing", undefined, {
+        requireJwt: true,
+      }),
+    ).rejects.toMatchObject({ name: "SpaceMarvelReconnectError" });
+  });
+
+  it("falls back to the DOT token without requireJwt", async () => {
+    const { account, tokens } = await load();
+    accountWithValidToken(account);
+    const calls = mockFetch((url) =>
+      url === DASHBOARD_TOKEN_URL
+        ? new Response("nope", { status: 500 })
+        : new Response("ok"),
+    );
+
+    await tokens.dashboardFetch("user-1", "/api/v1/thing");
+
+    const target = calls.find((call) => call.url.endsWith("/api/v1/thing"));
+    expect(new Headers(target?.init?.headers).get("authorization")).toBe(
+      "Bearer dot-token",
+    );
   });
 });

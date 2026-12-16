@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { parseSpaceMarvelPlanMap } from "@/lib/spacemarvel/plan";
 import { isStored, storage } from "@/lib/storage";
 import { Prisma } from "@prisma/client";
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -299,6 +300,99 @@ export async function syncSpaceMarvelUserProfile(
     );
     return {};
   }
+}
+
+/**
+ * Mirror the dashboard's plan claims onto the local User row and (only when
+ * SPACEMARVEL_PLAN_MAP is configured) onto the dub workspaces the user owns.
+ *
+ * Null-aware: a claim that is absent from a partial response never clears a
+ * stored value.
+ */
+export async function syncSpaceMarvelPlanClaims(
+  userId: string,
+  claims: SpaceMarvelProfile,
+): Promise<void> {
+  try {
+    const data: Prisma.UserUpdateInput = {
+      spacemarvelPlanSyncedAt: new Date(),
+    };
+
+    const plan = textClaim(claims.plan);
+    if (plan) data.spacemarvelPlan = plan;
+
+    const planType = textClaim(claims.plan_type);
+    if (planType) data.spacemarvelPlanType = planType;
+
+    const orgPlan = textClaim(claims.org_plan);
+    if (orgPlan) data.spacemarvelOrgPlan = orgPlan;
+
+    const userPlan = textClaim(claims.user_plan);
+    if (userPlan) data.spacemarvelUserPlan = userPlan;
+
+    if (typeof claims.business_plan_lapsed === "boolean") {
+      data.spacemarvelPlanLapsed = claims.business_plan_lapsed;
+    }
+
+    const workspaceId =
+      textClaim(claims.subscription_workspace_id) ??
+      textClaim(claims.workspace_id) ??
+      textClaim(claims.org_id);
+    if (workspaceId) data.spacemarvelWorkspaceId = workspaceId;
+
+    await prisma.user.update({ where: { id: userId }, data });
+    await syncMappedWorkspacePlan(userId, claims);
+  } catch (error) {
+    console.error(
+      "Failed to sync SpaceMarvel plan",
+      error instanceof Error ? error.name : "unknown",
+    );
+  }
+}
+
+/**
+ * Apply SPACEMARVEL_PLAN_MAP to the workspaces this user owns. Does nothing
+ * (never touches Project.plan) when the env var is unset.
+ */
+export async function syncMappedWorkspacePlan(
+  userId: string,
+  claims: SpaceMarvelProfile,
+): Promise<void> {
+  const planMap = parseSpaceMarvelPlanMap(process.env.SPACEMARVEL_PLAN_MAP);
+
+  if (Object.keys(planMap).length === 0) {
+    return;
+  }
+
+  const owned = await prisma.projectUsers.findMany({
+    where: { userId, role: "owner" },
+    select: { projectId: true },
+  });
+
+  if (owned.length === 0) {
+    return;
+  }
+
+  const dashboardPlan = (
+    textClaim(claims.org_plan) ?? textClaim(claims.plan)
+  )?.toLowerCase();
+  const mappedPlan = dashboardPlan ? planMap[dashboardPlan] : undefined;
+  const lapsed =
+    typeof claims.business_plan_lapsed === "boolean"
+      ? claims.business_plan_lapsed
+      : undefined;
+
+  if (!mappedPlan && lapsed === undefined) {
+    return;
+  }
+
+  await prisma.project.updateMany({
+    where: { id: { in: owned.map((row) => row.projectId) } },
+    data: {
+      ...(mappedPlan && { plan: mappedPlan }),
+      ...(lapsed !== undefined && { spacemarvelPlanLapsed: lapsed }),
+    },
+  });
 }
 
 /**

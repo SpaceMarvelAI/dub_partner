@@ -1,6 +1,7 @@
 import { DubApiError } from "@/lib/api/errors";
 import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
+import { spaceMarvelBillingMoved } from "@/lib/spacemarvel/billing";
 import { stripe } from "@/lib/stripe";
 import { cancelSubscriptionSchema } from "@/lib/stripe/cancellation-feedback";
 import { NextResponse } from "next/server";
@@ -10,6 +11,9 @@ import * as z from "zod/v4";
 // POST /api/workspaces/[idOrSlug]/billing/cancel — toggle cancel-at-period-end on the workspace subscription (Stripe API)
 export const POST = withWorkspace(
   async ({ workspace, req }) => {
+    const moved = spaceMarvelBillingMoved();
+    if (moved) return moved;
+
     if (!workspace.stripeId) {
       throw new DubApiError({
         code: "bad_request",

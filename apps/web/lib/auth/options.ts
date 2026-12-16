@@ -37,6 +37,7 @@ import {
 } from "./spacemarvel-oidc";
 import {
   fetchSpaceMarvelUserinfo,
+  syncSpaceMarvelPlanClaims,
   syncSpaceMarvelUserProfile,
   type SyncedProfileFields,
 } from "./spacemarvel-profile";
@@ -614,14 +615,14 @@ export const authOptions: NextAuthOptions = {
           const userinfo = account.access_token
             ? await fetchSpaceMarvelUserinfo(account.access_token)
             : null;
-          syncedProfile = await syncSpaceMarvelUserProfile(token.sub, {
-            ...(profile ?? {}),
-            ...(userinfo ?? {}),
-          });
+          const claims = { ...(profile ?? {}), ...(userinfo ?? {}) };
+          syncedProfile = await syncSpaceMarvelUserProfile(token.sub, claims);
+          await syncSpaceMarvelPlanClaims(token.sub, claims);
 
           // Allow-list this device by the dashboard's session id, so the dashboard's
           // back-channel logout can end this dub session (ChatPlatform's ActiveSession).
-          const sid = (profile as Record<string, unknown> | null | undefined)?.sid;
+          const sid = (profile as Record<string, unknown> | null | undefined)
+            ?.sid;
           if (typeof sid === "string" && sid) {
             token.spacemarvelSid = sid;
             await recordSpaceMarvelSession(sid, token.sub);
@@ -634,7 +635,9 @@ export const authOptions: NextAuthOptions = {
         token.user = {
           ...user,
           ...(syncedProfile.name !== undefined && { name: syncedProfile.name }),
-          ...(syncedProfile.image !== undefined && { image: syncedProfile.image }),
+          ...(syncedProfile.image !== undefined && {
+            image: syncedProfile.image,
+          }),
         };
       }
 
@@ -669,7 +672,10 @@ export const authOptions: NextAuthOptions = {
           active = await isSpaceMarvelSessionActive(token.spacemarvelSid);
         } catch (error) {
           // A DB hiccup must not log everyone out; the next request checks again.
-          console.error("SpaceMarvel session check failed", error instanceof Error ? error.name : "unknown");
+          console.error(
+            "SpaceMarvel session check failed",
+            error instanceof Error ? error.name : "unknown",
+          );
         }
         if (!active) {
           return {};
@@ -779,7 +785,10 @@ export const authOptions: NextAuthOptions = {
         // DOT token still works, then revoke the tokens.
         await logoutSpaceMarvelDevice({
           userId,
-          sid: typeof token?.spacemarvelSid === "string" ? token.spacemarvelSid : undefined,
+          sid:
+            typeof token?.spacemarvelSid === "string"
+              ? token.spacemarvelSid
+              : undefined,
         });
         await revokeSpaceMarvelTokens(userId);
       }

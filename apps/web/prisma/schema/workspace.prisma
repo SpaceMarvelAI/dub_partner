@@ -74,6 +74,9 @@ model Project {
 
   ssoEmailDomain   String?   @unique
   ssoEnforcedAt    DateTime?
+  // Set from the SpaceMarvel dashboard's business_plan_lapsed claim when
+  // SPACEMARVEL_PLAN_MAP is configured. Lapsed workspaces are read-only.
+  spacemarvelPlanLapsed Boolean @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   usageLastChecked DateTime  @default(now())

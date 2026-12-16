@@ -23,6 +23,7 @@ vi.mock("@/lib/auth/spacemarvel-oidc", () => ({
 
 vi.mock("@/lib/auth/spacemarvel-tokens", () => ({
   getSpaceMarvelAccessToken: vi.fn(),
+  clearDashboardJwtCache: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({

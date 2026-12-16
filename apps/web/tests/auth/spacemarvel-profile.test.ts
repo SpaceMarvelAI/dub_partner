@@ -23,6 +23,12 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: vi.fn(),
       update: vi.fn(),
     },
+    projectUsers: {
+      findMany: vi.fn(),
+    },
+    project: {
+      updateMany: vi.fn(),
+    },
   },
 }));
 
@@ -397,5 +403,90 @@ describe("syncSpaceMarvelUserProfile", () => {
       }),
     ).resolves.toEqual({});
     expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("syncSpaceMarvelPlanClaims", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("stores the plan claims on the user", async () => {
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+
+    await profile.syncSpaceMarvelPlanClaims("u1", {
+      plan: "business",
+      plan_type: "business",
+      org_plan: "business",
+      user_plan: "pro",
+      business_plan_lapsed: true,
+      subscription_workspace_id: "ws-1",
+    });
+
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: "u1" },
+      data: expect.objectContaining({
+        spacemarvelPlan: "business",
+        spacemarvelPlanType: "business",
+        spacemarvelOrgPlan: "business",
+        spacemarvelUserPlan: "pro",
+        spacemarvelPlanLapsed: true,
+        spacemarvelWorkspaceId: "ws-1",
+        spacemarvelPlanSyncedAt: expect.any(Date),
+      }),
+    });
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("never clears fields absent from a partial response", async () => {
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+
+    await profile.syncSpaceMarvelPlanClaims("u1", { plan: "pro" });
+
+    const data = prisma.user.update.mock.calls[0][0].data;
+    expect(data).toMatchObject({ spacemarvelPlan: "pro" });
+    expect(data).not.toHaveProperty("spacemarvelOrgPlan");
+    expect(data).not.toHaveProperty("spacemarvelPlanLapsed");
+  });
+
+  it("maps the plan and lapsed flag onto owned workspaces when enabled", async () => {
+    vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise,starter=business");
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+    prisma.projectUsers.findMany.mockResolvedValue([
+      { projectId: "p1" },
+      { projectId: "p2" },
+    ]);
+    prisma.project.updateMany.mockResolvedValue({ count: 2 });
+
+    await profile.syncSpaceMarvelPlanClaims("u1", {
+      org_plan: "business",
+      business_plan_lapsed: true,
+    });
+
+    expect(prisma.project.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["p1", "p2"] } },
+      data: { plan: "enterprise", spacemarvelPlanLapsed: true },
+    });
+  });
+
+  it("leaves an unmapped plan unchanged but still updates lapsed", async () => {
+    vi.stubEnv("SPACEMARVEL_PLAN_MAP", "business=enterprise");
+    const { prisma, profile } = await load();
+    prisma.user.update.mockResolvedValue({});
+    prisma.projectUsers.findMany.mockResolvedValue([{ projectId: "p1" }]);
+    prisma.project.updateMany.mockResolvedValue({ count: 1 });
+
+    await profile.syncSpaceMarvelPlanClaims("u1", {
+      org_plan: "free",
+      business_plan_lapsed: true,
+    });
+
+    expect(prisma.project.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["p1"] } },
+      data: { spacemarvelPlanLapsed: true },
+    });
   });
 });
