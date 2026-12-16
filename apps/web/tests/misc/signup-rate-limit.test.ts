@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const assertRateLimit = vi.fn();
+// vi.mock factories are hoisted, so the shared mock must be created with vi.hoisted
+const { assertRateLimit } = vi.hoisted(() => ({ assertRateLimit: vi.fn() }));
 vi.mock("@/lib/upstash/assert-rate-limit", () => ({ assertRateLimit }));
 vi.mock("@/lib/api/utils/get-ip", () => ({ getIP: async () => "1.2.3.4" }));
 

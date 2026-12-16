@@ -10,6 +10,8 @@ import { describe, expect, it, vi } from "vitest";
 // usage-checks imports the Prisma client; these checks are pure so stub it out.
 // vi.mock is hoisted above the imports, so the static import above is safe.
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+// usage-checks pulls in errors.ts, which imports "server-only"
+vi.mock("server-only", () => ({}));
 
 const ws = (overrides: Partial<WorkspaceWithUsers>) =>
   ({ plan: "free", planPeriod: null, ...overrides }) as WorkspaceWithUsers;
