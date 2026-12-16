@@ -193,3 +193,44 @@ not arise for click telemetry today. It does arise for audit logs.
 - Is a raw IP, possibly CGNAT-shared, "about an individual" under s.2(t)?
 - Does Rule 8(3)'s one-year floor apply to click logs, and does it override s.8(7)
   erasure?
+
+---
+
+## 7. Per-service verification checklist (DP-17.2, added 2026-12-16)
+
+Section 2 covers the services we found. This closes the "every service" acceptance by
+adding the ones it omitted and turning the unverified rows into a fill-in checklist.
+Nothing here was read from production; every `TODO(verify)` needs the app host's env,
+names and hosts only, never secrets.
+
+| Service                      | Env var to read (host part only)            | Expected if correct                      | Prod region found | DPDP position                                                                 |
+| ---------------------------- | ------------------------------------------- | ---------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| AWS RDS                      | `DATABASE_URL`                              | `*.ap-south-1.rds.amazonaws.com`         | `TODO(verify)`    | In India. No s.16 question                                                    |
+| Object storage (S3)          | `STORAGE_REGION`, `STORAGE_ENDPOINT`        | `ap-south-1`                             | `TODO(verify)`    | In India if so; uploads can contain personal data (avatars, attachments)      |
+| Tinybird                     | `TINYBIRD_API_URL`                          | `api.us-east.aws.tinybird.co` (dev)      | `TODO(verify)`    | Outside India, no India option. Allowed until s.16 is in force and a country is notified |
+| Upstash Redis                | `UPSTASH_REDIS_REST_URL`                    | Region shown in the Upstash console      | `TODO(verify)`    | Outside India unless created in ap-south-1. Move is a new DB + restore        |
+| Upstash QStash               | `QSTASH_URL`                                | `qstash-us-east-1.upstash.io`            | `TODO(verify)`    | Outside India, no India option at any tier                                    |
+| Upstash Vector               | `UPSTASH_VECTOR_REST_URL`                   | Console region                           | `TODO(verify)`    | Embeddings of link metadata. Confirm whether it is used at all                |
+| SMTP relay                   | `SMTP_HOST`                                 | Provider and region unknown              | `TODO(verify)`    | Carries recipient email, name, magic links. Needs a DPA (Rule 6(1)(f))        |
+| Resend                       | `RESEND_API_KEY` present?                   | Unset                                    | `TODO(verify)`    | If set, all stored data is US-only. Prefer unset                              |
+| Axiom                        | `AXIOM_*`                                   | Unset                                    | `TODO(verify)`    | US/EU only. Logs may carry PII; keep off until masking is fixed               |
+| Stripe                       | n/a                                         | Vendor-defined                           | n/a               | Payment data; Stripe is its own controller for card data. TODO(counsel)       |
+
+### How to close the checklist
+
+1. On the app host, print only the host portion of each variable above, for example
+   `sed -E 's#(.*://)?([^/:@]*@)?([^/:?]+).*#\3#'` over the value. Do not paste values
+   with tokens or passwords.
+2. For Upstash products, host names do not always name the region: read it from the
+   console for each database.
+3. Fill the "Prod region found" column and update section 2 if production differs from
+   the dev box.
+4. For every vendor with personal data, record that a DPA exists. `TODO(owner)`.
+
+### What the findings mean for the privacy notice (DP-14.2)
+
+- The notice should name the countries personal data is processed in. Based on
+  section 2, that is India (RDS, compute) plus the United States for Tinybird, QStash
+  and, if configured, Redis, Resend and Axiom, subject to the production check above.
+- Do not claim "data stays in India". It is false for Tinybird and QStash and cannot be
+  made true without replacing them (see `docs/adr/0002-vendor-keep-or-replace.md`).

@@ -78,3 +78,36 @@ every **POST** cron route — the fan-out workers these GET crons enqueue, e.g.
 `/api/cron/payouts/aggregate-due-commissions/process` — accept unsigned requests
 from anyone. Scheduling the GET crons turns on traffic through those workers, so
 this should be fixed in the same change.
+
+## QStash callback URL audit (DP-2.4)
+
+Audited 2026-12-16 by reading the code only; nothing was run. **No code change was
+needed.** The live half (a queued job round-tripping in staging) is still open.
+
+Every `qstash.publishJSON` / `batchJSON` call and every Upstash Workflow trigger in
+`apps/web` builds its target as `${APP_DOMAIN_WITH_NGROK}/api/...` (about 30 distinct
+cron and worker paths, plus `/api/intercom/webhook/process`,
+`/api/webhooks/callback` for both `callback` and `failureCallback` in
+`lib/webhook/qstash.ts`, and `/api/workflows/*` in `lib/jobs/send-workflows.ts`).
+The one stray hardcode, `scripts/misc/trigger-sync-embeddings.ts`, was already fixed.
+The remaining `https://app.dub.co` literals in `app/` are Intercom CTA links, not
+QStash targets.
+
+`APP_DOMAIN_WITH_NGROK` (`packages/utils/src/constants/main.ts:81`) resolves to
+`NEXT_PUBLIC_APP_DOMAIN`, then `NEXT_PUBLIC_NGROK_URL`, then `http://localhost:8888`
+when `NEXT_PUBLIC_VERCEL_ENV` is unset. It does not read `VERCEL_URL`. So the callback
+host is correct on EC2 **if and only if**:
+
+1. `NEXT_PUBLIC_VERCEL_ENV` is **not** set (set to `production` it hardcodes
+   `https://app.dub.co`, i.e. upstream Dub's app).
+2. `NEXT_PUBLIC_APP_DOMAIN` is the public https app URL. It is a `NEXT_PUBLIC_*`
+   variable, so Next inlines it **at build time**; setting it only in the runtime
+   `.env` is not enough.
+
+If (2) is missed the host silently becomes `http://localhost:8888`: the GET cron
+returns 200, QStash accepts the message, and delivery fails. That is the failure this
+task exists to catch.
+
+Run on EC2 (staging first): confirm both variables in the image build env, enqueue one
+job (for example the `aggregate-due-commissions` dispatcher), then check the QStash
+console message log for a 2xx from the public host.
