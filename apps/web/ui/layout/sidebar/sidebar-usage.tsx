@@ -106,13 +106,23 @@ function UsageInner() {
         [usage, usageLimit],
         [payoutsUsage, payoutsLimit],
         [partnersUsage, partnersLimit],
+        [linksUsage, linksLimit],
       ].map(
         ([usage, limit]) =>
           usage !== undefined &&
           limit !== undefined &&
           usage / Math.max(0, usage, limit) >= 0.9,
       ),
-    [usage, usageLimit, payoutsUsage, payoutsLimit, partnersUsage],
+    [
+      usage,
+      usageLimit,
+      payoutsUsage,
+      payoutsLimit,
+      partnersUsage,
+      partnersLimit,
+      linksUsage,
+      linksLimit,
+    ],
   );
 
   const warning = warnings.some((w) => w);
@@ -205,7 +215,7 @@ function UsageInner() {
                   nextPlanLimit={
                     isTrial ? currentPlanLimits.links : nextPlanLimits.links
                   }
-                  warning={warnings[1]}
+                  warning={warnings[3]}
                 />
               </>
             )}
