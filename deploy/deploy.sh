@@ -239,6 +239,10 @@ ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" 
   # or every edge/middleware DB call fails with ERR_SSL_WRONG_VERSION_NUMBER.
   docker run -d --name ${CONTAINER_NAME} --restart unless-stopped \
     --network ps-net \
+    --log-driver awslogs \
+    --log-opt awslogs-region=${AWS_REGION} \
+    --log-opt awslogs-group=/dub/${CONTAINER_NAME} \
+    --log-opt awslogs-create-group=true \
     -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
 REMOTE
 
