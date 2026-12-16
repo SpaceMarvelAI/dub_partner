@@ -36,6 +36,15 @@ export const POST = withAdmin(
         data: { disabledAt: new Date() },
       });
       await linkCache.expireMany([link]);
+      await prisma.takedownAuditLog.create({
+        data: {
+          actorId: session.user.id,
+          action: "disable_link",
+          targetId: link.id,
+          reportId: report.id,
+          reason,
+        },
+      });
 
       if (disableWorkspace && link.projectId) {
         await disableWorkspaceLinks(link.projectId);
@@ -43,7 +52,26 @@ export const POST = withAdmin(
           where: { id: link.projectId },
           data: { disabledAt: new Date() },
         });
+        await prisma.takedownAuditLog.create({
+          data: {
+            actorId: session.user.id,
+            action: "disable_workspace",
+            targetId: link.projectId,
+            reportId: report.id,
+            reason,
+          },
+        });
       }
+    } else {
+      await prisma.takedownAuditLog.create({
+        data: {
+          actorId: session.user.id,
+          action: "dismiss_report",
+          targetId: report.id,
+          reportId: report.id,
+          reason,
+        },
+      });
     }
 
     await prisma.abuseReport.update({
