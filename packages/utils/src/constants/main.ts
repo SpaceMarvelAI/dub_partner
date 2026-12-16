@@ -1,4 +1,4 @@
-import { ASSETS_BASE_URL, BRAND_SHORT_DOMAIN } from "./brand";
+import { ASSETS_BASE_URL, BRAND_DOMAIN, BRAND_SHORT_DOMAIN } from "./brand";
 
 // Self-hosted deployments serve the app, admin console, partner portal and API
 // from their own domains instead of Dub's. Each NEXT_PUBLIC_* var below holds a
@@ -26,8 +26,8 @@ const hostnameSet = (...hostnames: (string | undefined)[]) =>
 export const SHORT_DOMAIN = BRAND_SHORT_DOMAIN;
 
 export const API_HOSTNAMES = hostnameSet(
-  "api.dub.co",
-  "api-staging.dub.co",
+  `api.${BRAND_DOMAIN}`,
+  `api-staging.${BRAND_DOMAIN}`,
   `api.${SHORT_DOMAIN}`,
   "api.localhost:8888",
   "api.localhost",
@@ -36,21 +36,21 @@ export const API_HOSTNAMES = hostnameSet(
 
 export const API_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://api.dub.co"
+    ? `https://api.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? "https://api-staging.dub.co"
+      ? `https://api-staging.${BRAND_DOMAIN}`
       : process.env.NEXT_PUBLIC_API_DOMAIN || "http://api.localhost:8888";
 
 export const ADMIN_HOSTNAMES = hostnameSet(
-  "admin.dub.co",
+  `admin.${BRAND_DOMAIN}`,
   "admin.localhost:8888",
   "admin.localhost",
   SELF_HOSTED_HOSTNAMES.admin,
 );
 
 export const PARTNERS_HOSTNAMES = hostnameSet(
-  "partners.dub.co",
-  "partners-staging.dub.co",
+  `partners.${BRAND_DOMAIN}`,
+  `partners-staging.${BRAND_DOMAIN}`,
   "partners.localhost:8888",
   "partners.localhost",
   SELF_HOSTED_HOSTNAMES.partners,
@@ -58,31 +58,31 @@ export const PARTNERS_HOSTNAMES = hostnameSet(
 
 export const PARTNERS_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://partners.dub.co"
+    ? `https://partners.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? "https://partners-staging.dub.co"
+      ? `https://partners-staging.${BRAND_DOMAIN}`
       : process.env.NEXT_PUBLIC_PARTNERS_DOMAIN ||
         "http://partners.localhost:8888";
 
 export const PARTNERS_DOMAIN_WITH_NGROK =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://partners.dub.co"
+    ? `https://partners.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? "https://partners-staging.dub.co"
+      ? `https://partners-staging.${BRAND_DOMAIN}`
       : process.env.NEXT_PUBLIC_PARTNERS_DOMAIN ||
         process.env.NEXT_PUBLIC_NGROK_URL ||
         "http://partners.localhost:8888";
 
 export const APP_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
+    ? `https://app.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
       : process.env.NEXT_PUBLIC_APP_DOMAIN || "http://localhost:8888";
 
 export const APP_DOMAIN_WITH_NGROK =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
+    ? `https://app.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
       : process.env.NEXT_PUBLIC_APP_DOMAIN ||
@@ -95,7 +95,7 @@ export const isAppHostname = (hostname: string) => {
     return hostname.startsWith("dub-") && hostname.endsWith(".dub.co");
   }
   return hostnameSet(
-    "app.dub.co",
+    `app.${BRAND_DOMAIN}`,
     "localhost:8888",
     "localhost",
     SELF_HOSTED_HOSTNAMES.app,

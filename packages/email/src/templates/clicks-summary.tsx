@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, nFormatter, smartTruncate } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  nFormatter,
+  smartTruncate,
+  BRAND_APP_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -79,18 +85,18 @@ export default function ClicksSummary({
   return (
     <Html>
       <Head />
-      <Preview>Your 30-day Dub summary for {workspaceName}</Preview>
+      <Preview>Your 30-day {BRAND_NAME} summary for {workspaceName}</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
-              Your 30-day Dub summary for {workspaceName}
+              Your 30-day {BRAND_NAME} summary for {workspaceName}
             </Heading>
             <Text className="text-sm leading-6 text-black">
-              In the last 30 days, your Dub workspace,{" "}
+              In the last 30 days, your {BRAND_NAME} workspace,{" "}
               <strong>{workspaceName}</strong> received{" "}
               <strong>{nFormatter(totalClicks)} link clicks</strong>. You also
               created <strong>{createdLinks} new links</strong> during that
@@ -137,7 +143,7 @@ export default function ClicksSummary({
                           <Row>
                             <Column align="left">
                               <Link
-                                href={`https://app.dub.co/${workspaceSlug}/analytics?linkId=${linkId}`}
+                                href={`${BRAND_APP_URL}/${workspaceSlug}/analytics?linkId=${linkId}`}
                                 className="text-sm font-medium text-black underline"
                               >
                                 {smartTruncate(shortLink, 33)}↗
@@ -171,7 +177,7 @@ export default function ClicksSummary({
                 <Section className="my-8 text-center">
                   <Link
                     className="rounded-full bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
-                    href={`https://app.dub.co/${workspaceSlug}`}
+                    href={`${BRAND_APP_URL}/${workspaceSlug}`}
                   >
                     Start creating links
                   </Link>
@@ -185,7 +191,7 @@ export default function ClicksSummary({
                 <Section className="my-8">
                   <Link
                     className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
-                    href={`https://app.dub.co/${workspaceSlug}/analytics?interval=30d`}
+                    href={`${BRAND_APP_URL}/${workspaceSlug}/analytics?interval=30d`}
                   >
                     View my stats
                   </Link>
@@ -194,7 +200,7 @@ export default function ClicksSummary({
             )}
             <Footer
               email={email}
-              notificationSettingsUrl={`https://app.dub.co/${workspaceSlug}/settings/notifications`}
+              notificationSettingsUrl={`${BRAND_APP_URL}/${workspaceSlug}/settings/notifications`}
             />
           </Container>
         </Body>

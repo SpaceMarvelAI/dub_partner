@@ -1,5 +1,6 @@
 "use client";
 
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { Callout } from "@/ui/shared/callout";
 import { MarkdownDescription } from "@/ui/shared/markdown-description";
 import { Badge, Button, CircleDollar3, Modal, ShimmerDots } from "@dub/ui";
@@ -25,7 +26,7 @@ function StablecoinPayoutModal({
           <div
             className="absolute inset-0 bg-cover bg-center"
             style={{
-              backgroundImage: `url(https://assets.dub.co/misc/stablecoin-payouts-modal-bg.jpg)`,
+              backgroundImage: `url(${ASSETS_BASE_URL}/misc/stablecoin-payouts-modal-bg.jpg)`,
             }}
           />
           {/* Shimmer overlay */}

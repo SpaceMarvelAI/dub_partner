@@ -1,4 +1,4 @@
-import { cn, createHref } from "@dub/utils";
+import { cn, createHref, ASSETS_BASE_URL } from "@dub/utils";
 import { Link as NavigationMenuLink } from "@radix-ui/react-navigation-menu";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,7 +62,7 @@ const largeLinks = [
     graphic: (
       <div className="absolute -right-6 top-1/2 h-[180px] w-[240px] -translate-y-1/2 [mask-image:linear-gradient(90deg,black_50%,transparent_95%)] dark:opacity-80">
         <Image
-          src="https://assets.dub.co/cms/integrations-grid2.png"
+          src={`${ASSETS_BASE_URL}/cms/integrations-grid2.png`}
           alt=""
           fill
         />
@@ -75,7 +75,7 @@ const largeLinks = [
     href: "/docs/api-reference/introduction",
     graphic: (
       <div className="absolute -right-4 top-2.5 h-[180px] w-[240px] [mask-image:linear-gradient(90deg,black_50%,transparent_95%)] dark:opacity-60">
-        <Image src="https://assets.dub.co/misc/api-thumbnail.png" alt="" fill />
+        <Image src={`${ASSETS_BASE_URL}/misc/api-thumbnail.png`} alt="" fill />
       </div>
     ),
   },

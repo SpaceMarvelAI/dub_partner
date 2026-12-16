@@ -46,3 +46,8 @@ export const EMAIL_FROM_NOTIFICATIONS =
 export const EMAIL_FROM_MARKETING =
   process.env.EMAIL_FROM_MARKETING ||
   `Steven from ${EMAIL_FROM_NAME} <steven@ship.${BRAND_DOMAIN}>`;
+
+// partner portal origin used in partner-facing emails
+export const BRAND_PARTNERS_URL =
+  process.env.NEXT_PUBLIC_BRAND_PARTNERS_URL ||
+  `https://partners.${BRAND_DOMAIN}`;

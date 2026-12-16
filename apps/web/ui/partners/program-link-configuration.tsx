@@ -26,6 +26,7 @@ import {
   getPrettyUrl,
   isWorkspaceBillingTrialActive,
   truncate,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -193,7 +194,7 @@ function DomainOnboarding({ domain, onDomainChange }: DomainProps) {
             onSelect: () => setShowSubdomainModal(true),
           }
         : {
-            icon: "https://assets.dub.co/icons/crown.webp",
+            icon: `${ASSETS_BASE_URL}/icons/crown.webp`,
             title: "Claim a free .link domain",
             badge: "No setup",
             badgeClassName: "bg-green-100 text-green-800",

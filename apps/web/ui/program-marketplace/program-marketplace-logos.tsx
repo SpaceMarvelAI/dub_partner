@@ -1,8 +1,8 @@
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import type { CSSProperties } from "react";
 
 const PROGRAM_MARKETPLACE_LOGOS_URL =
-  "https://assets.dub.co/misc/program-marketplace-logos.png";
+  `${ASSETS_BASE_URL}/misc/program-marketplace-logos.png`;
 
 // x, y, rotation, size, z (/shadow)
 const LOGOS = [

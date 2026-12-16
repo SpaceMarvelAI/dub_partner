@@ -1,5 +1,6 @@
 "use client";
 
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { BlurImage, Button } from "@dub/ui";
 import {
   arrow,
@@ -59,7 +60,7 @@ export function AffiliateProgramPopup({
         <div className="animate-slide-up-fade relative flex w-[244px] flex-col rounded-lg border border-neutral-200 bg-white p-3 text-left">
           <div className="relative aspect-video w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
             <BlurImage
-              src="https://assets.dub.co/misc/affiliate-program-thumbnail.jpg"
+              src={`${ASSETS_BASE_URL}/misc/affiliate-program-thumbnail.jpg`}
               alt="thumbnail"
               fill
               className="object-cover"

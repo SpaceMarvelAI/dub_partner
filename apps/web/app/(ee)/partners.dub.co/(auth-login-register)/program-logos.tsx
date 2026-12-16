@@ -1,5 +1,5 @@
 import { ProgressiveBlur } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 
 const LOGO_COUNT = 13;
 const ROW_COUNT = 4;
@@ -77,7 +77,7 @@ export function ProgramLogos() {
                             className="size-[4.5rem] rounded-full"
                             style={{
                               backgroundImage:
-                                "url(https://assets.dub.co/misc/partner-auth-logos.png)",
+                                `url(${ASSETS_BASE_URL}/misc/partner-auth-logos.png)`,
                               backgroundSize: `${LOGO_COUNT * 100}%`,
                               backgroundPositionX:
                                 (LOGO_COUNT - (logoIndex % LOGO_COUNT)) * 100 +

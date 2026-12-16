@@ -4,7 +4,7 @@ import usePartnerRewind from "@/lib/swr/use-partner-rewind";
 import { ProgramMarketplaceBanner } from "@/ui/program-marketplace/program-marketplace-banner";
 import { X } from "@/ui/shared/icons";
 import { Button, Grid, buttonVariants } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePartnerRewindStatus } from "./use-partner-rewind-status";
@@ -51,7 +51,7 @@ export function PartnerRewindBanner() {
                   <div className="relative h-24 w-40 shrink-0 sm:h-full sm:w-16">
                     <div className="absolute left-2 right-0 top-1/2 h-full -translate-y-1/2 sm:h-24 sm:rotate-[-4deg]">
                       <img
-                        src="https://assets.dub.co/misc/partner-rewind-2025/revenue.png"
+                        src={`${ASSETS_BASE_URL}/misc/partner-rewind-2025/revenue.png`}
                         alt=""
                         className="size-full object-contain object-left"
                       />

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -80,7 +80,7 @@ export default function DubLaunchWeekDay1({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/partner-referrals.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/partner-referrals.jpg`}
                   width={560}
                   height={320}
                   alt="Partner Referrals"
@@ -134,7 +134,7 @@ export default function DubLaunchWeekDay1({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/application-analytics-funnelchart.png"
+                  src={`${ASSETS_BASE_URL}/cms/application-analytics-funnelchart.png`}
                   width={560}
                   height={320}
                   alt="Application Analytics Funnel Chart"

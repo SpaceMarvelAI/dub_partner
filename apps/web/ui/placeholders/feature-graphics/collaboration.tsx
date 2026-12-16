@@ -1,4 +1,4 @@
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 
 export function Collaboration() {
   return (
@@ -20,7 +20,7 @@ export function Collaboration() {
               key={idx}
               className="aspect-square rounded-lg bg-neutral-300 transition-transform hover:scale-110 sm:rounded-xl"
               style={{
-                backgroundImage: "url(https://assets.dub.co/home/people.png)",
+                backgroundImage: `url(${ASSETS_BASE_URL}/home/people.png)`,
                 backgroundSize: "3600%", // 36 images
                 backgroundPositionX: idx * 100 + "%",
               }}

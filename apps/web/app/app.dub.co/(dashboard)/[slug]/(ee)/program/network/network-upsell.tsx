@@ -3,7 +3,7 @@
 import { PageContent } from "@/ui/layout/page-content";
 import { CountryFlag } from "@/ui/shared/country-flag";
 import { buttonVariants } from "@dub/ui";
-import { cn, COUNTRIES } from "@dub/utils";
+import { cn, COUNTRIES, ASSETS_BASE_URL } from "@dub/utils";
 import Link from "next/link";
 
 export function NetworkUpsell({ contactUs }: { contactUs?: boolean }) {
@@ -81,7 +81,7 @@ function ExamplePartnerCell({
           className="size-10 rounded-full border border-neutral-300 bg-neutral-300"
           style={{
             backgroundImage:
-              "url(https://assets.dub.co/partners/partner-images.jpg)",
+              `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
             backgroundSize: "1400%", // 14 images
             backgroundPositionX: (14 - (partner.index % 14)) * 100 + "%",
           }}

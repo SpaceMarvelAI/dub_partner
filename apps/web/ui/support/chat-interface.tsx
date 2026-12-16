@@ -5,7 +5,7 @@ import useProgramEnrollments from "@/lib/swr/use-program-enrollments";
 import { useChat } from "@ai-sdk/react";
 import { Combobox } from "@dub/ui";
 import { OfficeBuilding, PaperPlane, Users2, Xmark } from "@dub/ui/icons";
-import { cn, fetcher, OG_AVATAR_URL } from "@dub/utils";
+import { cn, fetcher, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
 import { DefaultChatTransport, isFileUIPart, UIMessage } from "ai";
 import { Paperclip } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -435,7 +435,7 @@ export function ChatInterface({
   const userAvatar =
     session?.user?.image || `${OG_AVATAR_URL}${session?.user?.email}`;
   const assistantAvatar = embedded
-    ? "https://assets.dub.co/misc/dub-avatar.svg"
+    ? `${ASSETS_BASE_URL}/misc/dub-avatar.svg`
     : undefined;
   const showStarterQuestions = canChat && messages.length === 0;
   const hasRequestedTicket = messages.some((m) =>
@@ -471,7 +471,7 @@ export function ChatInterface({
         )}
       >
         <img
-          src="https://assets.dub.co/misc/dub-avatar.svg"
+          src={`${ASSETS_BASE_URL}/misc/dub-avatar.svg`}
           alt="Dub Support"
           className="size-12 rounded-full"
           draggable={false}

@@ -1,5 +1,5 @@
 import { ExpandingArrow } from "@dub/ui";
-import { cn, createHref, UTMTags } from "@dub/utils";
+import { cn, createHref, UTMTags, ASSETS_BASE_URL } from "@dub/utils";
 import Link from "next/link";
 
 const logos = [
@@ -70,7 +70,7 @@ export default function Logos({
             {logos.map((logo) => (
               <img
                 key={logo}
-                src={`https://assets.dub.co/clients/${logo}.svg`}
+                src={`${ASSETS_BASE_URL}/clients/${logo}.svg`}
                 alt={logo.toUpperCase()}
                 width={520}
                 height={182}

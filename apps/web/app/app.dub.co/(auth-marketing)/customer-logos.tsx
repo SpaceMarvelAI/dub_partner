@@ -1,30 +1,30 @@
 "use client";
 
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 
 const CUSTOMER_LOGOS: { name: string; src: string; className?: string }[] = [
   {
     name: "Framer",
-    src: "https://assets.dub.co/companies/framer.svg",
+    src: `${ASSETS_BASE_URL}/companies/framer.svg`,
     className: "h-6",
   },
   {
     name: "Granola",
-    src: "https://assets.dub.co/companies/granola.svg",
+    src: `${ASSETS_BASE_URL}/companies/granola.svg`,
     className: "h-5",
   },
-  { name: "Buffer", src: "https://assets.dub.co/companies/buffer.svg" },
+  { name: "Buffer", src: `${ASSETS_BASE_URL}/companies/buffer.svg` },
   {
     name: "Copper",
-    src: "https://assets.dub.co/companies/copper.svg",
+    src: `${ASSETS_BASE_URL}/companies/copper.svg`,
     className: "h-4",
   },
   {
     name: "Perplexity",
-    src: "https://assets.dub.co/companies/perplexity.svg",
+    src: `${ASSETS_BASE_URL}/companies/perplexity.svg`,
     className: "h-5",
   },
-  { name: "Wispr Flow", src: "https://assets.dub.co/companies/flow.svg" },
+  { name: "Wispr Flow", src: `${ASSETS_BASE_URL}/companies/flow.svg` },
 ];
 
 export function CustomerLogos() {

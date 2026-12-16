@@ -1,7 +1,8 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 export const REWIND_YEAR = 2025;
 
 export const REWIND_ASSETS_PATH =
-  "https://assets.dub.co/misc/partner-rewind-2025";
+  `${ASSETS_BASE_URL}/misc/partner-rewind-2025`;
 
 export const REWIND_STEPS: {
   id: string;

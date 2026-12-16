@@ -1,5 +1,5 @@
 import { Logo } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import Image from "next/image";
 
 export function ModalHero() {
@@ -7,7 +7,7 @@ export function ModalHero() {
     <div className="relative h-48 w-full overflow-hidden rounded-t-2xl bg-white">
       <BackgroundGradient className="opacity-15" />
       <Image
-        src="https://assets.dub.co/misc/welcome-modal-background.svg"
+        src={`${ASSETS_BASE_URL}/misc/welcome-modal-background.svg`}
         alt="Welcome to Dub"
         fill
         className="object-cover object-top"

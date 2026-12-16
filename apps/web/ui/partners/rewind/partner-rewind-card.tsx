@@ -2,7 +2,7 @@
 
 import usePartnerRewind from "@/lib/swr/use-partner-rewind";
 import { Grid, buttonVariants } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -39,7 +39,7 @@ export function PartnerRewindCard() {
 
           <div className="relative flex flex-col gap-3 p-3">
             <img
-              src="https://assets.dub.co/misc/partner-rewind-2025/revenue.png"
+              src={`${ASSETS_BASE_URL}/misc/partner-rewind-2025/revenue.png`}
               alt=""
               draggable={false}
               className="h-20 object-contain object-left"

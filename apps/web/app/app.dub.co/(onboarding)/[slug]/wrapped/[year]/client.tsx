@@ -3,7 +3,7 @@
 import useWorkspace from "@/lib/swr/use-workspace";
 import { CountryFlag } from "@/ui/shared/country-flag";
 import { BlurImage, ExpandingArrow, STAGGER_CHILD_VARIANTS } from "@dub/ui";
-import { cn, OG_AVATAR_URL, smartTruncate } from "@dub/utils";
+import { cn, OG_AVATAR_URL, smartTruncate, ASSETS_BASE_URL } from "@dub/utils";
 import { COUNTRIES } from "@dub/utils/src/constants/countries";
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
@@ -52,7 +52,7 @@ export default function WrappedPageClient() {
         <div
           className="flex h-24 flex-col items-center justify-center rounded-lg"
           style={{
-            backgroundImage: `url(https://assets.dub.co/misc/year-in-review-header.jpg)`,
+            backgroundImage: `url(${ASSETS_BASE_URL}/misc/year-in-review-header.jpg)`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -106,7 +106,7 @@ export default function WrappedPageClient() {
         target="_blank"
       >
         <Image
-          src="https://assets.dub.co/blog/2024.jpg"
+          src={`${ASSETS_BASE_URL}/blog/2024.jpg`}
           alt="Dub logo with confetti"
           width={1838}
           height={1172}

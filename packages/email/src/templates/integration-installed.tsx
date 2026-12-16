@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Container,
@@ -43,19 +43,19 @@ export default function IntegrationInstalled({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               An integration has been added to your workspace
             </Heading>
             <Text className="text-sm leading-6 text-black">
               The <strong>{integration.name}</strong> integration has been added
-              to your workspace {workspace.name} on Dub.
+              to your workspace {workspace.name} on {BRAND_NAME}.
             </Text>
             <Section className="mb-8 mt-8">
               <Link
                 className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
-                href={`https://app.dub.co/${workspace.slug}/settings/integrations/${integration.slug}`}
+                href={`${BRAND_APP_URL}/${workspace.slug}/settings/integrations/${integration.slug}`}
               >
                 View installed integration
               </Link>

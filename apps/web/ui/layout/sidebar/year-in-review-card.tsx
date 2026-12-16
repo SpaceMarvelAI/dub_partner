@@ -1,7 +1,7 @@
 "use client";
 
 import useWorkspace from "@/lib/swr/use-workspace";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,7 +37,7 @@ export function YearInReviewCard() {
           )}
         />
         <Image
-          src="https://assets.dub.co/blog/2024.jpg"
+          src={`${ASSETS_BASE_URL}/blog/2024.jpg`}
           alt="Dub logo with confetti"
           fill
           sizes="10vw"

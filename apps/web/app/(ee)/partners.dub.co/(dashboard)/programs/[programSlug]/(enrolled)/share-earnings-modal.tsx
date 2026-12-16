@@ -2,7 +2,7 @@
 
 import { IntervalOptions } from "@/lib/analytics/types";
 import { Button, LoadingSpinner, Modal } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -10,11 +10,11 @@ import { toast } from "sonner";
 const BACKGROUND_OPTIONS = [
   {
     id: "light",
-    previewImage: "https://assets.dub.co/cms/bg-share-select-1.png",
+    previewImage: `${ASSETS_BASE_URL}/cms/bg-share-select-1.png`,
   },
   {
     id: "dark",
-    previewImage: "https://assets.dub.co/cms/bg-share-select-2.png",
+    previewImage: `${ASSETS_BASE_URL}/cms/bg-share-select-2.png`,
   },
 ] as const;
 

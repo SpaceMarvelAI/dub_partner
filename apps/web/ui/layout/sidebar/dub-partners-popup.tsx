@@ -1,5 +1,6 @@
 "use client";
 
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { useWorkspaceStore } from "@/lib/swr/use-workspace-store";
@@ -112,7 +113,7 @@ function DubPartnersPopupInner({
               className="group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md border border-neutral-900 bg-neutral-800"
             >
               <BlurImage
-                src="https://assets.dub.co/misc/dub-partners-thumbnail.jpg"
+                src={`${ASSETS_BASE_URL}/misc/dub-partners-thumbnail.jpg`}
                 alt="thumbnail"
                 fill
                 className="object-cover opacity-60"

@@ -1,4 +1,9 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -40,7 +45,7 @@ export default function ConnectedPaypalAccount({
 
             <Text className="mb-6 text-sm leading-6 text-neutral-600">
               Great news! Your PayPal account has been successfully connected to
-              your Dub partner account. You're all set to receive payouts.
+              your {BRAND_NAME} partner account. You're all set to receive payouts.
             </Text>
 
             {/* PayPal Account Details Card */}
@@ -48,7 +53,7 @@ export default function ConnectedPaypalAccount({
               <Row className="mb-4">
                 <Column align="left">
                   <Img
-                    src="https://assets.dub.co/misc/paypal-wordmark.png"
+                    src={`${ASSETS_BASE_URL}/misc/paypal-wordmark.png`}
                     width="120"
                     height="30"
                     alt="PayPal"
@@ -72,7 +77,7 @@ export default function ConnectedPaypalAccount({
             {/* Action Buttons */}
             <Section className="mb-6">
               <Link
-                href="https://partners.dub.co/payouts"
+                href={`${BRAND_PARTNERS_URL}/payouts`}
                 className="box-border block w-full rounded-md bg-black px-0 py-3 text-center text-sm font-medium leading-none text-white no-underline"
               >
                 View payouts dashboard

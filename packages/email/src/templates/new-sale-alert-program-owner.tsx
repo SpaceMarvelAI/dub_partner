@@ -1,4 +1,10 @@
-import { currencyFormatter, DUB_WORDMARK } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -77,8 +83,8 @@ export default function NewSaleAlertProgramOwner({
     earnings: number;
   };
 }) {
-  const salesLink = `https://app.dub.co/${workspace.slug}/program/commissions?partnerId=${partner.id}`;
-  const notificationPreferencesLink = `https://app.dub.co/${workspace.slug}/settings/notifications`;
+  const salesLink = `${BRAND_APP_URL}/${workspace.slug}/program/commissions?partnerId=${partner.id}`;
+  const notificationPreferencesLink = `${BRAND_APP_URL}/${workspace.slug}/settings/notifications`;
 
   const saleAmountInDollars = currencyFormatter(commission.amount);
 
@@ -114,7 +120,7 @@ export default function NewSaleAlertProgramOwner({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />
@@ -128,7 +134,7 @@ export default function NewSaleAlertProgramOwner({
               <strong className="font-medium text-black">{program.name}</strong>{" "}
               earned a sale from a new customer referred by{" "}
               <Link
-                href={`https://app.dub.co/${workspace.slug}/program/partners/${partner.id}`}
+                href={`${BRAND_APP_URL}/${workspace.slug}/program/partners/${partner.id}`}
                 className="font-medium text-black underline"
               >
                 {partner.name
@@ -147,7 +153,7 @@ export default function NewSaleAlertProgramOwner({
                         <>
                           Payment from{" "}
                           <Link
-                            href={`https://app.dub.co/${workspace.slug}/program/customers/${customer.id}`}
+                            href={`${BRAND_APP_URL}/${workspace.slug}/program/customers/${customer.id}`}
                             className="font-medium text-black underline"
                           >
                             <strong className="font-medium text-black">
@@ -205,7 +211,7 @@ export default function NewSaleAlertProgramOwner({
                 </strong>
                 , as per this partner group's{" "}
                 <Link
-                  href="https://dub.co/help/article/partner-payouts#payout-holding-period"
+                  href={`https://${BRAND_DOMAIN}/help/article/partner-payouts#payout-holding-period`}
                   className="font-semibold text-black underline"
                 >
                   holding period

@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -80,7 +80,7 @@ export default function DubLaunchWeekDay5({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/network-referral-bonus.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/network-referral-bonus.jpg`}
                   width={560}
                   height={320}
                   alt="Dub Network Referral Bonus"

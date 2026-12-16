@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, formatDate, pluralize } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  formatDate,
+  pluralize,
+  BRAND_APP_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -53,7 +59,7 @@ export default function DomainExpired({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] px-5 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-5 mt-10 p-0 text-lg font-semibold text-neutral-800">
@@ -114,7 +120,7 @@ export default function DomainExpired({
               again in the future, you can add {hasSingleDomain ? "it" : "them"}{" "}
               to your workspace anytime in the{" "}
               <Link
-                href={`https://app.dub.co/${workspace.slug}/links/domains`}
+                href={`${BRAND_APP_URL}/${workspace.slug}/links/domains`}
                 className="font-semibold text-black underline"
               >
                 domain settings page

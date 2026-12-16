@@ -1,7 +1,7 @@
 import { getPartnerEarningsTimeseries } from "@/lib/api/partner-profile/get-partner-earnings-timeseries";
 import { withPartnerProfile } from "@/lib/auth/partner";
 import { getPartnerEarningsTimeseriesSchema } from "@/lib/zod/schemas/partner-profile";
-import { currencyFormatter, formatDate } from "@dub/utils";
+import { currencyFormatter, formatDate, ASSETS_BASE_URL } from "@dub/utils";
 import { ImageResponse } from "next/og";
 import * as z from "zod/v4";
 import { loadGoogleFont } from "../load-google-font";
@@ -10,8 +10,8 @@ const WIDTH = 1368;
 const HEIGHT = 994;
 
 const BACKGROUND_IMAGES = {
-  light: "https://assets.dub.co/misc/partner-earnings-share-light.jpg",
-  dark: "https://assets.dub.co/misc/partner-earnings-share-dark.jpg",
+  light: `${ASSETS_BASE_URL}/misc/partner-earnings-share-light.jpg`,
+  dark: `${ASSETS_BASE_URL}/misc/partner-earnings-share-dark.jpg`,
 };
 
 export const GET = withPartnerProfile(async ({ partner, searchParams }) => {
