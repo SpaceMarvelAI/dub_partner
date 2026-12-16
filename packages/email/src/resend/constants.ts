@@ -1,5 +1,11 @@
+import {
+  EMAIL_FROM_MARKETING,
+  EMAIL_FROM_NOTIFICATIONS,
+  EMAIL_FROM_PRIMARY,
+} from "@dub/utils";
+
 export const VARIANT_TO_FROM_MAP = {
-  primary: "Dub.co <system@dub.co>",
-  notifications: "Dub.co <notifications@mail.dub.co>",
-  marketing: "Steven from Dub.co <steven@ship.dub.co>",
+  primary: EMAIL_FROM_PRIMARY,
+  notifications: EMAIL_FROM_NOTIFICATIONS,
+  marketing: EMAIL_FROM_MARKETING,
 };
