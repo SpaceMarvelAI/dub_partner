@@ -1,5 +1,6 @@
 import { DubApiError, ErrorCodes } from "@/lib/api/errors";
 import { createLink, getLinksForWorkspace, processLink } from "@/lib/api/links";
+import { throwIfNewWorkspaceLinkLimitExceeded } from "@/lib/api/links/new-workspace-link-limit";
 import { throwIfLinksUsageExceeded } from "@/lib/api/links/usage-checks";
 import { validateLinksQueryFilters } from "@/lib/api/links/validate-links-query-filters";
 import { parseRequestBody } from "@/lib/api/utils";
@@ -56,6 +57,7 @@ export const POST = withWorkspace(
   async ({ req, headers, session, workspace }) => {
     if (workspace) {
       throwIfLinksUsageExceeded(workspace);
+      await throwIfNewWorkspaceLinkLimitExceeded(workspace);
     }
 
     const body = await createLinkBodySchemaAsync.parseAsync(
