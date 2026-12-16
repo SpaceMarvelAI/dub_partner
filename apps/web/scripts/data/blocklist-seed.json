@@ -1,0 +1,51 @@
+{
+  "domains": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "cutt.ly",
+    "rebrand.ly",
+    "shorturl.at"
+  ],
+  "terms": [
+    "xvideos",
+    "xnxx",
+    "pornhub",
+    "onlyfans-leak",
+    "free-robux",
+    "crypto-giveaway",
+    "airdrop-claim",
+    "metamask-",
+    "paypal-secure",
+    "appleid-verify",
+    "account-verify",
+    "login-verify"
+  ],
+  "keys": [
+    "^(login|signin|sign-in|verify|password-reset|account-recovery|wallet-connect)$"
+  ],
+  "emails": [
+    "@(mailinator|guerrillamail|sharklasers|yopmail|10minutemail|tempmail|trashmail|throwawaymail)\\."
+  ],
+  "emailDomainTerms": [
+    "mailinator",
+    "guerrillamail",
+    "yopmail",
+    "10minutemail",
+    "tempmail",
+    "trashmail"
+  ],
+  "reservedUsernames": [
+    "admin",
+    "support",
+    "help",
+    "security",
+    "billing",
+    "root",
+    "staff",
+    "official"
+  ]
+}
