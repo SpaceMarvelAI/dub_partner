@@ -25,7 +25,11 @@ export default function DomainDnsInstructions({
   email = "admin@acme.com",
   domain = "go.acme.com",
   records = [
-    { type: "A", name: "@", value: "76.76.21.21" },
+    {
+      type: "A",
+      name: "@",
+      value: process.env.NEXT_PUBLIC_CUSTOM_DOMAIN_A_RECORD || "76.76.21.21",
+    },
     { type: "TXT", name: "_vercel", value: "vc-domain-verify=abc123" },
   ],
   senderEmail = "someone@example.com",
