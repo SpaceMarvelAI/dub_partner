@@ -40,9 +40,9 @@ Deliberately NOT seeded:
 - `POST {"key":"terms","value":"bad-word"}` - add
 - `DELETE {"key":"terms","value":"bad-word"}` - remove
 
-Only the API is built. The admin console UI is out of scope (and
-admin.spacemarvel.com has no DNS yet). Until it exists, call it with a session
-cookie, e.g. from the browser devtools console while logged in as admin:
+The admin console has a Blocklists tab that edits every list above (verified on
+dev 2026-12-17 for terms and domains). The API can also be called directly with an
+admin session cookie, e.g. from the browser devtools console while logged in:
 `fetch("/api/admin/blocklist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"terms",value:"x"})})`.
 Writes go to Redis; if `EDGE_CONFIG` is set, reads come from Vercel Edge Config
 instead, so leave it unset on EC2.
