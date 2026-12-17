@@ -1,6 +1,6 @@
 # ADR 0001 — Serving customer custom domains on AWS
 
-- **Status:** Proposed
+- **Status:** Accepted (Option C, CloudFront SaaS Manager) on 2026-12-17. Sign-off: product owner. Open item before passing ~10,000 tenants: confirm the tenants-per-connection-group limit with AWS (see section 7.4).
 - **Date:** 2026-12-14
 - **Backlog:** DP-3.1 (research spike), DP-3.2 (architecture decision)
 - **Deciders:** platform / infra
