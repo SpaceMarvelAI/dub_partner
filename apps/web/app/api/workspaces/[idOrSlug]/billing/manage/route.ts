@@ -1,5 +1,6 @@
 import { DubApiError } from "@/lib/api/errors";
 import { withWorkspace } from "@/lib/auth";
+import { spaceMarvelBillingMoved } from "@/lib/spacemarvel/billing";
 import { stripe } from "@/lib/stripe";
 import { APP_DOMAIN } from "@dub/utils";
 import { NextResponse } from "next/server";
@@ -7,6 +8,9 @@ import { NextResponse } from "next/server";
 // POST /api/workspaces/[idOrSlug]/billing/manage - create a Stripe billing portal session
 export const POST = withWorkspace(
   async ({ workspace }) => {
+    const moved = spaceMarvelBillingMoved();
+    if (moved) return moved;
+
     if (!workspace.stripeId) {
       return new Response("No Stripe customer ID", { status: 400 });
     }

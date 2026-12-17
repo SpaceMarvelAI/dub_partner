@@ -11,15 +11,19 @@ import { VerifyEmailForm } from "@/ui/auth/register/verify-email-form";
 import { truncate } from "@dub/utils";
 import Link from "next/link";
 
-export default function RegisterPageClient() {
+export default function RegisterPageClient({
+  spaceMarvelHref,
+}: {
+  spaceMarvelHref?: string;
+}) {
   return (
     <RegisterProvider>
-      <RegisterFlow />
+      <RegisterFlow spaceMarvelHref={spaceMarvelHref} />
     </RegisterProvider>
   );
 }
 
-function SignUp() {
+function SignUp({ spaceMarvelHref }: { spaceMarvelHref?: string }) {
   return (
     <>
       <div className="w-full max-w-sm">
@@ -27,7 +31,7 @@ function SignUp() {
           Create your Dub account
         </h3>
         <div className="mt-8">
-          <SignUpForm />
+          <SignUpForm spaceMarvelHref={spaceMarvelHref} />
         </div>
         <p className="mt-6 text-center text-sm font-medium text-neutral-500">
           Already have an account?&nbsp;
@@ -79,9 +83,9 @@ function Verify() {
   );
 }
 
-const RegisterFlow = () => {
+const RegisterFlow = ({ spaceMarvelHref }: { spaceMarvelHref?: string }) => {
   const { step } = useRegisterContext();
 
-  if (step === "signup") return <SignUp />;
+  if (step === "signup") return <SignUp spaceMarvelHref={spaceMarvelHref} />;
   if (step === "verify") return <Verify />;
 };

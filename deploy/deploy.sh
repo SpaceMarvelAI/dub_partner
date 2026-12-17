@@ -14,6 +14,7 @@
 # Usage:
 #   ./deploy/deploy.sh                        # build + deploy to production
 #   ./deploy/deploy.sh --env staging          # build + deploy to staging
+#   ./deploy/deploy.sh --env dev              # build + deploy to the dub-dev EC2
 #   ./deploy/deploy.sh --rollback             # list deployable image tags
 #   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
 #
@@ -28,11 +29,12 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENVIRONMENT="production"
 ROLLBACK_TAG=""
 ROLLBACK_MODE=false
+DEPLOY_METHOD_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --env)
       ENVIRONMENT="${2:-}"
-      [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (production|staging)"; exit 1; }
+      [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (dev|staging|production)"; exit 1; }
       shift 2
       ;;
     --rollback)
@@ -40,6 +42,8 @@ while [ $# -gt 0 ]; do
       # Optional tag; a bare --rollback lists what is available.
       if [ -n "${2:-}" ] && [ "${2#--}" = "${2:-}" ]; then ROLLBACK_TAG="$2"; shift 2; else shift; fi
       ;;
+    --ssm) DEPLOY_METHOD_ARG="ssm"; shift ;;
+    --ssh) DEPLOY_METHOD_ARG="ssh"; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1 (try --help)"; exit 1 ;;
   esac
@@ -62,6 +66,26 @@ esac
 EC2_HOST="${DEPLOY_EC2_HOST:-$EC2_HOST}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/dub-partner-deploy-key.pem}"
 
+# Deploy transport: ssh (default) or ssm (no inbound port or SSH key needed).
+# Select with --ssm / --ssh or DEPLOY_METHOD in deploy/env/<environment>.env.
+DEPLOY_METHOD="${DEPLOY_METHOD_ARG:-${DEPLOY_METHOD:-ssh}}"
+case "$DEPLOY_METHOD" in
+  ssh) ;;
+  ssm)
+    [ -n "${SSM_INSTANCE_ID:-}" ] || { echo "✗ DEPLOY_METHOD=ssm needs SSM_INSTANCE_ID in $ENV_FILE"; exit 1; }
+    REGISTERED_ID=$(aws ssm describe-instance-information --region "$AWS_REGION" \
+      --filters "Key=InstanceIds,Values=${SSM_INSTANCE_ID}" \
+      --query "InstanceInformationList[0].InstanceId" --output text 2>/dev/null || true)
+    if [ "$REGISTERED_ID" != "$SSM_INSTANCE_ID" ]; then
+      echo "✗ ${SSM_INSTANCE_ID} is not registered with SSM in ${AWS_REGION}."
+      echo "  Attach an instance profile with AmazonSSMManagedInstanceCore and make sure the SSM agent is running,"
+      echo "  or deploy over SSH with --ssh."
+      exit 1
+    fi
+    ;;
+  *) echo "✗ Unknown DEPLOY_METHOD '$DEPLOY_METHOD' (ssh|ssm)"; exit 1 ;;
+esac
+
 IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
 
 # Immutable tag for this build. The source packaged below is the WORKING TREE,
@@ -80,7 +104,7 @@ if $ROLLBACK_MODE; then
     step "Deployable image tags in ${ECR_REPO} (most recent first)"
     aws ecr describe-images --repository-name "$ECR_REPO" --region "$AWS_REGION" \
       --query "sort_by(imageDetails,&imagePushedAt)[-15:].[imagePushedAt,imageTags[0]]" \
-      --output text | tac
+      --output text | sort -r
     echo
     echo "Redeploy one with: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback <tag>"
     exit 0
@@ -183,50 +207,92 @@ echo "    ✓ build succeeded, image pushed as ${IMAGE_URI}:${IMAGE_TAG} (and :l
 fi  # end: stages skipped on rollback
 
 # ---- 4. deploy to EC2 ----
-step "[4/5] Deploying ${IMAGE_TAG} to ${EC2_HOST} (${ENVIRONMENT})"
-# NOTE: this project has no prisma/migrations directory — schema changes are
+# NOTE: this project has no prisma/migrations directory - schema changes are
 # applied via `pnpm prisma:push`, a deliberate manual step reviewed by a
 # human (it can be destructive), never auto-run here against production.
-ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" bash -s <<REMOTE
-  set -euo pipefail
-  aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
-  docker pull ${IMAGE_URI}:${IMAGE_TAG}
-  # Dangling layers only (-f, not -af): `docker image prune -af` deletes every
-  # image not currently in use, which wipes the previous release from the box
-  # and turns a 30-second rollback into a full ECR pull.
-  docker image prune -f
+#
+# The same remote script runs over SSH (as ec2-user) and over SSM
+# (AWS-RunShellScript, as root), so keep it POSIX-shell safe.
+REMOTE_SCRIPT=$(cat <<REMOTE
+set -eu
+[ -f /home/${EC2_USER}/.env ] || { echo "✗ /home/${EC2_USER}/.env is missing - provision it before deploying"; exit 1; }
+aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+docker pull ${IMAGE_URI}:${IMAGE_TAG}
+# Dangling layers only (-f, not -af): prune -af deletes every image not
+# currently in use, which wipes the previous release from the box and turns
+# a 30-second rollback into a full ECR pull.
+docker image prune -f
 
-  docker stop ${CONTAINER_NAME} 2>/dev/null || true
-  docker rm ${CONTAINER_NAME} 2>/dev/null || true
-  # --network ps-net: connects to the ps-http-proxy sidecar (ghcr.io/
-  # mattrobenolt/ps-http-sim, bridges PLANETSCALE_DATABASE_URL to the real
-  # RDS instance) — prismaEdge and lib/planetscale/* need this reachable
-  # or every edge/middleware DB call fails with ERR_SSL_WRONG_VERSION_NUMBER.
-  docker run -d --name ${CONTAINER_NAME} --restart unless-stopped \
-    --network ps-net \
-    -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
+docker stop ${CONTAINER_NAME} 2>/dev/null || true
+docker rm ${CONTAINER_NAME} 2>/dev/null || true
+# --network ps-net: connects to the ps-http-proxy sidecar (ghcr.io/
+# mattrobenolt/ps-http-sim, bridges PLANETSCALE_DATABASE_URL to the real
+# RDS instance) - prismaEdge and lib/planetscale/* need this reachable
+# or every edge/middleware DB call fails with ERR_SSL_WRONG_VERSION_NUMBER.
+docker run -d --name ${CONTAINER_NAME} --restart unless-stopped --network ps-net -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
 REMOTE
+)
+
+if [ "$DEPLOY_METHOD" = "ssm" ]; then
+  step "[4/5] Deploying ${IMAGE_TAG} via SSM to ${SSM_INSTANCE_ID} (${ENVIRONMENT})"
+  INPUT_FILE="$(mktemp)"
+  REMOTE_SCRIPT="$REMOTE_SCRIPT" SSM_INSTANCE_ID="$SSM_INSTANCE_ID" IMAGE_TAG="$IMAGE_TAG" python3 -c '
+import json, os
+print(json.dumps({
+    "InstanceIds": [os.environ["SSM_INSTANCE_ID"]],
+    "DocumentName": "AWS-RunShellScript",
+    "Comment": "dub_partner deploy " + os.environ["IMAGE_TAG"],
+    "TimeoutSeconds": 1800,
+    "Parameters": {"commands": [os.environ["REMOTE_SCRIPT"]]},
+}))
+' > "$INPUT_FILE"
+  COMMAND_ID=$(aws ssm send-command --region "$AWS_REGION" --cli-input-json "file://$INPUT_FILE" --query "Command.CommandId" --output text)
+  rm -f "$INPUT_FILE"
+  echo "    command: $COMMAND_ID"
+  while true; do
+    STATUS=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$COMMAND_ID" --instance-id "$SSM_INSTANCE_ID" --query "Status" --output text 2>/dev/null || echo Pending)
+    case "$STATUS" in
+      Pending|InProgress|Delayed) sleep 5 ;;
+      *) break ;;
+    esac
+  done
+  OUT=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$COMMAND_ID" --instance-id "$SSM_INSTANCE_ID" --query "StandardOutputContent" --output text)
+  [ "$OUT" = "None" ] || printf '%s\n' "$OUT"
+  ERR=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$COMMAND_ID" --instance-id "$SSM_INSTANCE_ID" --query "StandardErrorContent" --output text)
+  [ "$ERR" = "None" ] || printf '%s\n' "$ERR" >&2
+  if [ "$STATUS" != "Success" ]; then
+    echo "✗ SSM command $COMMAND_ID finished with status $STATUS"
+    exit 1
+  fi
+else
+  step "[4/5] Deploying ${IMAGE_TAG} to ${EC2_HOST} (${ENVIRONMENT})"
+  ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "${EC2_USER}@${EC2_HOST}" bash -s <<< "$REMOTE_SCRIPT"
+fi
 
 # ---- 5. health check ----
-# Goes through the real public domain (DNS -> ALB -> target group -> app),
-# not http://$EC2_HOST:3000 directly — affiliate-ec2-sg only allows port
-# 3000 inbound from the ALB's security group, so a direct check from an
-# external machine (anyone actually running this script) always times out
-# regardless of whether the deploy succeeded. This also verifies the whole
+# Goes through the environment's public URL (DNS -> ALB -> app), not
+# http://$EC2_HOST:3000 directly: the EC2 security group only allows the app
+# port from the ALB, so a direct check from an external machine always times
+# out regardless of whether the deploy succeeded. This also verifies the whole
 # path real users hit, not just "is the container up".
-# The workspace dashboard host. /api/health sits under /api/ so it bypasses
-# hostname routing and any of the four hosts would answer, but checking the
-# dashboard host is what proves the path real users take.
-LIVE_URL="https://partners.spacemarvel.com"
-step "[5/5] Health check"
-sleep 5
-if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
-  echo
-  echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — ${IMAGE_TAG} live at: ${LIVE_URL}\033[0m"
-else
-  echo
-  echo -e "\033[1;31m✗ DEPLOYMENT FAILED — ${LIVE_URL}/api/health did not respond\033[0m"
-  echo "  Check:    ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
-  echo "  Roll back: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback   # lists previous tags"
-  exit 1
-fi
+# LIVE_URL comes from deploy/env/<environment>.env. Leave it empty on a host
+# without a public URL (e.g. a freshly provisioned dev instance) to skip.
+case "${LIVE_URL:-}" in
+  ""|TODO*)
+    step "[5/5] Health check skipped (no LIVE_URL configured for ${ENVIRONMENT})"
+    ;;
+  *)
+    step "[5/5] Health check"
+    sleep 5
+    if curl -sf -o /dev/null -m 15 "${LIVE_URL}/api/health"; then
+      echo
+      echo -e "\033[1;32m✅ DEPLOYMENT SUCCESSFUL — ${IMAGE_TAG} live at: ${LIVE_URL}\033[0m"
+    else
+      echo
+      echo -e "\033[1;31m✗ DEPLOYMENT FAILED — ${LIVE_URL}/api/health did not respond\033[0m"
+      echo "  Check:    ssh -i \"$SSH_KEY\" ${EC2_USER}@${EC2_HOST} 'docker logs ${CONTAINER_NAME}'"
+      echo "  Roll back: ./deploy/deploy.sh --env ${ENVIRONMENT} --rollback   # lists previous tags"
+      exit 1
+    fi
+    ;;
+esac

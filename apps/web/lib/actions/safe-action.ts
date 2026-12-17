@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { normalizeWorkspaceId } from "../api/workspaces/workspace-id";
 import { getSession } from "../auth";
 import { logger } from "../axiom/server";
+import { isSpaceMarvelPlanMapEnabled } from "../spacemarvel/plan";
 import { PlanProps } from "../types";
 
 export const actionClient = createSafeActionClient({
@@ -73,6 +74,14 @@ export const authActionClient = actionClient.use(
 
     if (!workspace || !workspace.users || workspace.users.length === 0) {
       throw new Error("Workspace not found.");
+    }
+
+    // A lapsed SpaceMarvel plan makes the workspace read-only. Server actions only write, so
+    // they are all refused (same rule as withWorkspace; only when plan mapping is on).
+    if (isSpaceMarvelPlanMapEnabled() && workspace.spacemarvelPlanLapsed) {
+      throw new Error(
+        "plan_lapsed: This workspace's SpaceMarvel plan has lapsed. Renew it to make changes.",
+      );
     }
 
     return next({

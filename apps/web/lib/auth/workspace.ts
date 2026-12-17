@@ -18,6 +18,10 @@ import { throwIfNoAccess } from "../api/tokens/throw-if-no-access";
 import { normalizeWorkspaceId } from "../api/workspaces/workspace-id";
 import { withAxiomBodyLog } from "../axiom/server";
 import { getFeatureFlags } from "../edge-config";
+import {
+  isLapsedWriteBlocked,
+  isSpaceMarvelPlanMapEnabled,
+} from "../spacemarvel/plan";
 import { hashToken } from "./hash-token";
 import { canAccessProgram, isProgramApiPath } from "./product-access-guard";
 import { rateLimitRequest } from "./rate-limit-request";
@@ -402,6 +406,20 @@ export const withWorkspace = (
         // Only workspace owners can create machine users
         if (session.user.isMachine) {
           workspace.users[0].role = "owner";
+        }
+
+        // A lapsed SpaceMarvel subscription makes the workspace read-only.
+        // Only enforced when plan mapping is enabled, and the SpaceMarvel
+        // billing routes stay reachable so the user can pay.
+        if (
+          isLapsedWriteBlocked({
+            lapsed: workspace.spacemarvelPlanLapsed,
+            method: req.method,
+            pathname: url.pathname,
+            planMapEnabled: isSpaceMarvelPlanMapEnabled(),
+          })
+        ) {
+          return NextResponse.json({ error: "plan_lapsed" }, { status: 402 });
         }
 
         permissions = getPermissionsByRole(workspace.users[0].role);

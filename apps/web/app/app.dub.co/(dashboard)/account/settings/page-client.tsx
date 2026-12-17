@@ -3,6 +3,7 @@
 import { mutatePrefix } from "@/lib/swr/mutate";
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import DeleteAccountSection from "@/ui/account/delete-account";
+import { SpaceMarvelProfile } from "@/ui/account/spacemarvel-profile";
 import UpdateDefaultWorkspace from "@/ui/account/update-default-workspace";
 import UpdateSubscription from "@/ui/account/update-subscription";
 import UploadAvatar from "@/ui/account/upload-avatar";
@@ -268,6 +269,7 @@ export function SettingsPageClient() {
           }
         />
         <UserId />
+        <SpaceMarvelProfile />
         {subdomain === "app" && <UpdateDefaultWorkspace />}
         <DeleteAccountSection />
       </PageWidthWrapper>
