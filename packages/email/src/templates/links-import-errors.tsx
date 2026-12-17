@@ -69,7 +69,7 @@ export default function LinksImportErrors({
             <Text className="text-sm leading-6 text-black">
               The following{" "}
               {Intl.NumberFormat("en-us").format(errorLinks.length)} links from{" "}
-              {provider} failed to import into your Dub workspace,{" "}
+              {provider} failed to import into your {BRAND_NAME} workspace,{" "}
               <Link
                 href={`${BRAND_APP_URL}/${workspaceSlug}`}
                 className="font-medium text-blue-600 no-underline"

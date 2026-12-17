@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME } from "@dub/utils";
+import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SHORT_DOMAIN,
+  DUB_WORDMARK,
+  SUPPORT_EMAIL,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -15,11 +21,11 @@ import { Footer } from "../components/footer";
 
 export default function LinkQuarantined({
   email = "panic@thedis.co",
-  shortLink = "dub.sh/abc",
+  shortLink = `${BRAND_SHORT_DOMAIN}/abc`,
   url = "https://example.com",
   threatTypes = ["SOCIAL_ENGINEERING"],
   workspaceSlug = "dub",
-  supportEmail = "support@dub.co",
+  supportEmail = SUPPORT_EMAIL,
 }: {
   email: string;
   shortLink: string;

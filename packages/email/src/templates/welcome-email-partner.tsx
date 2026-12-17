@@ -54,7 +54,7 @@ export default function WelcomeEmailPartner({
               </strong>
               : Start by{" "}
               <Link
-                href="https://ship.dub.co/partner-profile"
+                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 filling out your partner profile
@@ -69,7 +69,7 @@ export default function WelcomeEmailPartner({
               </strong>
               : After completing your profile, you can apply to{" "}
               <Link
-                href="https://ship.dub.co/join-network"
+                href={`https://ship.${BRAND_DOMAIN}/join-network`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 join our partner network
@@ -84,7 +84,7 @@ export default function WelcomeEmailPartner({
               : Once you're approved for our partner network, you can start
               applying to programs via our{" "}
               <Link
-                href="https://ship.dub.co/marketplace"
+                href={`https://ship.${BRAND_DOMAIN}/marketplace`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 program marketplace
@@ -98,7 +98,7 @@ export default function WelcomeEmailPartner({
               </strong>
               :{" "}
               <Link
-                href="https://ship.dub.co/connect-payouts"
+                href={`https://ship.${BRAND_DOMAIN}/connect-payouts`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 Connect a payout method
