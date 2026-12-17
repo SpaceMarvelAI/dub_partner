@@ -310,6 +310,17 @@ favicons/*) to your bucket and set `NEXT_PUBLIC_ASSETS_URL`. All ~215 former `ht
 
 Vercel-env app/api/partners/admin hosts in `main.ts` derive from `NEXT_PUBLIC_BRAND_DOMAIN` (DP-15.2); the existing `NEXT_PUBLIC_APP_DOMAIN`, `_ADMIN_DOMAIN`, `_PARTNERS_DOMAIN`, `_API_DOMAIN` overrides still apply. Email templates (except `broadcasts/`, which are Dub product announcements, and `ship.dub.co` changelog links) use `BRAND_NAME`, `BRAND_APP_URL`, `BRAND_PARTNERS_URL`, `BRAND_DOMAIN`.
 
+## Dub broadcast email templates (DP-15.3)
+
+`packages/email/src/templates/broadcasts/` (13 files) is Dub's own marketing content (product updates, launch week, wrapped, startup program, etc.). It is intentionally left unbranded to avoid merge conflicts, and must never be sent to our customers.
+
+No app code path sends them automatically. The only references outside the folder:
+
+- `apps/web/scripts/send-batch-emails.ts` is a manual one-off script (not wired to any package.json script or cron). It bulk-queues `DubProductUpdateSummer26` to users of advanced/enterprise program workspaces with a `https://app.dub.co/unsubscribe/...` link. Running it would email our customers Dub's announcement; do not run it.
+- `apps/web/lib/email/email-templates-map.ts` registers `DubStartupProgramAnnouncement` and `DubProductUpdateSummer26` in `EMAIL_TEMPLATES_MAP`. That map is the whitelist for `/api/cron/send-batch-email` (QStash-signature verified), so these two could only be sent if something queues them via `queueBatchEmail`; nothing does except the script above. Nothing else imports the other 11 templates.
+
+If we ever ship our own broadcasts, write new templates using `BRAND_*` constants rather than editing these.
+
 ## Known remaining hardcoded Dub references (fix only when touched, to keep diffs small)
 
 - ~100 files still contain literal `https://assets.dub.co/...` (email templates, ui modals, nav graphics, saml provider icons).
