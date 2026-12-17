@@ -77,14 +77,14 @@ export const APP_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? `https://app.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || `preview.${BRAND_DOMAIN}`}`
       : process.env.NEXT_PUBLIC_APP_DOMAIN || "http://localhost:8888";
 
 export const APP_DOMAIN_WITH_NGROK =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? `https://app.${BRAND_DOMAIN}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || `preview.${BRAND_DOMAIN}`}`
       : process.env.NEXT_PUBLIC_APP_DOMAIN ||
         process.env.NEXT_PUBLIC_NGROK_URL ||
         "http://localhost:8888";

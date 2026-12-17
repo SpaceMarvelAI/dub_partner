@@ -17,6 +17,11 @@ console.warn = (...args) => {
   originalConsoleWarn.apply(console, args);
 };
 
+// Brand hosts for redirects (DP-16.2). next.config.js is CommonJS and cannot
+// import the TS brand constants, so mirror brand.ts defaults here.
+const BRAND_DOMAIN = process.env.NEXT_PUBLIC_BRAND_DOMAIN || "dub.co";
+const SHORT_DOMAIN = process.env.NEXT_PUBLIC_SHORT_DOMAIN || "dub.sh";
+
 /** @type {import('next').NextConfig} */
 module.exports = withPlausibleProxy({
   src: "https://plausible.io/js/pa-T9BPIqC3D0XQFZnP1vHfN.js",
@@ -142,10 +147,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "app.dub.sh",
+            value: `app.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://app.dub.co",
+        destination: `https://app.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -154,10 +159,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "app.dub.sh",
+            value: `app.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://app.dub.co/:path*",
+        destination: `https://app.${BRAND_DOMAIN}/:path*`,
         permanent: true,
         statusCode: 301,
       },
@@ -166,10 +171,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "staging.dub.sh",
+            value: `staging.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://dub.co",
+        destination: `https://${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -178,10 +183,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "preview.dub.sh",
+            value: `preview.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://preview.dub.co",
+        destination: `https://preview.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -190,10 +195,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "admin.dub.sh",
+            value: `admin.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://admin.dub.co",
+        destination: `https://admin.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },

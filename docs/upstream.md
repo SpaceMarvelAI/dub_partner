@@ -315,9 +315,7 @@ Vercel-env app/api/partners/admin hosts in `main.ts` derive from `NEXT_PUBLIC_BR
 - ~100 files still contain literal `https://assets.dub.co/...` (email templates, ui modals, nav graphics, saml provider icons).
 - Email template body copy ("Welcome to Dub", dub.co help links).
 - DP-15.4 done: page titles, manifest, OG image, favicon and logo go through `BRAND_*`/`ASSETS_BASE_URL`; admin console titles/copy use `BRAND_NAME`. Not done: static `apple-touch-icon` for the manifest uses assets layout only (no separate env), and "Dub Marketplace" labels are left as the upstream product name.
-- DP-16.2 status: `main.ts` domain constants already derive from `BRAND_DOMAIN`/`NEXT_PUBLIC_*_DOMAIN` (DP-15.2). Still in place and unmoved: hostname sets in `main.ts`, redirects in `next.config.js`, `workspace.prisma` defaults (DP-9.2), so the Group 4 `main.ts` row is reduced but not closed.
-- `APP_DOMAIN`, `API_DOMAIN`, `PARTNERS_DOMAIN`, hostname sets in `constants/main.ts`, and redirects in `apps/web/next.config.js`.
-- `workspace.prisma` is edited in place (see DP-16.2 follow-up).
+- DP-16.2 done: `main.ts` hostname sets and domain constants derive from `BRAND_DOMAIN`, `BRAND_SHORT_DOMAIN` and the `NEXT_PUBLIC_{APP,ADMIN,PARTNERS,API}_DOMAIN` overrides; the `app/staging/preview/admin.dub.sh` redirects in `apps/web/next.config.js` derive from `NEXT_PUBLIC_BRAND_DOMAIN` and `NEXT_PUBLIC_SHORT_DOMAIN` (CommonJS cannot import `brand.ts`, so it mirrors the same env vars and defaults; keep them in sync). Defaults equal the old literals, so unset env changes nothing. Intentionally left: the `api.dub.co` rewrite for Dub's own analytics proxy, and `workspace.prisma` plan/quota defaults (changing them needs a migration and a behaviour change; plans are enforced in code via DP-9, which also reverts them). The Group 4 `main.ts` row is now closed.
 
 ## Merge tips
 
