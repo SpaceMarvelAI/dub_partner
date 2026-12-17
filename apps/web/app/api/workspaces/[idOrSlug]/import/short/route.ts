@@ -1,5 +1,5 @@
 import { createId } from "@/lib/api/create-id";
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { DubApiError } from "@/lib/api/errors";
 import { bulkCreateLinks } from "@/lib/api/links";
 import { withWorkspace } from "@/lib/auth";
@@ -110,7 +110,7 @@ export const POST = withWorkspace(
           })),
           skipDuplicates: true,
         }),
-        domainsNotInWorkspace.map(({ domain }) => addDomainToVercel(domain)),
+        domainsNotInWorkspace.map(({ domain }) => getCustomDomainProvider().attach(domain)),
       ]);
       await bulkCreateLinks({
         links: domainsNotInWorkspace.map(({ domain }) => ({

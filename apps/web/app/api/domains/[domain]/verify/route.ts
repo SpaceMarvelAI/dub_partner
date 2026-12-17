@@ -1,7 +1,5 @@
-import { getConfigResponse } from "@/lib/api/domains/get-config-response";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { getDomainOrThrow } from "@/lib/api/domains/get-domain-or-throw";
-import { getDomainResponse } from "@/lib/api/domains/get-domain-response";
-import { verifyDomainWithRetry } from "@/lib/api/domains/verify-domain";
 import { withWorkspace } from "@/lib/auth";
 import { discoverDomainConnectIfEligible } from "@/lib/domain-connect/discover";
 import type { DomainConnectDiscovery } from "@/lib/domain-connect/types";
@@ -21,12 +19,13 @@ export const GET = withWorkspace(
       dubDomainChecks: true,
     });
 
+    const provider = getCustomDomainProvider();
     let status: DomainVerificationStatusProps = "Valid Configuration";
     const apex = getApexDomain(`https://${domain}`);
 
     const [domainJson, configJson] = await Promise.all([
-      getDomainResponse(domain),
-      getConfigResponse(domain),
+      provider.getDomainResponse(domain),
+      provider.getConfigResponse(domain),
     ]);
 
     if (domainJson?.error?.code === "not_found") {
@@ -63,11 +62,11 @@ export const GET = withWorkspace(
      */
     if (!domainJson.verified) {
       status = "Pending Verification";
-      const verificationJson = await verifyDomainWithRetry(domain);
+      const verificationJson = await provider.requestVerificationWithRetry(domain);
 
       if (verificationJson?.verified) {
         // Re-check config after Vercel ownership verification succeeds
-        const freshConfig = await getConfigResponse(domain);
+        const freshConfig = await provider.getConfigResponse(domain);
         if (freshConfig?.conflicts?.length) {
           status = "Conflicting DNS Records";
         } else if (freshConfig?.misconfigured) {

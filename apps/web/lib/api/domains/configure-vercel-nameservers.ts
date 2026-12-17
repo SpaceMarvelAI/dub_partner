@@ -1,3 +1,6 @@
+// NOTE (ADR 0001 seam 4): nameserver delegation (Vercel runs the DNS zone) is
+// intentionally NOT behind CustomDomainProvider. It stays on Vercel until the
+// registrar/premium-domain flow is kept or dropped.
 import { CustomResponse } from "./utils";
 
 export const configureVercelNameservers = async (

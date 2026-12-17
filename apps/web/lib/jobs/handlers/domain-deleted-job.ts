@@ -1,4 +1,4 @@
-import { removeDomainFromVercel } from "@/lib/api/domains/remove-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { bulkDeleteLinks } from "@/lib/api/links/bulk-delete-links";
 import { includeProgramEnrollment } from "@/lib/api/links/include-program-enrollment";
 import { includeTags } from "@/lib/api/links/include-tags";
@@ -87,7 +87,7 @@ export const domainDeletedJob = defineJob({
 
     // side effects: remove from Vercel, and delete the logo (if it exists)
     const response = await Promise.allSettled([
-      removeDomainFromVercel(domain),
+      getCustomDomainProvider().detach(domain),
       domainRecord.logo &&
         storage.delete({
           key: domainRecord.logo.replace(`${R2_URL}/`, ""),

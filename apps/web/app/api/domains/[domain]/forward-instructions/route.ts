@@ -1,5 +1,5 @@
 import { getDomainOrThrow } from "@/lib/api/domains/get-domain-or-throw";
-import { getDomainResponse } from "@/lib/api/domains/get-domain-response";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { DubApiError } from "@/lib/api/errors";
 import { withWorkspace } from "@/lib/auth";
 import {
@@ -49,7 +49,7 @@ export const POST = withWorkspace(
 
     const records: DnsRecord[] = [];
 
-    const domainJson = await getDomainResponse(domain);
+    const domainJson = await getCustomDomainProvider().getDomainResponse(domain);
 
     if (domainJson?.error) {
       throw new DubApiError({
