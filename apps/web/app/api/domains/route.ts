@@ -1,5 +1,5 @@
 import { createId } from "@/lib/api/create-id";
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { parseDomainJsonConfig } from "@/lib/api/domains/parse-domain-json-config";
 import { transformDomain } from "@/lib/api/domains/transform-domain";
 import { validateDomain } from "@/lib/api/domains/utils";
@@ -161,9 +161,10 @@ export const POST = withWorkspace(
       });
     }
 
-    // Add domain to Vercel if preview/production
-    if (process.env.VERCEL === "1") {
-      const vercelResponse = await addDomainToVercel(slug);
+    // Add domain to the custom domain provider (Vercel only on preview/production)
+    const provider = getCustomDomainProvider();
+    if (process.env.VERCEL === "1" || provider.name !== "vercel") {
+      const vercelResponse = await provider.attach(slug);
 
       if (
         vercelResponse.error &&

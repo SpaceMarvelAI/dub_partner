@@ -1,9 +1,8 @@
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { getDomainOrThrow } from "@/lib/api/domains/get-domain-or-throw";
 import { markDomainAsDeleted } from "@/lib/api/domains/mark-domain-deleted";
 import { parseDomainJsonConfig } from "@/lib/api/domains/parse-domain-json-config";
 import { queueDomainUpdate } from "@/lib/api/domains/queue-domain-update";
-import { removeDomainFromVercel } from "@/lib/api/domains/remove-domain-vercel";
 import { transformDomain } from "@/lib/api/domains/transform-domain";
 import { validateDomain } from "@/lib/api/domains/utils";
 import { DubApiError } from "@/lib/api/errors";
@@ -131,7 +130,7 @@ export const PATCH = withWorkspace(
         });
       }
 
-      const vercelResponse = await addDomainToVercel(newDomain);
+      const vercelResponse = await getCustomDomainProvider().attach(newDomain);
       if (vercelResponse.error) {
         throw new DubApiError({
           code: "unprocessable_entity",
@@ -218,7 +217,7 @@ export const PATCH = withWorkspace(
         if (domainChanged) {
           await Promise.all([
             // remove old domain from Vercel
-            removeDomainFromVercel(currentDomain),
+            getCustomDomainProvider().detach(currentDomain),
 
             // trigger the queue to rename the redis keys and update the links in Tinybird
             queueDomainUpdate({

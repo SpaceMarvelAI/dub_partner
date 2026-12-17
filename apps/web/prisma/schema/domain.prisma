@@ -2,6 +2,8 @@ model Domain {
   id                      String   @id @default(cuid())
   slug                    String   @unique
   verified                Boolean  @default(false)
+  dnsMisconfigured        Boolean? // DP-3.4: DNS not pointing at us (independent of ownership). null = not yet checked
+  certificateStatus       String? // DP-3.4: issued | pending | failed | none (CloudFront managed cert)
   placeholder             String?
   expiredUrl              String?  @db.LongText // URL to redirect to for expired links
   notFoundUrl             String?  @db.LongText // URL to redirect to for links that don't exist

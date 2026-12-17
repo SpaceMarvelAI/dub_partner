@@ -1,5 +1,5 @@
 import { createId } from "@/lib/api/create-id";
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { configureVercelNameservers } from "@/lib/api/domains/configure-vercel-nameservers";
 import { prisma } from "@/lib/prisma";
 import { linkConstructorSimple } from "@dub/utils";
@@ -70,7 +70,7 @@ async function main() {
 
   await Promise.all(
     domainList.slice(100, 125).map(async (d) => {
-      const addRes = await addDomainToVercel(d);
+      const addRes = await getCustomDomainProvider().attach(d);
       console.log({ addRes });
       const nsRes = await configureVercelNameservers(d);
       console.log({ nsRes });

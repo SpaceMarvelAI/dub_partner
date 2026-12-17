@@ -1,8 +1,8 @@
-import { getConfigResponse } from "@/lib/api/domains/get-config-response";
-import { getDomainResponse } from "@/lib/api/domains/get-domain-response";
-import { verifyDomain } from "@/lib/api/domains/verify-domain";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
+import { isCertificateAtRisk } from "@/lib/api/domains/provider/cloudfront-status";
 import { withCron } from "@/lib/cron/with-cron";
 import { prisma } from "@/lib/prisma";
+import { log } from "@dub/utils";
 import { NextResponse } from "next/server";
 import { handleDomainUpdates } from "./utils";
 
@@ -48,29 +48,33 @@ export const GET = withCron(async () => {
     take: 30,
   });
 
+  const provider = getCustomDomainProvider();
+
   const results = await Promise.allSettled(
     domains.map(async (domain) => {
       const { slug, verified, primary, createdAt } = domain;
-      const [domainJson, configJson] = await Promise.all([
-        getDomainResponse(slug),
-        getConfigResponse(slug),
-      ]);
+      // ownership and DNS status are tracked separately (ADR 0001 seam 2);
+      // `verified` keeps its old meaning: owned AND correctly configured.
+      const status = await provider.getStatus(slug);
 
-      let newVerified;
+      let newVerified: boolean;
 
-      if (domainJson?.error?.code === "not_found") {
+      if (!status.exists) {
         newVerified = false;
-      } else if (!domainJson.verified) {
-        const verificationJson = await verifyDomain(slug);
-        if (verificationJson && verificationJson.verified) {
-          newVerified = true;
-        } else {
-          newVerified = false;
-        }
-      } else if (!configJson.misconfigured) {
-        newVerified = true;
+      } else if (!status.ownershipVerified) {
+        const verificationJson = await provider.requestVerification(slug);
+        newVerified = !!verificationJson?.verified;
       } else {
-        newVerified = false;
+        newVerified = !status.dnsMisconfigured;
+      }
+
+      // renewal alarm: managed cert failed, or DNS no longer reaches us so
+      // CloudFront cannot re-validate it at renewal time
+      if (isCertificateAtRisk(status)) {
+        await log({
+          message: `Domain *${slug}* certificate at risk (cert: ${status.certificate}, dnsMisconfigured: ${status.dnsMisconfigured})`,
+          type: "alerts",
+        });
       }
 
       const prismaResponse = await prisma.domain.update({
@@ -79,6 +83,8 @@ export const GET = withCron(async () => {
         },
         data: {
           verified: newVerified,
+          dnsMisconfigured: status.exists ? status.dnsMisconfigured : null,
+          certificateStatus: status.certificate,
           lastChecked: new Date(),
         },
       });
