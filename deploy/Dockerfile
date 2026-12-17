@@ -36,14 +36,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # project runs BUILD_GENERAL1_LARGE (15GB RAM) — 4096 still OOM'd, so this
 # leaves ~3GB headroom below the container ceiling instead of ~11GB unused.
 ENV NODE_OPTIONS=--max-old-space-size=12288
-# NEXT_PUBLIC_* vars are inlined into the JS bundle at build time, not read
-# at container runtime — these must be set here, not just in the prod .env,
-# so isAppHostname()/APP_DOMAIN/ADMIN_HOSTNAMES/PARTNERS_HOSTNAMES resolve to
-# this deployment's domains instead of falling back to Dub's own app.dub.co,
-# admin.dub.co and partners.dub.co.
-#
-# Each is an ARG so `docker build --build-arg` (see buildspec.yml) can override
-# it per environment.
+# NEXT_PUBLIC_* vars are inlined into the JS bundle at build time. To keep one
+# image for every environment, the build bakes in placeholder origins and
+# deploy/runtime-env.sh (the entrypoint) swaps them for the container's own
+# NEXT_PUBLIC_APP_DOMAIN / _PARTNERS_DOMAIN / _ADMIN_DOMAIN / _API_DOMAIN at
+# start-up. Set those in the task/env settings, not here. An unset one falls
+# back to the defaults in runtime-env.sh (the .com hosts below).
 #
 # Host layout. These MUST stay distinct: middleware.ts tests isAppHostname()
 # first, so a host shared with the app would never reach the partner-portal or
@@ -55,10 +53,12 @@ ENV NODE_OPTIONS=--max-old-space-size=12288
 #
 # The API host stays unset: the API already answers under /api/* on the app
 # host, and api.dub.co is only upstream's convention.
-ARG NEXT_PUBLIC_APP_DOMAIN=https://partners.spacemarvel.com
-ARG NEXT_PUBLIC_PARTNERS_DOMAIN=https://portal.spacemarvel.com
-ARG NEXT_PUBLIC_ADMIN_DOMAIN=https://admin.spacemarvel.com
-ARG NEXT_PUBLIC_API_DOMAIN=
+#
+# The ARGs only exist to override a placeholder for a one-off baked build.
+ARG NEXT_PUBLIC_APP_DOMAIN=https://sm-app-domain.runtime.invalid
+ARG NEXT_PUBLIC_PARTNERS_DOMAIN=https://sm-partners-domain.runtime.invalid
+ARG NEXT_PUBLIC_ADMIN_DOMAIN=https://sm-admin-domain.runtime.invalid
+ARG NEXT_PUBLIC_API_DOMAIN=https://sm-api-domain.runtime.invalid
 ENV NEXT_PUBLIC_APP_DOMAIN=$NEXT_PUBLIC_APP_DOMAIN
 ENV NEXT_PUBLIC_PARTNERS_DOMAIN=$NEXT_PUBLIC_PARTNERS_DOMAIN
 ENV NEXT_PUBLIC_ADMIN_DOMAIN=$NEXT_PUBLIC_ADMIN_DOMAIN
@@ -83,5 +83,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app /app
 WORKDIR /app/apps/web
 
+RUN chmod +x /app/deploy/runtime-env.sh
+
 EXPOSE 3000
+ENTRYPOINT ["/app/deploy/runtime-env.sh"]
 CMD ["pnpm", "start"]
