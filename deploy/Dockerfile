@@ -70,6 +70,9 @@ RUN pnpm --filter web prisma:generate
 # "Cannot find module '@dub/embed-react'" without this step)
 RUN pnpm build:packages
 RUN pnpm --filter web build
+# the build cache (~4 GB) is not needed to run the app; dropping it keeps the image
+# small and lets runtime-env.sh scan only what is served
+RUN rm -rf apps/web/.next/cache
 
 # ---- runtime ----
 FROM node:20-slim AS runner

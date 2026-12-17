@@ -13,22 +13,18 @@
 set -eu
 
 NEXT_DIR=/app/apps/web/.next
+SED_ARGS=""
 
-# replace every $1 with $2 in the build output
-replace() {
-  escaped=$(printf '%s' "$2" | sed 's/[&|\\]/\\&/g')
-  pattern=$(printf '%s' "$1" | sed 's/[.]/\\./g')
-  grep -rlF "$1" "$NEXT_DIR" 2>/dev/null | while IFS= read -r f; do
-    sed -i "s|${pattern}|${escaped}|g" "$f"
-  done
-}
-
+# queue the swap of one placeholder: the full origin first, then the bare hostname
+# (in case the build already stripped the scheme). Dots in the placeholder are escaped;
+# &, | and \ in the value are escaped for sed.
 swap() {
   name=$1
   value=$2
-  host=$3
-  replace "https://$host" "$value"
-  replace "$host" "$(printf '%s' "$value" | sed -E 's#^https?://##; s#/+$##')"
+  pattern=$(printf '%s' "$3" | sed 's/[.]/\\./g')
+  esc_value=$(printf '%s' "$value" | sed 's/[&|\\]/\\&/g')
+  esc_host=$(printf '%s' "$value" | sed -E 's#^https?://##; s#/+$##' | sed 's/[&|\\]/\\&/g')
+  SED_ARGS="$SED_ARGS -e s|https://${pattern}|${esc_value}|g -e s|${pattern}|${esc_host}|g"
   export "$name=$value"
   echo "runtime-env: $name=${value:-<empty>}"
 }
@@ -37,5 +33,14 @@ swap NEXT_PUBLIC_APP_DOMAIN "${NEXT_PUBLIC_APP_DOMAIN-https://partners.spacemarv
 swap NEXT_PUBLIC_PARTNERS_DOMAIN "${NEXT_PUBLIC_PARTNERS_DOMAIN-https://portal.spacemarvel.com}" sm-partners-domain.runtime.invalid
 swap NEXT_PUBLIC_ADMIN_DOMAIN "${NEXT_PUBLIC_ADMIN_DOMAIN-https://admin.spacemarvel.com}" sm-admin-domain.runtime.invalid
 swap NEXT_PUBLIC_API_DOMAIN "${NEXT_PUBLIC_API_DOMAIN-}" sm-api-domain.runtime.invalid
+
+# one search over the build output (the build cache is skipped: it is not served),
+# then one sed per matching file (~50 files)
+grep -rlE 'sm-(app|partners|admin|api)-domain\.runtime\.invalid' --exclude-dir=cache "$NEXT_DIR" 2>/dev/null |
+  while IFS= read -r f; do
+    # shellcheck disable=SC2086 # SED_ARGS is a list of -e expressions without spaces
+    sed -i $SED_ARGS "$f"
+  done
+echo "runtime-env: domains set"
 
 exec "$@"
