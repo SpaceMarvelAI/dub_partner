@@ -66,7 +66,7 @@ export default function PartnerReactivated({
                 href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
                 className="font-semibold text-neutral-700 underline underline-offset-2"
               >
-                partners.dub.co ↗
+                {BRAND_PARTNERS_URL.replace(/^https?:\/\//, "")} ↗
               </Link>
               .
             </Text>

@@ -4,6 +4,7 @@ import {
   getPrettyUrl,
   ASSETS_BASE_URL,
   BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
   BRAND_NAME,
 } from "@dub/utils";
 import {
@@ -38,7 +39,7 @@ export default function NewCommissionAlertPartner({
     earnings: 6900,
     status: "pending",
   },
-  shortLink = "https://refer.dub.co/steven",
+  shortLink = `https://refer.${BRAND_DOMAIN}/steven`,
 }: {
   email: string;
   program: {

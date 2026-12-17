@@ -2,6 +2,7 @@ import {
   DUB_WORDMARK,
   getPrettyUrl,
   BRAND_APP_URL,
+  BRAND_DOMAIN,
   BRAND_NAME,
 } from "@dub/utils";
 import {
@@ -34,7 +35,7 @@ export default function NewReferralSignup({
     slug: string;
   };
 }) {
-  const referralLink = `https://refer.dub.co/${workspace.slug}`;
+  const referralLink = `https://refer.${BRAND_DOMAIN}/${workspace.slug}`;
   return (
     <Html>
       <Head />
