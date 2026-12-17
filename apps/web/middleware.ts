@@ -16,6 +16,7 @@ import { LinkMiddleware } from "./lib/middleware/link";
 import { PartnersMiddleware } from "./lib/middleware/partners";
 import { parse } from "./lib/middleware/utils/parse";
 import { supportedWellKnownFiles } from "./lib/well-known";
+import { getSpaceMarvelLoginOnlyRedirect } from "./ui/auth/spacemarvel-login";
 
 export const config = {
   runtime: "nodejs",
@@ -40,6 +41,25 @@ export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
 
   // for app.dub.co
   if (isAppHostname(domain)) {
+    // SpaceMarvel-only mode: redirect before rendering. A redirect from the
+    // page itself would be streamed as a 200 + client-side redirect because
+    // app/app.dub.co/layout.tsx wraps children in <Suspense>, and the check
+    // expects a real HTTP 307.
+    const spaceMarvelRedirect = getSpaceMarvelLoginOnlyRedirect({
+      loginOnly: process.env.SPACEMARVEL_LOGIN_ONLY === "true",
+      pathname: req.nextUrl.pathname,
+      returnTo:
+        req.nextUrl.searchParams.get("next") ??
+        req.nextUrl.searchParams.get("callbackUrl"),
+      currentUrl: req.nextUrl.origin,
+    });
+
+    if (spaceMarvelRedirect) {
+      return NextResponse.redirect(
+        new URL(spaceMarvelRedirect, req.nextUrl.origin),
+      );
+    }
+
     return AppMiddleware(req);
   }
 

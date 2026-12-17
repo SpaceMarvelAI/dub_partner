@@ -72,12 +72,17 @@ model Project {
   dotLinkClaimed         Boolean @default(false)
   fastDirectDebitPayouts Boolean @default(false)
 
-  ssoEmailDomain   String?   @unique
-  ssoEnforcedAt    DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  usageLastChecked DateTime  @default(now())
-  disabledAt       DateTime?
+  ssoEmailDomain                     String?   @unique
+  ssoEnforcedAt                      DateTime?
+  // Set from the SpaceMarvel dashboard's business_plan_lapsed claim when
+  // SPACEMARVEL_PLAN_MAP is configured. Lapsed workspaces are read-only.
+  spacemarvelPlanLapsed              Boolean   @default(false)
+  // The subscription_workspace_id (Dashboard team) this dub workspace's plan comes from; set when its owner signs in.
+  spacemarvelSubscriptionWorkspaceId String?
+  createdAt                          DateTime  @default(now())
+  updatedAt                          DateTime  @updatedAt
+  usageLastChecked                   DateTime  @default(now())
+  disabledAt                         DateTime?
 
   users                 ProjectUsers[]
   invites               ProjectInvite[]
@@ -100,6 +105,7 @@ model Project {
   utmTemplates          UtmTemplate[]
   yearInReviews         YearInReview[]
 
+  @@index([spacemarvelSubscriptionWorkspaceId])
   @@index(usageLastChecked(sort: Asc))
   @@index(trialEndsAt)
 }

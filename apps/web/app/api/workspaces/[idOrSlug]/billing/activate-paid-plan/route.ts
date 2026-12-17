@@ -1,11 +1,15 @@
 import { DubApiError } from "@/lib/api/errors";
 import { withWorkspace } from "@/lib/auth";
+import { spaceMarvelBillingMoved } from "@/lib/spacemarvel/billing";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 
 // POST /api/workspaces/[idOrSlug]/billing/activate-paid-plan — end Stripe billing trial now (charge immediately, subscription becomes active)
 export const POST = withWorkspace(
   async ({ workspace }) => {
+    const moved = spaceMarvelBillingMoved();
+    if (moved) return moved;
+
     if (!workspace.stripeId) {
       return new Response("No Stripe customer ID", { status: 400 });
     }

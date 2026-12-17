@@ -2,6 +2,7 @@ import { DubApiError } from "@/lib/api/errors";
 import { withSession } from "@/lib/auth";
 import { hasPermission } from "@/lib/auth/partner-users/partner-user-permissions";
 import { requestEmailChange } from "@/lib/auth/request-email-change";
+import { dashboardFetch } from "@/lib/auth/spacemarvel-tokens";
 import {
   assertEmailAvailableForIdentitySync,
   isImageReferencedByPartner,
@@ -30,6 +31,11 @@ const updateUserSchema = z.object({
   source: z.preprocess(trim, z.string().min(1).max(32)).optional(),
   defaultWorkspace: z.preprocess(trim, z.string().min(1)).optional(),
   syncIdentity: z.boolean().optional(),
+  // SpaceMarvel profile fields (mirrored from the dashboard; edits are pushed back).
+  phone: z.preprocess(trim, z.string().max(64).nullable()).optional(),
+  address: z.preprocess(trim, z.string().max(256).nullable()).optional(),
+  bio: z.preprocess(trim, z.string().max(2000).nullable()).optional(),
+  employer: z.preprocess(trim, z.string().max(200).nullable()).optional(),
 });
 
 // GET /api/user – get a specific user
@@ -49,6 +55,15 @@ export const GET = withSession(async ({ session }) => {
         defaultPartnerId: true,
         passwordHash: true,
         createdAt: true,
+        phone: true,
+        address: true,
+        bio: true,
+        employer: true,
+        profileSlug: true,
+        githubTopLanguages: true,
+        githubCompany: true,
+        githubLocation: true,
+        theme: true,
       },
     }),
 
@@ -72,8 +87,18 @@ export const GET = withSession(async ({ session }) => {
 
 // PATCH /api/user – edit a specific user
 export const PATCH = withSession(async ({ req, session }) => {
-  let { name, email, image, source, defaultWorkspace, syncIdentity } =
-    await updateUserSchema.parseAsync(await req.json());
+  let {
+    name,
+    email,
+    image,
+    source,
+    defaultWorkspace,
+    syncIdentity,
+    phone,
+    address,
+    bio,
+    employer,
+  } = await updateUserSchema.parseAsync(await req.json());
 
   const hostName = req.headers.get("host") || "";
   const isPartnersDomain = PARTNERS_HOSTNAMES.has(hostName);
@@ -183,8 +208,45 @@ export const PATCH = withSession(async ({ req, session }) => {
       ...(image !== undefined && { image: image ?? null }),
       ...(source && { source }),
       ...(defaultWorkspace && { defaultWorkspace }),
+      ...(phone !== undefined && { phone: phone || null }),
+      ...(address !== undefined && { address: address || null }),
+      ...(bio !== undefined && { bio: bio || null }),
+      ...(employer !== undefined && { employer: employer || null }),
     },
   });
+
+  // Push the same edit to the dashboard (it owns the profile). Best-effort:
+  // the local save above already happened, and any failure is swallowed.
+  // A cleared field is sent as "" so the dashboard clears it too; otherwise the next login
+  // (dashboard wins) would bring the old value back.
+  const dashboardEdits = Object.fromEntries(
+    Object.entries({ phone, address, bio, employer })
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => [key, value ?? ""]),
+  );
+
+  if (Object.keys(dashboardEdits).length > 0) {
+    try {
+      const res = await dashboardFetch(
+        session.user.id,
+        "/api/v1/users/me/profile/",
+        {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(dashboardEdits),
+        },
+      );
+
+      if (!res.ok) {
+        console.error("Dashboard profile push failed", res.status);
+      }
+    } catch (error) {
+      console.error(
+        "Dashboard profile push failed",
+        error instanceof Error ? error.name : "unknown",
+      );
+    }
+  }
 
   if (shouldSyncIdentity && partnerId) {
     await syncNameAndImageToPartner({

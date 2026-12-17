@@ -13,6 +13,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { AuthMethodsSeparator } from "../auth-methods-separator";
+import { SpaceMarvelLoginButton } from "../spacemarvel-button";
 import { EmailSignIn } from "./email-sign-in";
 import { GitHubButton } from "./github-button";
 import { GoogleButton } from "./google-button";
@@ -74,9 +75,11 @@ export const LoginFormContext = createContext<{
 export default function LoginForm({
   methods = [...authMethods],
   next,
+  spaceMarvelHref,
 }: {
   methods?: AuthMethod[];
   next?: string;
+  spaceMarvelHref?: string;
 }) {
   const searchParams = useSearchParams();
   const [showPasswordField, setShowPasswordField] = useState(false);
@@ -159,6 +162,12 @@ export default function LoginForm({
       <div className="flex flex-col gap-3">
         <AnimatedSizeContainer height>
           <div className="flex flex-col gap-3 p-1">
+            {spaceMarvelHref && (
+              <>
+                <SpaceMarvelLoginButton href={spaceMarvelHref} />
+                <AuthMethodsSeparator />
+              </>
+            )}
             {authMethod && (
               <div className="flex flex-col gap-3">
                 {AuthMethodComponent && (

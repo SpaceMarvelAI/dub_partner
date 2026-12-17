@@ -1,0 +1,10 @@
+// One row per signed-in device of a SpaceMarvel (Dashboard OIDC) login, keyed by the Dashboard's
+// device-session id (`sid`). A dub session with a `sid` stays valid only while its row exists, so the
+// Dashboard's back-channel logout (delete the row) ends that device's dub session too.
+model SpaceMarvelSession {
+  sid       String   @id
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
