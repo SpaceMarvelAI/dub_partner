@@ -288,6 +288,19 @@ values. Every one has the upstream Dub value as default, so unset env changes no
 
 `NEXT_PUBLIC_*` values are inlined at build time: set them as build args.
 
+## Custom domains on AWS
+
+See `docs/adr/0001-custom-domains-on-aws.md` and `docs/runbooks/custom-domains-cloudfront.md`.
+
+| Env var | Default | Used for |
+|---|---|---|
+| `CUSTOM_DOMAIN_PROVIDER` | vercel | `vercel` or `cloudfront` (server) |
+| `CLOUDFRONT_MULTI_TENANT_DISTRIBUTION_ID` | unset | tenant parent distribution |
+| `CLOUDFRONT_CONNECTION_GROUP_ID` | unset | connection group for tenants |
+| `CLOUDFRONT_ROUTING_ENDPOINT` | unset | `xxxx.cloudfront.net` customers CNAME to |
+| `NEXT_PUBLIC_CUSTOM_DOMAIN_CNAME_TARGET` | cname.dub.co | CNAME shown to customers (build arg) |
+| `NEXT_PUBLIC_CUSTOM_DOMAIN_A_RECORD` | 76.76.21.21 | A record shown to customers (build arg) |
+
 ## Assets
 
 Upload the same layout as assets.dub.co (logo.png, logo-square.png, wordmark.png, thumbnail.jpg,
