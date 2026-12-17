@@ -125,7 +125,8 @@ KEEP_PATHS=(
   /api/cron/domains/blocklist-check
 )
 
-# DROP + NEEDS-DECISION, purely so an unclassified new cron stands out.
+# DROP (incl. the four deferred in DP-2.7, see docs/cron-triage.md), purely so an
+# unclassified new cron stands out.
 NOT_SCHEDULED_PATHS=(
   /api/cron/domains/verify
   /api/cron/domains/renewal-reminders

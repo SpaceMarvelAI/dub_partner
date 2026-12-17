@@ -17,7 +17,21 @@ Verdicts:
 - **NEEDS-DECISION** — would work, but only if a feature/credential we have not
   committed to is enabled. Harmless to leave unscheduled until then.
 
-**Totals (before DP-4.2/DP-8.1 added rows 26-27, both KEEP): 16 KEEP · 5 DROP · 4 NEEDS-DECISION.**
+**Totals (before DP-4.2/DP-8.1 added rows 26-27, both KEEP): 16 KEEP · 9 DROP · 0 NEEDS-DECISION.**
+
+**Decision (DP-2.7, 2026-12-17): the four former NEEDS-DECISION crons are DROPPED for now.**
+They stay in `NOT_SCHEDULED_PATHS` in `deploy/aws/setup-cron-schedules.sh`, so nothing is
+scheduled. Re-open each only when its trigger is met:
+
+| Cron | Turn on when |
+|---|---|
+| `partner-platforms/website` | an Ahrefs plan is bought and `AHREFS_API_KEY` is set |
+| `trial-emails` | free trials are launched and the trial email copy is rebranded and approved |
+| `payouts/force-withdrawals` | the payout flow is tested end to end with real money, and a human signs off |
+| `sitemaps/queue` | customers use site-visit tracking and we want sitemap crawling |
+
+To turn one on: move its path from `NOT_SCHEDULED_PATHS` to the scheduled list in
+`setup-cron-schedules.sh`, re-run with `--apply`, and update its row above.
 
 All route files below are relative to `apps/web/app/(ee)/api/cron/`.
 
@@ -31,19 +45,19 @@ All route files below are relative to `apps/web/app/(ee)/api/cron/`.
 | 6 | `/api/cron/streams/update-click-stats` | `* * * * *` | **KEEP** | `streams/update-click-stats/route.ts` uses `lib/planetscale/connection.ts`, which is the `@planetscale/database` HTTP driver pointed at `DATABASE_URL` — i.e. our ps-http-sim proxy, not PlanetScale SaaS. Click counts on links/domains stop updating without it. |
 | 7 | `/api/cron/streams/update-workspace-links-usage` | `* * * * *` | **KEEP** | `streams/update-workspace-links-usage/route.ts` flushes link-creation counters into `Project.linksUsage`. Plan limits read this column; without the cron usage never increments. |
 | 8 | `/api/cron/streams/update-partner-stats` | `*/2 * * * *` | **KEEP** | `streams/update-partner-stats/route.ts` rolls up per-partner clicks/leads/sales/earnings. This is the core number the partner portal shows. |
-| 9 | `/api/cron/partner-platforms/website` | `* * * * *` | **NEEDS-DECISION** | `partner-platforms/website/route.ts` → `lib/ahrefs/client.ts` does `assertEnv("AHREFS_API_KEY")`, which throws at request time. Schedule only once an Ahrefs key is provisioned; otherwise it errors 1440×/day. |
+| 9 | `/api/cron/partner-platforms/website` | `* * * * *` | **DROP (deferred)** | `partner-platforms/website/route.ts` → `lib/ahrefs/client.ts` does `assertEnv("AHREFS_API_KEY")`, which throws at request time. Schedule only once an Ahrefs key is provisioned; otherwise it errors 1440×/day. |
 | 10 | `/api/cron/partner-program-summary` | `0 13 1 * *` | **KEEP** | `partner-program-summary/route.ts` dispatches one QStash job for last month's program summary email. Pure DB + QStash. |
 | 11 | `/api/cron/pending-applications-summary` | `0 9 * * *` | **KEEP** | `pending-applications-summary/route.ts` emails program owners about unreviewed partner applications — directly the product we are running. Prisma + Resend + QStash only. |
-| 12 | `/api/cron/trial-emails` | `0 * * * *` | **NEEDS-DECISION** | `trial-emails/route.ts` → `lib/email/run-trial-email-cron.ts` drives Dub's SaaS workspace-trial funnel. Only useful if this install actually sells workspace plans; harmless but noisy otherwise. |
+| 12 | `/api/cron/trial-emails` | `0 * * * *` | **DROP (deferred)** | `trial-emails/route.ts` → `lib/email/run-trial-email-cron.ts` drives Dub's SaaS workspace-trial funnel. Only useful if this install actually sells workspace plans; harmless but noisy otherwise. |
 | 13 | `/api/cron/payouts/aggregate-due-commissions` | `0 * * * *` | **KEEP** | `payouts/aggregate-due-commissions/route.ts` turns pending commissions past the holding period into payouts. No Stripe in the route — Prisma query plus a QStash fan-out to `.../process`. Partners never get paid without it. |
 | 14 | `/api/cron/payouts/reconcile-amounts` | `* * * * *` | **KEEP** | `payouts/reconcile-amounts/route.ts` fixes payouts whose `amount` drifted from `SUM(commission.earnings)`. Pure Prisma, guarded by `withRedisLock`. Data-integrity job. |
 | 15 | `/api/cron/trigger-withdrawal` | `0 1,13 * * *` | **DROP** | `trigger-withdrawal/route.ts` sweeps Dub's **own** Stripe platform balance to its bank account, keeping a hardcoded `$30,000` reserve and citing a link to Dub's internal Slack. This is Dub corporate treasury, not product behaviour. |
 | 16 | `/api/cron/trigger-backup` | `40 0,8,12,20 * * *` | **DROP** | `trigger-backup/route.ts` POSTed to `https://api.planetscale.com/v1/organizations/dub/databases/dub/branches/main/backups` with a hardcoded org, database and service-token id. We are on RDS MySQL — use RDS automated backups/snapshots instead. (In the current working tree this handler has already been stubbed out to return 410 Gone, which matches this verdict.) |
-| 17 | `/api/cron/payouts/force-withdrawals` | `0 12 * * *` | **NEEDS-DECISION** | `payouts/force-withdrawals/route.ts` → `lib/actions/partners/force-withdrawal.ts` → `lib/partners/create-stripe-transfer.ts`. Moves real money to partner Stripe Connect accounts. Enable only after Stripe Connect is verified end-to-end here. |
+| 17 | `/api/cron/payouts/force-withdrawals` | `0 12 * * *` | **DROP (deferred)** | `payouts/force-withdrawals/route.ts` → `lib/actions/partners/force-withdrawal.ts` → `lib/partners/create-stripe-transfer.ts`. Moves real money to partner Stripe Connect accounts. Enable only after Stripe Connect is verified end-to-end here. |
 | 18 | `/api/cron/payouts/reminders/partners` | `0 14 * * *` | **KEEP** | `payouts/reminders/partners/route.ts` emails partners who have pending payouts but no payout method. Email only — no Stripe call in the route. |
 | 19 | `/api/cron/payouts/reminders/program-owners` | `0 13 25-31,1-5 * *` | **KEEP** | `payouts/reminders/program-owners/route.ts` emails program owners about pending payouts. Email only. Note the day-of-month range — see the cron-translation note below. |
 | 20 | `/api/cron/bounties/queue-sync-social-metrics` | `0 * * * *` | **KEEP** | `bounties/queue-sync-social-metrics/route.ts` fans out social-metric syncs for active bounties via `enqueueBatchJobs`. Self-limiting: no active bounties, no jobs. |
-| 21 | `/api/cron/sitemaps/queue` | `0 2 * * *` | **NEEDS-DECISION** | `sitemaps/queue/route.ts` only queues work for workspaces with `siteVisitTrackingSettings.trackedSitemaps` set. A cheap daily no-op until site-visit tracking is turned on; schedule it when that feature is. |
+| 21 | `/api/cron/sitemaps/queue` | `0 2 * * *` | **DROP (deferred)** | `sitemaps/queue/route.ts` only queues work for workspaces with `siteVisitTrackingSettings.trackedSitemaps` set. A cheap daily no-op until site-visit tracking is turned on; schedule it when that feature is. |
 | 22 | `/api/cron/sync-redis-resources` | `*/5 * * * *` | **KEEP** | `sync-redis-resources/route.ts` rebuilds the Redis sets the click pipeline reads (webhook-enabled workspaces, Google Ads installs). Stale sets mean silently dropped webhooks. |
 | 23 | `/api/cron/queue/retry` | `* * * * *` | **KEEP** | `queue/retry/route.ts` → `lib/jobs/outbox.publishPendingJobs()` republishes jobs that failed to reach QStash at dispatch time. This is the safety net for *every* other QStash-backed job; arguably the single most important cron here. |
 | 24 | `/api/cron/campaigns/queue-scheduled` | `* * * * *` | **KEEP** | `campaigns/queue-scheduled/route.ts` releases due marketing broadcasts and scheduled transactional workflows. Scheduled campaigns simply never send without it. |
