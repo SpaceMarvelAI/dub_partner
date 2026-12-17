@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME, BRAND_SHORT_DOMAIN } from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,8 +17,8 @@ import { WorkspaceProps } from "../types";
 
 export default function DomainTransferred({
   email = "panic@thedis.co",
-  domain = "dub.sh",
-  newWorkspace = { name: "Dub", slug: "dub" },
+  domain = BRAND_SHORT_DOMAIN,
+  newWorkspace = { name: BRAND_NAME, slug: BRAND_NAME.toLowerCase() },
   linksCount = 50,
 }: {
   email: string;
