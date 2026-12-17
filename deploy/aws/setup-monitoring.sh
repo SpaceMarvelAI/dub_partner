@@ -29,9 +29,10 @@
 set -euo pipefail
 
 AWS_REGION="${AWS_REGION:-ap-south-1}"
-# Substring used to find the load balancer when ALB_ARN isn't given — same
-# convention as setup-hostnames.sh.
-ALB_NAME_MATCH="${ALB_NAME_MATCH:-affiliate}"
+# The ALB is SHARED with other apps (never alarm on the whole ALB); alarms are
+# scoped to this app's TARGET GROUP via the TargetGroup+LoadBalancer dimensions.
+ALB_NAME="${ALB_NAME:-finxi-api-alb}"
+TARGET_GROUP_NAME="${TARGET_GROUP_NAME:-affiliate-app-tg}"
 SNS_TOPIC_NAME="${SNS_TOPIC_NAME:-affiliate-pager}"
 ALARM_PREFIX="${ALARM_PREFIX:-affiliate}"
 # Where pages go. Email is the floor; set PAGER_HTTPS_ENDPOINT to a PagerDuty /
@@ -57,12 +58,11 @@ $APPLY || { echo; echo "DRY RUN — nothing will be changed. Re-run with --apply
 # ---- 1. discover the resources ----------------------------------------
 step "[1/4] Discovering load balancer, target group and instance"
 
-ALB_ARN="${ALB_ARN:-$(aws elbv2 describe-load-balancers --region "$AWS_REGION" \
-  --query "LoadBalancers[?contains(LoadBalancerName, \`${ALB_NAME_MATCH}\`)].LoadBalancerArn | [0]" \
-  --output text 2>/dev/null || echo None)}"
+ALB_ARN=$(aws elbv2 describe-load-balancers --names "$ALB_NAME" --region "$AWS_REGION" \
+  --query "LoadBalancers[0].LoadBalancerArn" --output text 2>/dev/null || true)
 if [ -z "$ALB_ARN" ] || [ "$ALB_ARN" = "None" ]; then
-  echo "    ✗ No load balancer matching '${ALB_NAME_MATCH}' in ${AWS_REGION}."
-  echo "      Set ALB_ARN=arn:... (see: aws elbv2 describe-load-balancers --region ${AWS_REGION})"
+  echo "    ✗ Load balancer '${ALB_NAME}' not found in ${AWS_REGION}."
+  echo "      Set ALB_NAME=<name> (see: aws elbv2 describe-load-balancers --region ${AWS_REGION})"
   exit 1
 fi
 
@@ -71,10 +71,10 @@ fi
 ALB_DIM="${ALB_ARN#*:loadbalancer/}"
 note "alb      ${ALB_DIM}"
 
-TG_ARN="${TG_ARN:-$(aws elbv2 describe-target-groups --load-balancer-arn "$ALB_ARN" \
-  --region "$AWS_REGION" --query "TargetGroups[0].TargetGroupArn" --output text 2>/dev/null || echo None)}"
+TG_ARN=$(aws elbv2 describe-target-groups --names "$TARGET_GROUP_NAME" --region "$AWS_REGION" \
+  --query "TargetGroups[0].TargetGroupArn" --output text 2>/dev/null || true)
 if [ -z "$TG_ARN" ] || [ "$TG_ARN" = "None" ]; then
-  echo "    ✗ No target group attached to ${ALB_DIM}. Set TG_ARN=arn:... and re-run."
+  echo "    ✗ Target group '${TARGET_GROUP_NAME}' not found. Set TARGET_GROUP_NAME=<name> and re-run."
   exit 1
 fi
 # Strip everything up to and including "targetgroup/", then put the prefix
@@ -172,7 +172,11 @@ alarm() {
 # outage at 3am when there are only four requests to fail.
 #
 # The expression is guarded by a request-volume floor:
-#   IF(requests >= 10, 100 * (elb_5xx + target_5xx) / requests, 0)
+#   IF(requests >= 10, 100 * target_5xx / requests, 0)
+# All series use LoadBalancer+TargetGroup dimensions, so other apps on the shared
+# ALB cannot trip it. ponytail: HTTPCode_ELB_5XX_Count has no TargetGroup
+# dimension (ALB-wide), so it is deliberately excluded; the no-healthy-targets
+# alarm covers the ELB-generated 502/503 case.
 # Below 10 requests in the 5-minute window the rate is reported as 0, because
 # 1-of-3 requests failing is 33% and means nothing. Those windows are covered
 # by the canary instead, which generates its own traffic every minute.
@@ -197,10 +201,9 @@ alarm --alarm-name "${ALARM_PREFIX}-alb-5xx-rate" \
   --datapoints-to-alarm 2 \
   --treat-missing-data notBreaching \
   --metrics "[
-    {\"Id\":\"elb5xx\",\"ReturnData\":false,\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/ApplicationELB\",\"MetricName\":\"HTTPCode_ELB_5XX_Count\",\"Dimensions\":[{\"Name\":\"LoadBalancer\",\"Value\":\"${ALB_DIM}\"}]},\"Period\":300,\"Stat\":\"Sum\"}},
     {\"Id\":\"tgt5xx\",\"ReturnData\":false,\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/ApplicationELB\",\"MetricName\":\"HTTPCode_Target_5XX_Count\",\"Dimensions\":[{\"Name\":\"LoadBalancer\",\"Value\":\"${ALB_DIM}\"},{\"Name\":\"TargetGroup\",\"Value\":\"${TG_DIM}\"}]},\"Period\":300,\"Stat\":\"Sum\"}},
-    {\"Id\":\"reqs\",\"ReturnData\":false,\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/ApplicationELB\",\"MetricName\":\"RequestCount\",\"Dimensions\":[{\"Name\":\"LoadBalancer\",\"Value\":\"${ALB_DIM}\"}]},\"Period\":300,\"Stat\":\"Sum\"}},
-    {\"Id\":\"rate\",\"ReturnData\":true,\"Label\":\"5xx % of requests\",\"Expression\":\"IF(reqs >= 10, 100*(FILL(elb5xx,0)+FILL(tgt5xx,0))/reqs, 0)\"}
+    {\"Id\":\"reqs\",\"ReturnData\":false,\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/ApplicationELB\",\"MetricName\":\"RequestCount\",\"Dimensions\":[{\"Name\":\"LoadBalancer\",\"Value\":\"${ALB_DIM}\"},{\"Name\":\"TargetGroup\",\"Value\":\"${TG_DIM}\"}]},\"Period\":300,\"Stat\":\"Sum\"}},
+    {\"Id\":\"rate\",\"ReturnData\":true,\"Label\":\"5xx % of requests\",\"Expression\":\"IF(reqs >= 10, 100*FILL(tgt5xx,0)/reqs, 0)\"}
   ]"
 
 # --- 3b. unhealthy target count ----------------------------------------

@@ -20,8 +20,8 @@
 #   Type=forward,TargetGroupArn=<old tg>      (the rule can stay).
 #
 # After applying:
-#   - setup-monitoring.sh picks "TargetGroups[0]" of the ALB; pin it with
-#     TG_ARN=<dashboard tg> there, and keep its 1.5s alarm on the dashboard TG.
+#   - setup-monitoring.sh scopes alarms to TARGET_GROUP_NAME (default
+#     affiliate-app-tg); point it at the dashboard TG and keep its 1.5s alarm there.
 #   - run this script's printed alarm (redirect p99 > 0.5s, 3 x 5 min) — it is
 #     created here because the target group only exists after step 1.
 #
