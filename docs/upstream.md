@@ -316,8 +316,8 @@ Vercel-env app/api/partners/admin hosts in `main.ts` derive from `NEXT_PUBLIC_BR
 
 No app code path sends them automatically. The only references outside the folder:
 
-- `apps/web/scripts/send-batch-emails.ts` is a manual one-off script (not wired to any package.json script or cron). It bulk-queues `DubProductUpdateSummer26` to users of advanced/enterprise program workspaces with a `https://app.dub.co/unsubscribe/...` link. Running it would email our customers Dub's announcement; do not run it.
-- `apps/web/lib/email/email-templates-map.ts` registers `DubStartupProgramAnnouncement` and `DubProductUpdateSummer26` in `EMAIL_TEMPLATES_MAP`. That map is the whitelist for `/api/cron/send-batch-email` (QStash-signature verified), so these two could only be sent if something queues them via `queueBatchEmail`; nothing does except the script above. Nothing else imports the other 11 templates.
+- `apps/web/scripts/send-batch-emails.ts` (a manual one-off that would have emailed our customers Dub's announcement) was deleted on our side so it cannot be run by accident. Expect a modify/delete conflict if upstream touches it; keep it deleted.
+- `apps/web/lib/email/email-templates-map.ts` no longer registers `DubStartupProgramAnnouncement` or `DubProductUpdateSummer26`, so `/api/cron/send-batch-email` cannot send any Dub broadcast. This file is a both-sides conflict point on upstream merges; re-remove those two entries if they come back. The 13 templates under `packages/email/src/templates/broadcasts/` are left in place and unused.
 
 If we ever ship our own broadcasts, write new templates using `BRAND_*` constants rather than editing these.
 

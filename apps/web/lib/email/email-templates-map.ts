@@ -1,6 +1,4 @@
 import BountyApproved from "@dub/email/templates/bounty-approved";
-import DubProductUpdateSummer26 from "@dub/email/templates/broadcasts/dub-product-update-summer26";
-import DubStartupProgramAnnouncement from "@dub/email/templates/broadcasts/dub-startup-program-announcement";
 import ConnectPayoutReminder from "@dub/email/templates/connect-payout-reminder";
 import ConnectPlatformsReminder from "@dub/email/templates/connect-platforms-reminder";
 import PartnerBanned from "@dub/email/templates/partner-banned";
@@ -26,7 +24,4 @@ export const EMAIL_TEMPLATES_MAP = {
   PartnerGroupChanged,
   PartnerRewardUpdated,
   WorkspaceDisabled,
-  // special broadcast emails
-  DubStartupProgramAnnouncement,
-  DubProductUpdateSummer26,
 } as const;
