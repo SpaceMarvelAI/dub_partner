@@ -3,6 +3,7 @@ import {
   ASSETS_BASE_URL,
   BRAND_DESCRIPTION,
   BRAND_DOMAIN,
+  BRAND_FAVICON_URL,
   BRAND_NAME,
   BRAND_TAGLINE,
   BRAND_TWITTER,
@@ -14,7 +15,9 @@ export function constructMetadata({
   description = BRAND_DESCRIPTION,
   image = `${ASSETS_BASE_URL}/thumbnail.jpg`,
   video,
-  icons = [
+  icons = BRAND_FAVICON_URL
+    ? [{ rel: "icon", url: BRAND_FAVICON_URL }]
+    : [
     {
       rel: "apple-touch-icon",
       sizes: "32x32",

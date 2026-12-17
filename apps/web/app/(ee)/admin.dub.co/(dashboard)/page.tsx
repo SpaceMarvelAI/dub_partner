@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@dub/utils";
 import { BanLink } from "./components/ban-link";
 import { DeletePartnerAccount } from "./components/delete-partner-account";
 import { DisableRestoreWorkspace } from "./components/disable-restore-workspace";
@@ -32,7 +33,7 @@ export default function AdminPage() {
           <br />- If the partner has already received payouts via Stripe, their
           Stripe Express account won't be deleted.
           <br />- If the partner has already received commissions or leads on
-          Dub, their partner account won't be deleted.
+          {BRAND_NAME}, their partner account won't be deleted.
         </p>
         <DeletePartnerAccount />
       </div>
