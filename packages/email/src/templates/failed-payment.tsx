@@ -28,8 +28,8 @@ export default function FailedPayment({
     email: "panic@thedis.co",
   },
   workspace = {
-    name: "Dub",
-    slug: "dub",
+    name: BRAND_NAME,
+    slug: BRAND_NAME.toLowerCase(),
     plan: "business",
     defaultProgramId: null,
   },

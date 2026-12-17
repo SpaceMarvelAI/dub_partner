@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_PARTNERS_URL, BRAND_NAME } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_PARTNERS_URL, BRAND_NAME, BRAND_DOMAIN } from "@dub/utils";
 import {
   Body,
   Column,
@@ -161,7 +161,7 @@ export default function ConnectedPayoutMethod({
                 </strong>
                 : If you haven't already,{" "}
                 <Link
-                  href="https://ship.dub.co/partner-profile"
+                  href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                   className="font-semibold text-black underline underline-offset-4"
                 >
                   complete your partner profile

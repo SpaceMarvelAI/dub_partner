@@ -3,6 +3,7 @@ import {
   ASSETS_BASE_URL,
   BRAND_PARTNERS_URL,
   BRAND_NAME,
+  BRAND_DOMAIN,
 } from "@dub/utils";
 import {
   Body,
@@ -65,7 +66,7 @@ export default function ConnectPlatformsReminder({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/partner-profile"
+                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -95,7 +96,7 @@ export default function ConnectPlatformsReminder({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/partner-profile"
+                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",

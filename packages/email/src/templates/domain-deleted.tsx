@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_APP_URL, BRAND_NAME, BRAND_SHORT_DOMAIN } from "@dub/utils";
 import {
   Body,
   Container,
@@ -16,7 +16,7 @@ import { Footer } from "../components/footer";
 
 export default function DomainDeleted({
   email = "panic@thedis.co",
-  domain = "dub.sh",
+  domain = BRAND_SHORT_DOMAIN,
   workspaceSlug = "dub",
 }: {
   email: string;
