@@ -1,6 +1,16 @@
-import { cn } from "@dub/utils";
+import { BRAND_LOGO_URL, BRAND_NAME, cn } from "@dub/utils";
 
 export function Logo({ className }: { className?: string }) {
+  if (BRAND_LOGO_URL) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={BRAND_LOGO_URL}
+        alt={BRAND_NAME}
+        className={cn("h-10 w-10 object-contain", className)}
+      />
+    );
+  }
   return (
     <svg
       width="64"

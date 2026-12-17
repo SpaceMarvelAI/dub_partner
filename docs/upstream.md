@@ -283,6 +283,8 @@ values. Every one has the upstream Dub value as default, so unset env changes no
 | `NEXT_PUBLIC_BRAND_APP_URL` | https://app.BRAND_DOMAIN | unsubscribe / footer links |
 | `NEXT_PUBLIC_BRAND_PARTNERS_URL` | https://partners.BRAND_DOMAIN | partner-facing email links (DP-15.3) |
 | `NEXT_PUBLIC_ASSETS_URL` | https://assets.dub.co | logos, favicons, OG image, next/image host |
+| `NEXT_PUBLIC_BRAND_LOGO_URL` | unset (built-in SVG) | image URL rendered by `Logo`/`Wordmark` in `@dub/ui` with alt `BRAND_NAME` (DP-15.4) |
+| `NEXT_PUBLIC_BRAND_FAVICON_URL` | unset (`ASSETS_BASE_URL/favicons/*`) | single icon used by `constructMetadata` (DP-15.4) |
 | `NEXT_PUBLIC_BRAND_TAGLINE`, `_DESCRIPTION`, `_TWITTER` | Dub values | metadata |
 | `EMAIL_FROM_PRIMARY`, `_NOTIFICATIONS`, `_MARKETING` | Dub senders | Resend `from` |
 
@@ -312,6 +314,8 @@ Vercel-env app/api/partners/admin hosts in `main.ts` derive from `NEXT_PUBLIC_BR
 
 - ~100 files still contain literal `https://assets.dub.co/...` (email templates, ui modals, nav graphics, saml provider icons).
 - Email template body copy ("Welcome to Dub", dub.co help links).
+- DP-15.4 done: page titles, manifest, OG image, favicon and logo go through `BRAND_*`/`ASSETS_BASE_URL`; admin console titles/copy use `BRAND_NAME`. Not done: static `apple-touch-icon` for the manifest uses assets layout only (no separate env), and "Dub Marketplace" labels are left as the upstream product name.
+- DP-16.2 status: `main.ts` domain constants already derive from `BRAND_DOMAIN`/`NEXT_PUBLIC_*_DOMAIN` (DP-15.2). Still in place and unmoved: hostname sets in `main.ts`, redirects in `next.config.js`, `workspace.prisma` defaults (DP-9.2), so the Group 4 `main.ts` row is reduced but not closed.
 - `APP_DOMAIN`, `API_DOMAIN`, `PARTNERS_DOMAIN`, hostname sets in `constants/main.ts`, and redirects in `apps/web/next.config.js`.
 - `workspace.prisma` is edited in place (see DP-16.2 follow-up).
 

@@ -31,6 +31,10 @@ export const ASSETS_BASE_URL = (
   process.env.NEXT_PUBLIC_ASSETS_URL || "https://assets.dub.co"
 ).replace(/\/$/, "");
 
+// Optional image URLs overriding the built-in SVG logo / favicon (unset = default)
+export const BRAND_LOGO_URL = process.env.NEXT_PUBLIC_BRAND_LOGO_URL || "";
+export const BRAND_FAVICON_URL = process.env.NEXT_PUBLIC_BRAND_FAVICON_URL || "";
+
 // app origin used in emails / unsubscribe links
 export const BRAND_APP_URL =
   process.env.NEXT_PUBLIC_BRAND_APP_URL || `https://app.${BRAND_DOMAIN}`;
