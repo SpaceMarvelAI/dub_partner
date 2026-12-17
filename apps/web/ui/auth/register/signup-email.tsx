@@ -1,6 +1,7 @@
 "use client";
 
 import { sendOtpAction } from "@/lib/actions/send-otp";
+import { SIGNUP_CLOSED_MESSAGE } from "@/lib/auth/signup-gating";
 import { testIds } from "@/lib/e2e/test-ids";
 import { signUpSchema } from "@/lib/zod/schemas/auth";
 import { PasswordRequirements } from "@/ui/shared/password-requirements";
@@ -43,6 +44,10 @@ export const SignUpEmail = () => {
       setStep("verify");
     },
     onError: ({ error }) => {
+      if (error.serverError === SIGNUP_CLOSED_MESSAGE) {
+        window.location.href = "/waitlist";
+        return;
+      }
       toast.error(
         error.serverError ||
           error.validationErrors?.email?.[0] ||

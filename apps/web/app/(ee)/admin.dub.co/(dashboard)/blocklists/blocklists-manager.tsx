@@ -9,6 +9,13 @@ import useSWR from "swr";
 const LISTS = [
   { key: "terms", label: "Blocked terms" },
   { key: "domains", label: "Blocked domains" },
+  { key: "whitelistedDomains", label: "Whitelisted domains (override blocks)" },
+  { key: "keys", label: "Blocked link keys (regex)" },
+  { key: "emails", label: "Blocked emails (regex)" },
+  { key: "emailDomainTerms", label: "Blocked email domain terms" },
+  { key: "customDomainTerms", label: "Blocked custom domain terms" },
+  { key: "reservedUsernames", label: "Reserved usernames" },
+  { key: "referrers", label: "Allowed referrers (ALLOW list: once non-empty, all others are blocked)" },
 ] as const;
 
 const inputCls =

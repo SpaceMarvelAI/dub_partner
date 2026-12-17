@@ -52,6 +52,10 @@ const tabs = [
     href: "/blocklists",
     label: "Blocklists",
   },
+  {
+    href: "/waitlist",
+    label: "Waitlist",
+  },
 ];
 
 export function AdminNav() {
