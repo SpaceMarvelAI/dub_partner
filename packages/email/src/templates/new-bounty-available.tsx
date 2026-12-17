@@ -41,7 +41,7 @@ export default function NewBountyAvailable({
     endsAt: new Date(),
     rewardAmount: 10000,
     description:
-      "How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](https://${BRAND_DOMAIN}). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.",
+      `How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](https://${BRAND_DOMAIN}). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.`,
   },
   program = {
     name: "Acme",
