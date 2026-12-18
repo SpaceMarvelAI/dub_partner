@@ -7,7 +7,10 @@ import { mutate } from "swr";
 export const LIVE_SYNC_POLL_MS = 60_000;
 export const LIVE_SYNC_FOCUS_THROTTLE_MS = 30_000;
 
-type VisibilityDoc = Pick<Document, "hidden" | "addEventListener" | "removeEventListener">;
+type VisibilityDoc = Pick<
+  Document,
+  "hidden" | "addEventListener" | "removeEventListener"
+>;
 
 /**
  * Keep an open tab in step with the SpaceMarvel Dashboard, the same way Orbits does: re-check every
@@ -22,7 +25,9 @@ export function startSpaceMarvelLiveSync({
   doc = document,
   now = Date.now,
 }: {
-  refreshSession: () => Promise<{ user?: { id?: string | null } } | null | undefined>;
+  refreshSession: () => Promise<
+    { user?: { id?: string | null } } | null | undefined
+  >;
   revalidateProfile: () => Promise<unknown>;
   onSessionEnded: () => void;
   doc?: VisibilityDoc;
@@ -66,7 +71,12 @@ export function startSpaceMarvelLiveSync({
   };
 }
 
-type SessionUser = { id?: string | null; name?: string | null; email?: string | null; image?: string | null };
+type SessionUser = {
+  id?: string | null;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+};
 type SessionLike = { user?: SessionUser } | null | undefined;
 
 /**
@@ -96,10 +106,15 @@ export async function fetchSessionSilently({
 }
 
 /** True when what the page shows about the person differs between the two sessions. */
-export function sessionUserChanged(prev: SessionLike, next: SessionLike): boolean {
+export function sessionUserChanged(
+  prev: SessionLike,
+  next: SessionLike,
+): boolean {
   const a = prev?.user ?? {};
   const b = next?.user ?? {};
-  return (["id", "name", "email", "image"] as const).some((k) => (a[k] ?? null) !== (b[k] ?? null));
+  return (["id", "name", "email", "image"] as const).some(
+    (k) => (a[k] ?? null) !== (b[k] ?? null),
+  );
 }
 
 export function SpaceMarvelLiveSync() {
