@@ -1,7 +1,7 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-import { useEffect } from "react";
+import { getCsrfToken, useSession } from "next-auth/react";
+import { useEffect, useRef } from "react";
 import { mutate } from "swr";
 
 export const LIVE_SYNC_POLL_MS = 60_000;
@@ -66,16 +66,61 @@ export function startSpaceMarvelLiveSync({
   };
 }
 
+type SessionUser = { id?: string | null; name?: string | null; email?: string | null; image?: string | null };
+type SessionLike = { user?: SessionUser } | null | undefined;
+
+/**
+ * The same request next-auth's `update()` sends (POST /api/auth/session with the CSRF token), so the
+ * server still re-reads name/email/image from the DB and runs the single-logout check — but WITHOUT
+ * `update()`'s `status: "loading"`, which blanked every session-gated part of the page for a moment
+ * on each 60 s check (the "flicker"). Returns null when the session has ended.
+ */
+export async function fetchSessionSilently({
+  fetchImpl = fetch,
+  getCsrf = () => getCsrfToken(),
+}: {
+  fetchImpl?: typeof fetch;
+  getCsrf?: () => Promise<string | undefined>;
+} = {}): Promise<SessionLike> {
+  const csrfToken = await getCsrf();
+  const res = await fetchImpl("/api/auth/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ csrfToken }),
+  });
+  if (!res.ok) {
+    throw new Error(`session check failed: ${res.status}`); // a blip, not a logout
+  }
+  const body = (await res.json()) as SessionLike;
+  return body && body.user?.id ? body : null;
+}
+
+/** True when what the page shows about the person differs between the two sessions. */
+export function sessionUserChanged(prev: SessionLike, next: SessionLike): boolean {
+  const a = prev?.user ?? {};
+  const b = next?.user ?? {};
+  return (["id", "name", "email", "image"] as const).some((k) => (a[k] ?? null) !== (b[k] ?? null));
+}
+
 export function SpaceMarvelLiveSync() {
-  const { status, update } = useSession();
+  const { data: session, status, update } = useSession();
+  const sessionRef = useRef<SessionLike>(session);
+  sessionRef.current = session;
 
   useEffect(() => {
     if (status !== "authenticated") {
       return;
     }
     return startSpaceMarvelLiveSync({
-      refreshSession: async () =>
-        (await update()) as { user?: { id?: string | null } } | null,
+      refreshSession: async () => {
+        const next = await fetchSessionSilently();
+        // Only touch the page's session when something the page shows actually changed — that
+        // one `update()` is the only moment the page re-renders from this check.
+        if (next && sessionUserChanged(sessionRef.current, next)) {
+          await update();
+        }
+        return next;
+      },
       revalidateProfile: () => mutate("/api/user"),
       onSessionEnded: () => {
         window.location.href = "/login";

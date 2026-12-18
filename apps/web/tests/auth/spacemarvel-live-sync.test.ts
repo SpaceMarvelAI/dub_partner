@@ -1,11 +1,13 @@
 import {
   LIVE_SYNC_FOCUS_THROTTLE_MS,
   LIVE_SYNC_POLL_MS,
+  fetchSessionSilently,
+  sessionUserChanged,
   startSpaceMarvelLiveSync,
 } from "@/ui/auth/spacemarvel-live-sync";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next-auth/react", () => ({ useSession: vi.fn() }));
+vi.mock("next-auth/react", () => ({ useSession: vi.fn(), getCsrfToken: vi.fn() }));
 vi.mock("swr", () => ({ mutate: vi.fn() }));
 
 function fakeDoc() {
@@ -107,5 +109,43 @@ describe("startSpaceMarvelLiveSync", () => {
     expect(doc.has("visibilitychange")).toBe(false);
     await advance(LIVE_SYNC_POLL_MS * 2);
     expect(refreshSession).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe("fetchSessionSilently", () => {
+  const jsonRes = (status: number, body: unknown) =>
+    ({ ok: status < 400, status, json: async () => body }) as Response;
+
+  it("sends the same update request as next-auth's update(), with the CSRF token", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonRes(200, { user: { id: "u1", name: "A" } }));
+    const s = await fetchSessionSilently({ fetchImpl, getCsrf: async () => "csrf-1" });
+    expect(s?.user?.id).toBe("u1");
+    expect(fetchImpl).toHaveBeenCalledWith("/api/auth/session", expect.objectContaining({ method: "POST" }));
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ csrfToken: "csrf-1" });
+  });
+
+  it("returns null when the session has ended", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonRes(200, {}));
+    expect(await fetchSessionSilently({ fetchImpl, getCsrf: async () => "c" })).toBeNull();
+  });
+
+  it("throws on a server error so a blip is not treated as a logout", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonRes(503, {}));
+    await expect(fetchSessionSilently({ fetchImpl, getCsrf: async () => "c" })).rejects.toThrow();
+  });
+});
+
+describe("sessionUserChanged", () => {
+  const u = { id: "u1", name: "A", email: "a@x", image: "i1" };
+  it("is false when nothing the page shows changed", () => {
+    expect(sessionUserChanged({ user: u }, { user: { ...u } })).toBe(false);
+    expect(sessionUserChanged({ user: { id: "u1" } }, { user: { id: "u1", name: null } })).toBe(false);
+  });
+  it("is true when name, email, image or the person changed", () => {
+    expect(sessionUserChanged({ user: u }, { user: { ...u, name: "B" } })).toBe(true);
+    expect(sessionUserChanged({ user: u }, { user: { ...u, image: "i2" } })).toBe(true);
+    expect(sessionUserChanged({ user: u }, { user: { ...u, email: "b@x" } })).toBe(true);
+    expect(sessionUserChanged({ user: u }, { user: { ...u, id: "u2" } })).toBe(true);
   });
 });
