@@ -8,8 +8,11 @@
 # full origin, then the bare hostname (in case the build already stripped the scheme),
 # then starts the given command.
 #
-# Unset var  -> the old built-in default below (same result as before this script).
-# Empty var  -> empty (e.g. NEXT_PUBLIC_API_DOMAIN=, the API answers on the app host).
+# Unset var  -> the SpaceMarvel default below (partners/portal/admin.spacemarvel.com).
+# Empty var  -> dub's own fallback (what an empty value gave when it was baked in at build
+#               time: e.g. API -> http://api.localhost:8888). Never an empty string: the build
+#               folds `VALUE || fallback` into the placeholder, so an empty swap would drop the
+#               fallback and break code such as `new URL(path, API_DOMAIN)`.
 set -eu
 
 NEXT_DIR=/app/apps/web/.next
@@ -21,6 +24,7 @@ SED_ARGS=""
 swap() {
   name=$1
   value=$2
+  [ -n "$value" ] || value=$4
   pattern=$(printf '%s' "$3" | sed 's/[.]/\\./g')
   esc_value=$(printf '%s' "$value" | sed 's/[&|\\]/\\&/g')
   esc_host=$(printf '%s' "$value" | sed -E 's#^https?://##; s#/+$##' | sed 's/[&|\\]/\\&/g')
@@ -29,10 +33,11 @@ swap() {
   echo "runtime-env: $name=${value:-<empty>}"
 }
 
-swap NEXT_PUBLIC_APP_DOMAIN "${NEXT_PUBLIC_APP_DOMAIN-https://partners.spacemarvel.com}" sm-app-domain.runtime.invalid
-swap NEXT_PUBLIC_PARTNERS_DOMAIN "${NEXT_PUBLIC_PARTNERS_DOMAIN-https://portal.spacemarvel.com}" sm-partners-domain.runtime.invalid
-swap NEXT_PUBLIC_ADMIN_DOMAIN "${NEXT_PUBLIC_ADMIN_DOMAIN-https://admin.spacemarvel.com}" sm-admin-domain.runtime.invalid
-swap NEXT_PUBLIC_API_DOMAIN "${NEXT_PUBLIC_API_DOMAIN-}" sm-api-domain.runtime.invalid
+#    env var                     unset -> default                           placeholder host                     empty -> dub fallback
+swap NEXT_PUBLIC_APP_DOMAIN      "${NEXT_PUBLIC_APP_DOMAIN-https://partners.spacemarvel.com}" sm-app-domain.runtime.invalid      http://localhost:8888
+swap NEXT_PUBLIC_PARTNERS_DOMAIN "${NEXT_PUBLIC_PARTNERS_DOMAIN-https://portal.spacemarvel.com}" sm-partners-domain.runtime.invalid http://partners.localhost:8888
+swap NEXT_PUBLIC_ADMIN_DOMAIN    "${NEXT_PUBLIC_ADMIN_DOMAIN-https://admin.spacemarvel.com}"  sm-admin-domain.runtime.invalid    http://admin.localhost:8888
+swap NEXT_PUBLIC_API_DOMAIN      "${NEXT_PUBLIC_API_DOMAIN-}"                                sm-api-domain.runtime.invalid      http://api.localhost:8888
 
 # one search over the build output (the build cache is skipped: it is not served),
 # then one sed per matching file (~50 files)
