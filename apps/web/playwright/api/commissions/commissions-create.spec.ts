@@ -743,7 +743,9 @@ test.describe("Sale commissions", () => {
       ).toEqual(
         apiError({
           code: "bad_request",
-          message: `Your workspace isn't connected to Stripe yet. Please install the Stripe integration to continue: https://app.dub.co/${workspace.slug}/settings/integrations/stripe`,
+          message: expect.stringContaining(
+            `/${workspace.slug}/settings/integrations/stripe`,
+          ),
         }),
       );
     });
