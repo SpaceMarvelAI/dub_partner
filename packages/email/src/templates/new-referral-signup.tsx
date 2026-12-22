@@ -1,9 +1,9 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
   getPrettyUrl,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -35,7 +35,7 @@ export default function NewReferralSignup({
     slug: string;
   };
 }) {
-  const referralLink = `https://refer.${BRAND_DOMAIN}/${workspace.slug}`;
+  const referralLink = `${BRAND_SITE_URL}/${workspace.slug}`;
   return (
     <Html>
       <Head />
@@ -50,8 +50,8 @@ export default function NewReferralSignup({
               New referral signup
             </Heading>
             <Text className="text-sm leading-6 text-black">
-              Congratulations – someone just signed up for {BRAND_NAME} using your
-              referral link:{" "}
+              Congratulations – someone just signed up for {BRAND_NAME} using
+              your referral link:{" "}
               <a
                 href={referralLink}
                 className="text-semibold font-medium text-black underline"
@@ -60,9 +60,9 @@ export default function NewReferralSignup({
               </a>
             </Text>
             <Text className="text-sm leading-6 text-black">
-              As a thank you from us for spreading the word about {BRAND_NAME}, you've
-              earned an additional {REFERRAL_CLICKS_QUOTA_BONUS} clicks quota
-              for your{" "}
+              As a thank you from us for spreading the word about {BRAND_NAME},
+              you've earned an additional {REFERRAL_CLICKS_QUOTA_BONUS} clicks
+              quota for your{" "}
               <a
                 href={`${BRAND_APP_URL}/${workspace.slug}`}
                 className="text-semibold font-medium text-black underline"

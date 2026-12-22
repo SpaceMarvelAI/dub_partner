@@ -6,6 +6,7 @@ import useWorkspace from "@/lib/swr/use-workspace";
 import { Button, Modal } from "@dub/ui";
 import { TriangleWarning } from "@dub/ui/icons";
 import {
+  BRAND_APP_URL,
   capitalize,
   getPlanDetails,
   OG_AVATAR_URL,
@@ -138,7 +139,7 @@ function PlanChangeConfirmationModal({
     "- You will lose access to your partner program.",
     "- Your partner program will be deactivated and partners will be notified automatically.",
     "- Partner links will stop tracking new activity.",
-    `- Any [pending payouts](https://app.dub.co/${slug}/program/payouts?status=pending) must be communicated and settled directly with your partners.`,
+    `- Any [pending payouts](${BRAND_APP_URL}/${slug}/program/payouts?status=pending) must be communicated and settled directly with your partners.`,
   ].join("\n");
 
   const ADVANCED_DOWNGRADE_MARKDOWN = [

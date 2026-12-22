@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { partnerProfileChangeHistoryLogSchema } from "@/lib/zod/schemas/partner-profile";
 import { sendEmail } from "@dub/email";
 import NetworkPartnerApplicationSubmitted from "@dub/email/templates/network-partner-application-submitted";
+import { BRAND_PARTNERS_URL } from "@dub/utils";
 import { authPartnerActionClient } from "../safe-action";
 
 // Submit a partner network profile
@@ -48,7 +49,7 @@ export const submitNetworkProfileAction = authPartnerActionClient.action(
 
     if (!isComplete) {
       throw new Error(
-        "Please complete your partner profile to submit your application: https://partners.dub.co/profile",
+        `Please complete your partner profile to submit your application: ${BRAND_PARTNERS_URL}/profile`,
       );
     }
 

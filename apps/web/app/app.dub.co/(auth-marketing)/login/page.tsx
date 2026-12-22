@@ -6,7 +6,7 @@ import {
   getSpaceMarvelLoginRedirect,
 } from "@/ui/auth/spacemarvel-login";
 import { AuthLayout } from "@/ui/layout/auth-layout";
-import { APP_DOMAIN, constructMetadata } from "@dub/utils";
+import { APP_DOMAIN, BRAND_PARTNERS_URL, constructMetadata } from "@dub/utils";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -72,8 +72,8 @@ export default async function LoginPage({
         <div className="mt-12 w-full">
           <AuthAlternativeBanner
             text="Looking for your SpaceMarvel partner account?"
-            cta="Log in at partners.dub.co"
-            href="https://partners.dub.co/login"
+            cta="Log in to the partner portal"
+            href={`${BRAND_PARTNERS_URL}/login`}
           />
         </div>
       </div>

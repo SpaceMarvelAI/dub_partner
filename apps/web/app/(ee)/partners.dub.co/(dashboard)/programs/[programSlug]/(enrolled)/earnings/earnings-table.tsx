@@ -1,10 +1,10 @@
 "use client";
 
+import { formatCommissionDescriptionTooltip } from "@/lib/commissions/format-commission-description-tooltip";
 import usePartnerEarningsCount from "@/lib/swr/use-partner-earnings-count";
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import useProgramEnrollment from "@/lib/swr/use-program-enrollment";
 import { PartnerEarningsResponse } from "@/lib/types";
-import { formatCommissionDescriptionTooltip } from "@/lib/commissions/format-commission-description-tooltip";
 import { CustomerRowItem } from "@/ui/customers/customer-row-item";
 import { CommissionStatusBadges } from "@/ui/partners/commission-status-badges";
 import { CommissionTypeBadge } from "@/ui/partners/commission-type-badge";
@@ -24,6 +24,7 @@ import {
 } from "@dub/ui";
 import { CircleDollar, Globe } from "@dub/ui/icons";
 import {
+  BRAND_PARTNERS_URL,
   cn,
   COUNTRIES,
   currencyFormatter,
@@ -121,7 +122,7 @@ export function EarningsTablePartner({ limit }: { limit?: number }) {
             : row.original.type === CommissionType.referral && partner?.username
               ? {
                   apexDomain: "dub.co",
-                  shortLink: `https://partners.dub.co/${programSlug}/apply?via=${partner.username}`,
+                  shortLink: `${BRAND_PARTNERS_URL}/${programSlug}/apply?via=${partner.username}`,
                 }
               : null;
 

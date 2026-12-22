@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, BRAND_SITE_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -61,7 +61,7 @@ export default function ProgramMarketplaceAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/marketplace"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -91,7 +91,7 @@ export default function ProgramMarketplaceAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/marketplace"
+                href={`${BRAND_SITE_URL}`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",
@@ -112,7 +112,7 @@ export default function ProgramMarketplaceAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/10m-x"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -144,7 +144,7 @@ export default function ProgramMarketplaceAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/10m-x"
+                href={`${BRAND_SITE_URL}`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",

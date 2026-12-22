@@ -1,6 +1,6 @@
 "use client";
 
-import { APP_DOMAIN, cn, createHref, fetcher } from "@dub/utils";
+import { APP_DOMAIN, BRAND_APP_URL, cn, createHref, fetcher } from "@dub/utils";
 import * as NavigationMenuPrimitive from "@radix-ui/react-navigation-menu";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -321,7 +321,7 @@ export function Nav({
               ) : !isLoading ? (
                 <>
                   <Link
-                    href="https://app.dub.co/login"
+                    href={`${BRAND_APP_URL}/login`}
                     className={cn(
                       buttonVariants({ variant: "secondary" }),
                       "flex h-8 items-center rounded-lg border px-4 text-sm",
@@ -331,7 +331,7 @@ export function Nav({
                     Log in
                   </Link>
                   <Link
-                    href="https://app.dub.co/register"
+                    href={`${BRAND_APP_URL}/register`}
                     className={cn(
                       buttonVariants({ variant: "primary" }),
                       "flex h-8 items-center rounded-lg border px-4 text-sm",

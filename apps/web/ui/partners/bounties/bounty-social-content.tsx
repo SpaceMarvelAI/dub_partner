@@ -7,7 +7,7 @@ import { useClaimBountyContext } from "@/ui/partners/bounties/claim-bounty-conte
 import { useClaimBountyForm } from "@/ui/partners/bounties/use-claim-bounty-form";
 import { useSocialContent } from "@/ui/partners/bounties/use-social-content";
 import { Button, CircleCheck, LoadingSpinner } from "@dub/ui";
-import { cn, formatDate } from "@dub/utils";
+import { BRAND_PARTNERS_URL, cn, formatDate } from "@dub/utils";
 import { useReferralsEmbedData } from "app/(ee)/app.dub.co/embed/referrals/page-client";
 import { AlertTriangle } from "lucide-react";
 import { useEffect, useId, useState } from "react";
@@ -213,7 +213,7 @@ export function SocialAccountNotVerifiedWarning({
       </div>
 
       <a
-        href={`https://partners.dub.co/${program.slug}/register?email=${partner.email}`}
+        href={`${BRAND_PARTNERS_URL}/${program.slug}/register?email=${partner.email}`}
         target="_blank"
       >
         <Button text="Update profile" className="h-7 w-full px-3 sm:w-fit" />

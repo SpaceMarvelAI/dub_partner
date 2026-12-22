@@ -1,7 +1,7 @@
 import {
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
 } from "@dub/utils";
 import {
@@ -60,7 +60,7 @@ export default function NetworkPartnerApplicationRejected({
               affects your access to the{" "}
               <Link
                 className="text-neutral-800 underline"
-                href={`https://${BRAND_DOMAIN}/help/article/program-marketplace`}
+                href={`${BRAND_SITE_URL}/help/article/program-marketplace`}
               >
                 program marketplace
               </Link>

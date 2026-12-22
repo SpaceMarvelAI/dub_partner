@@ -1,11 +1,11 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   DUB_LOGO,
   DUB_THUMBNAIL,
   DUB_WORDMARK,
   getPrettyUrl,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -100,7 +100,7 @@ export default function ProgramWelcome({
             <Text className="mb-4 text-sm leading-5 text-neutral-800">
               1. <span className="font-medium">Connect your bank account</span>:{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/how-to-set-up-bank-account`}
+                href={`${BRAND_SITE_URL}/help/article/how-to-set-up-bank-account`}
                 className="font-semibold text-neutral-800 underline underline-offset-2"
               >
                 Set up a bank account
@@ -144,7 +144,7 @@ export default function ProgramWelcome({
               </Link>{" "}
               to your program, or{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/docs/partners/embedded-referrals`}
+                href={`${BRAND_SITE_URL}/docs/partners/embedded-referrals`}
                 className="font-semibold text-neutral-800 underline underline-offset-2"
               >
                 enroll them automatically.

@@ -1,11 +1,11 @@
 import {
+  ASSETS_BASE_URL,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   currencyFormatter,
   DUB_WORDMARK,
   formatDate,
-  ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -87,7 +87,7 @@ export default function PartnerPayoutProcessed({
       <>
         Since this payout is below the{" "}
         <a
-          href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work`}
+          href={`${BRAND_SITE_URL}/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work`}
           target="_blank"
           className="font-medium text-black underline decoration-dotted underline-offset-2"
         >

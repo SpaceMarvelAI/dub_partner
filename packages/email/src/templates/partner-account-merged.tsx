@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
+import { BRAND_NAME, BRAND_SITE_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -49,13 +49,14 @@ export default function PartnerAccountMerged({
             </Text>
 
             <Text className="text-base text-neutral-600">
-              The merged account ({sourceEmail}) has been deleted. To use {BRAND_NAME}
+              The merged account ({sourceEmail}) has been deleted. To use{" "}
+              {BRAND_NAME}
               with that email, a new account will need to be created.
             </Text>
 
             <Text className="text-base text-neutral-600">
-              <Link href={`https://${BRAND_DOMAIN}/support`}>Contact support</Link> if you
-              have any questions.
+              <Link href={`${BRAND_SITE_URL}/support`}>Contact support</Link> if
+              you have any questions.
             </Text>
 
             <Footer email={email} />

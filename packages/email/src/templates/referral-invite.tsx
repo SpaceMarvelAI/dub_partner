@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
+import { BRAND_NAME, BRAND_SITE_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -16,7 +16,7 @@ import { Footer } from "../components/footer";
 
 export default function ReferralInvite({
   email = "panic@thedis.co",
-  url = `https://${BRAND_DOMAIN}`,
+  url = `${BRAND_SITE_URL}`,
   workspaceUser = "Brendon Urie",
   workspaceUserEmail = "panic@thedis.co",
 }: {

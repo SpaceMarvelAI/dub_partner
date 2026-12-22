@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,7 +22,7 @@ import { Footer } from "../../components/footer";
 
 export default function StablecoinPayoutsAnnouncement({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://partners.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_PARTNERS_URL}/account/settings`,
 }: {
   email: string;
   unsubscribeUrl: string;
@@ -65,7 +70,7 @@ export default function StablecoinPayoutsAnnouncement({
 
             <Section className="mb-4 text-center">
               <Link
-                href="https://ship.dub.co/stablecoins"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -95,7 +100,7 @@ export default function StablecoinPayoutsAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/stablecoins-connect"
+                href={`${BRAND_SITE_URL}`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",
@@ -112,7 +117,7 @@ export default function StablecoinPayoutsAnnouncement({
               </Link>
               <Text className="mt-3 text-center text-xs text-neutral-500">
                 <Link
-                  href="https://ship.dub.co/stablecoins"
+                  href={`${BRAND_SITE_URL}`}
                   className="mt-3 text-center text-xs text-neutral-600 underline"
                   style={{
                     color: "#525252",
@@ -128,7 +133,7 @@ export default function StablecoinPayoutsAnnouncement({
                 countries.
                 <br />
                 <Link
-                  href="https://ship.dub.co/payout-countries"
+                  href={`${BRAND_SITE_URL}`}
                   className="text-xs text-neutral-600 underline"
                 >
                   View the list of supported countries
@@ -140,7 +145,7 @@ export default function StablecoinPayoutsAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/marketplace"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -170,7 +175,7 @@ export default function StablecoinPayoutsAnnouncement({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/marketplace"
+                href={`${BRAND_SITE_URL}`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",

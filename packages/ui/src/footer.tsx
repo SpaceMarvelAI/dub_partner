@@ -1,6 +1,12 @@
 "use client";
 
-import { ALL_TOOLS, ASSETS_BASE_URL, cn, createHref } from "@dub/utils";
+import {
+  ALL_TOOLS,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  cn,
+  createHref,
+} from "@dub/utils";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -67,7 +73,7 @@ const navigation = {
     { name: "Pricing", href: "/pricing" },
     {
       name: "Affiliates",
-      href: "https://partners.dub.co/dub",
+      href: `${BRAND_PARTNERS_URL}/dub`,
       target: "_blank",
     },
   ],

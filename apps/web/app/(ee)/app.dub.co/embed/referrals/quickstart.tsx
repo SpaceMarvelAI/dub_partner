@@ -12,7 +12,12 @@ import {
   useCopyToClipboard,
   useMediaQuery,
 } from "@dub/ui";
-import { cn, DUB_LOGO, TREMENDOUS_SUPPORTED_COUNTRIES } from "@dub/utils";
+import {
+  BRAND_PARTNERS_URL,
+  cn,
+  DUB_LOGO,
+  TREMENDOUS_SUPPORTED_COUNTRIES,
+} from "@dub/utils";
 import { motion } from "motion/react";
 import { useReferralsEmbedData } from "./page-client";
 
@@ -149,7 +154,7 @@ export function ReferralsEmbedQuickstart({
                   if (showTremendousSettings) {
                     setSelectedTab("Settings");
                   } else {
-                    window.open("https://partners.dub.co/payouts", "_blank");
+                    window.open(`${BRAND_PARTNERS_URL}/payouts`, "_blank");
                   }
                 }}
                 text="Connect payouts"

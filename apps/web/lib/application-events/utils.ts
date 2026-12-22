@@ -1,3 +1,4 @@
+import { BRAND_APP_URL, BRAND_PARTNERS_URL } from "@dub/utils";
 import { ApplicationEventStages } from "../types";
 import { APPLICATION_ID_COOKIE_PREFIX } from "./schema";
 
@@ -32,13 +33,11 @@ export const getApplicationSourceLabelTooltip = (
   if (isMarketplaceReferralSource(referralSource))
     return {
       label: "SpaceMarvel Marketplace",
-      tooltip:
-        "This application came from your [SpaceMarvel Program Marketplace](https://partners.dub.co/marketplace) listing",
+      tooltip: `This application came from your [SpaceMarvel Program Marketplace](${BRAND_PARTNERS_URL}/marketplace) listing`,
     };
   return {
     label: "Public application form",
-    tooltip:
-      "This application came from your [public application form](https://app.dub.co/program/groups/default/branding?tab=application)",
+    tooltip: `This application came from your [public application form](${BRAND_APP_URL}/program/groups/default/branding?tab=application)`,
   };
 };
 

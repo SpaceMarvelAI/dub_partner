@@ -1,7 +1,7 @@
 import {
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   currencyFormatter,
   DUB_WORDMARK,
   OG_AVATAR_URL,
@@ -69,7 +69,7 @@ export default function ConnectPayoutReminder({
             <Text className="text-sm leading-6 text-neutral-600">
               You have pending rewards on {BRAND_NAME} Partners, but you need to{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts`}
+                href={`${BRAND_SITE_URL}/help/article/receiving-payouts`}
                 className="font-semibold text-black underline"
               >
                 connect your payout details (bank account)

@@ -1,11 +1,11 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
   linkConstructor,
   pluralize,
   timeAgo,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -144,7 +144,7 @@ export default function LinksImported({
             <Text className="text-sm leading-6 text-black">
               If you haven't already{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/how-to-add-custom-domain#step-2-configure-your-domain`}
+                href={`${BRAND_SITE_URL}/help/article/how-to-add-custom-domain#step-2-configure-your-domain`}
                 className="font-medium text-blue-600 no-underline"
               >
                 configured your {pluralize("domain", domains.length)}

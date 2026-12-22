@@ -20,6 +20,7 @@ import {
   useTable,
 } from "@dub/ui";
 import {
+  BRAND_PARTNERS_URL,
   capitalize,
   cn,
   currencyFormatter,
@@ -311,7 +312,7 @@ function ProgramCell({
       />
       <a
         className="truncate text-sm font-medium decoration-dotted underline-offset-2 hover:cursor-alias hover:text-neutral-900 hover:underline"
-        href={`https://partners.dub.co/${program.slug}`}
+        href={`${BRAND_PARTNERS_URL}/${program.slug}`}
         target="_blank"
       >
         {program.name}
@@ -347,7 +348,7 @@ function ProgramCell({
           }
         >
           <a
-            href={`https://partners.dub.co/marketplace/${program.slug}`}
+            href={`${BRAND_PARTNERS_URL}/marketplace/${program.slug}`}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(

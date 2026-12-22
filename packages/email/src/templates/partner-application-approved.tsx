@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
   ASSETS_BASE_URL,
   BRAND_PARTNERS_URL,
-  BRAND_DOMAIN,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -186,7 +186,7 @@ export default function PartnerApplicationApproved({
             <Text className="ml-1 text-sm leading-5 text-black">
               4. Learn how to{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/navigating-partner-program`}
+                href={`${BRAND_SITE_URL}/help/article/navigating-partner-program`}
                 className="font-semibold text-black underline"
               >
                 navigate the program dashboard
@@ -198,7 +198,7 @@ export default function PartnerApplicationApproved({
               <Text className="ml-1 text-sm leading-5 text-black">
                 5. Connect your Stripe account to{" "}
                 <Link
-                  href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts`}
+                  href={`${BRAND_SITE_URL}/help/article/receiving-payouts`}
                   className="font-semibold text-black underline"
                 >
                   enable payouts

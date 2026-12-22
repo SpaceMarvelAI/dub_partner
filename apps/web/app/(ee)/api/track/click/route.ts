@@ -17,7 +17,12 @@ import { RedisLinkProps } from "@/lib/types";
 import { formatRedisLink, redis, redisGlobalWithTimeout } from "@/lib/upstash";
 import { DiscountSchema } from "@/lib/zod/schemas/discount";
 import { PartnerSchema } from "@/lib/zod/schemas/partners";
-import { getDomainWithoutWWW, isValidUrl, nanoid } from "@dub/utils";
+import {
+  BRAND_APP_URL,
+  getDomainWithoutWWW,
+  isValidUrl,
+  nanoid,
+} from "@dub/utils";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import * as z from "zod/v4";
@@ -137,7 +142,7 @@ export const POST = withAxiom(async (req) => {
       if (!allowRequest) {
         throw new DubApiError({
           code: "forbidden",
-          message: `Request origin '${getHostnameFromRequest(req)}' is not included in the allowed hostnames for this workspace. Update your allowed hostnames here: https://app.dub.co/settings/tracking`,
+          message: `Request origin '${getHostnameFromRequest(req)}' is not included in the allowed hostnames for this workspace. Update your allowed hostnames here: ${BRAND_APP_URL}/settings/tracking`,
         });
       }
 

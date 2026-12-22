@@ -15,6 +15,7 @@ import {
   Tooltip,
   useMediaQuery,
 } from "@dub/ui";
+import { BRAND_PARTNERS_URL } from "@dub/utils";
 import { cn, currencyFormatter } from "@dub/utils/src";
 import { OTPInput } from "input-otp";
 import { AnimatePresence, motion } from "motion/react";
@@ -535,7 +536,7 @@ export function ReferralsEmbedSettings() {
           hasAnyConnected={hasAnyConnected}
           // for custom SSO login programs, we just redirect to the login page
           // so they can easily login with SSO instead of creating a new account
-          programRegisterUrl={`https://partners.dub.co/${program.slug}/${
+          programRegisterUrl={`${BRAND_PARTNERS_URL}/${program.slug}/${
             SSO_LOGIN_PROGRAMS.some(({ slug }) => slug === program.slug)
               ? "login"
               : `register${partner.email ? `?email=${partner.email}` : ""}`

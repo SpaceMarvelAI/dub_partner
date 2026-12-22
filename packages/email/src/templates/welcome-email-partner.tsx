@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
+import {
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -54,7 +59,7 @@ export default function WelcomeEmailPartner({
               </strong>
               : Start by{" "}
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
+                href={`${BRAND_PARTNERS_URL}/profile`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 filling out your partner profile
@@ -69,7 +74,7 @@ export default function WelcomeEmailPartner({
               </strong>
               : After completing your profile, you can apply to{" "}
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/join-network`}
+                href={`${BRAND_PARTNERS_URL}/profile`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 join our partner network
@@ -84,7 +89,7 @@ export default function WelcomeEmailPartner({
               : Once you're approved for our partner network, you can start
               applying to programs via our{" "}
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/marketplace`}
+                href={`${BRAND_PARTNERS_URL}/marketplace`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 program marketplace
@@ -98,14 +103,14 @@ export default function WelcomeEmailPartner({
               </strong>
               :{" "}
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/connect-payouts`}
+                href={`${BRAND_PARTNERS_URL}/payouts`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 Connect a payout method
               </Link>{" "}
               to get paid for your referrals. Learn more about{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts`}
+                href={`${BRAND_SITE_URL}/help/article/receiving-payouts`}
                 className="font-semibold text-black underline underline-offset-4"
               >
                 receiving payouts on {BRAND_NAME}

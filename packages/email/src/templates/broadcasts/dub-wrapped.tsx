@@ -1,4 +1,11 @@
-import { COUNTRIES, DUB_WORDMARK, smartTruncate, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_SITE_URL,
+  COUNTRIES,
+  DUB_WORDMARK,
+  smartTruncate,
+} from "@dub/utils";
 import { nFormatter } from "@dub/utils/src/functions";
 import {
   Body,
@@ -120,7 +127,7 @@ export default function DubWrapped({
       image: `${ASSETS_BASE_URL}/blog/free-dot-link.jpg`,
       cta: {
         text: "Read the announcement",
-        href: "https://ship.dub.co/free-domains",
+        href: `${BRAND_SITE_URL}`,
       },
     },
     {
@@ -130,7 +137,7 @@ export default function DubWrapped({
       image: `${ASSETS_BASE_URL}/changelog/new-dashboard.jpg`,
       cta: {
         text: "Read the announcement",
-        href: "https://ship.dub.co/builder",
+        href: `${BRAND_SITE_URL}`,
       },
     },
     {
@@ -140,7 +147,7 @@ export default function DubWrapped({
       image: `${ASSETS_BASE_URL}/blog/dub-api.jpg`,
       cta: {
         text: "Read the announcement",
-        href: "https://dub.co/blog/announcing-dub-api",
+        href: `${BRAND_SITE_URL}/blog/announcing-dub-api`,
       },
     },
   ];
@@ -268,14 +275,14 @@ export default function DubWrapped({
             <Text className="text-sm leading-6 text-black">
               You can also check out more updates on our{" "}
               <Link
-                href="https://ship.dub.co/blog"
+                href={`${BRAND_SITE_URL}`}
                 className="text-black underline underline-offset-2"
               >
                 blog
               </Link>{" "}
               and{" "}
               <Link
-                href="https://ship.dub.co/changelog"
+                href={`${BRAND_SITE_URL}`}
                 className="text-black underline underline-offset-2"
               >
                 changelog
@@ -350,7 +357,7 @@ const StatTable = ({
                 {title === "Top Links" ? (
                   <div className="py-2">
                     <Link
-                      href={`https://app.dub.co/${workspaceSlug}/analytics?domain=${domain}&key=${path}&interval=1y`}
+                      href={`${BRAND_APP_URL}/${workspaceSlug}/analytics?domain=${domain}&key=${path}&interval=1y`}
                       className="font-medium text-black underline underline-offset-2"
                     >
                       {smartTruncate(item, 33)} ↗

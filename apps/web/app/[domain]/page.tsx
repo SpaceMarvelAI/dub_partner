@@ -4,7 +4,7 @@ import { FeaturesSection } from "@/ui/placeholders/features-section";
 import { Hero } from "@/ui/placeholders/hero";
 import { LearnMoreButton } from "@/ui/placeholders/learn-more-button";
 import { Logo } from "@dub/ui";
-import { cn, constructMetadata } from "@dub/utils";
+import { BRAND_APP_URL, cn, constructMetadata } from "@dub/utils";
 import { BubbleIcon } from "../../ui/placeholders/bubble-icon";
 import { BrowserGraphic } from "./browser-graphic";
 
@@ -68,7 +68,7 @@ export default function CustomDomainPage() {
             "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:5px] [animation-delay:300ms] [animation-duration:1s] [animation-fill-mode:both]",
           )}
         >
-          <ButtonLink variant="primary" href="https://app.dub.co/register">
+          <ButtonLink variant="primary" href={`${BRAND_APP_URL}/register`}>
             Try SpaceMarvel today
           </ButtonLink>
           <LearnMoreButton utmParams={UTM_PARAMS} />

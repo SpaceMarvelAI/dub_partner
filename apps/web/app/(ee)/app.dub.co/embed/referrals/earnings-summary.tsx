@@ -1,6 +1,6 @@
 import { SSO_LOGIN_PROGRAMS } from "@/lib/auth/sso-login-programs";
 import { Button, InfoTooltip } from "@dub/ui";
-import { currencyFormatter } from "@dub/utils";
+import { BRAND_PARTNERS_URL, currencyFormatter } from "@dub/utils";
 import { useReferralsEmbedData } from "./page-client";
 
 export function ReferralsEmbedEarningsSummary({
@@ -29,7 +29,7 @@ export function ReferralsEmbedEarningsSummary({
               : // for custom SSO login programs, we just redirect to the login page
                 // so they can easily login with SSO instead of creating a new account
                 window.open(
-                  `https://partners.dub.co/${program.slug}/${
+                  `${BRAND_PARTNERS_URL}/${program.slug}/${
                     SSO_LOGIN_PROGRAMS.some(({ slug }) => slug === program.slug)
                       ? "login"
                       : `register${partner.email ? `?email=${partner.email}` : ""}`

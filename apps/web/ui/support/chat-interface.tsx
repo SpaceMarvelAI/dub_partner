@@ -5,7 +5,14 @@ import useProgramEnrollments from "@/lib/swr/use-program-enrollments";
 import { useChat } from "@ai-sdk/react";
 import { Combobox } from "@dub/ui";
 import { OfficeBuilding, PaperPlane, Users2, Xmark } from "@dub/ui/icons";
-import { ASSETS_BASE_URL, cn, fetcher, OG_AVATAR_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_PARTNERS_URL,
+  cn,
+  fetcher,
+  OG_AVATAR_URL,
+} from "@dub/utils";
 import { DefaultChatTransport, isFileUIPart, UIMessage } from "ai";
 import { Paperclip } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -485,7 +492,7 @@ export function ChatInterface({
           </p>
         </div>
         <a
-          href="https://app.dub.co/login"
+          href={`${BRAND_APP_URL}/login`}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700"
@@ -571,7 +578,7 @@ export function ChatInterface({
                   profile.
                 </p>
                 <a
-                  href="https://partners.dub.co"
+                  href={`${BRAND_PARTNERS_URL}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-600 shadow-sm transition-colors hover:bg-neutral-50"
