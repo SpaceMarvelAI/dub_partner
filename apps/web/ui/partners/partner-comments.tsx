@@ -3,13 +3,15 @@
 import { createPartnerCommentAction } from "@/lib/actions/partners/create-partner-comment";
 import { deletePartnerCommentAction } from "@/lib/actions/partners/delete-partner-comment";
 import { updatePartnerCommentAction } from "@/lib/actions/partners/update-partner-comment";
+import { uploadCommentAttachmentAction } from "@/lib/actions/partners/upload-comment-attachment";
+import { PROGRAM_ALLOWED_ATTACHMENT_TYPES } from "@/lib/messages/constants";
 import { mutatePrefix } from "@/lib/swr/mutate";
 import { usePartnerComments } from "@/lib/swr/use-partner-comments";
 import useUser from "@/lib/swr/use-user";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { PartnerCommentProps } from "@/lib/types";
 import { ThreeDots } from "@/ui/shared/icons";
-import { MessageInput } from "@/ui/shared/message-input";
+import { MessageInput, PendingAttachment } from "@/ui/shared/message-input";
 import {
   AnimatedSizeContainer,
   Button,
@@ -47,11 +49,78 @@ export function PartnerComments({
     createPartnerCommentAction,
   );
 
+  const { executeAsync: uploadAttachment } = useAction(
+    uploadCommentAttachmentAction,
+  );
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+
+  const removeAttachment = (id: string) =>
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
+
+  const addFiles = async (files: File[]) => {
+    for (const file of files) {
+      const id = uuid();
+      const { name, size, type } = file;
+      setAttachments((prev) => [
+        ...prev,
+        { id, file, name, size, type, uploading: true },
+      ]);
+
+      try {
+        const result = await uploadAttachment({
+          workspaceId: workspaceId!,
+          fileName: name,
+          contentType:
+            type as (typeof PROGRAM_ALLOWED_ATTACHMENT_TYPES)[number],
+          contentLength: size,
+        });
+        if (!result?.data) throw new Error(result?.serverError);
+
+        const upload = await fetch(result.data.signedUrl, {
+          method: "PUT",
+          body: file,
+          headers: { "Content-Type": type },
+        });
+        if (!upload.ok) throw new Error();
+
+        const { storageKey, name: storedName } = result.data;
+        setAttachments((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, name: storedName, storageKey, uploading: false }
+              : a,
+          ),
+        );
+      } catch (e) {
+        removeAttachment(id);
+        toast.error((e as Error).message || "Failed to upload file");
+      }
+    }
+  };
+
   return (
     <div className={isPage ? "max-w-[900px]" : "mt-4"}>
       <MessageInput
-        onSendMessage={(text) => {
+        {...(isPage && {
+          attachments,
+          onAddFiles: addFiles,
+          onRemoveAttachment: removeAttachment,
+          allowedFileTypes: PROGRAM_ALLOWED_ATTACHMENT_TYPES,
+        })}
+        onSendMessage={(message, files) => {
           if (!user) return false;
+
+          // attachments are stored in the comment as links
+          const text = [
+            message,
+            ...files.map(
+              (f) =>
+                `[${f.name}](/api/comment-attachments?workspaceId=${workspaceId}&key=${encodeURIComponent(f.storageKey)})`,
+            ),
+          ]
+            .filter(Boolean)
+            .join("\n\n");
+          setAttachments([]);
 
           const createdAt = new Date();
 

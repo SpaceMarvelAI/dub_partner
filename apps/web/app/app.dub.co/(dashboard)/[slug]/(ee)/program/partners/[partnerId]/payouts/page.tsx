@@ -17,7 +17,7 @@ import {
   useTable,
 } from "@dub/ui";
 import { Copy, Dots, Eye, MoneyBill2 } from "@dub/ui/icons";
-import { cn, currencyFormatter, formatDate } from "@dub/utils";
+import { cn, currencyFormatter, fetcher, formatDate } from "@dub/utils";
 import {
   BADGE_COLORS,
   PAYOUT_METHOD_LABELS,
@@ -27,6 +27,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import useSWR from "swr";
 
 const PAGE_SIZE = 100;
 
@@ -212,10 +213,20 @@ function PayoutMethodCard({ partner }: { partner: EnrolledPartnerProps }) {
       : "Not connected";
 
   const minimum = program?.minPayoutAmount
-    ? ` for amounts of ${currencyFormatter(program.minPayoutAmount, {
+    ? ` for balances over ${currencyFormatter(program.minPayoutAmount, {
         trailingZeroDisplay: "stripIfInteger",
-      })} or more`
+      })}`
     : "";
+
+  const { id: workspaceId } = useWorkspace();
+  const { data: bank } = useSWR<{ last4: string | null }>(
+    workspaceId &&
+      !isExternal &&
+      partner.payoutsEnabledAt &&
+      partner.defaultPayoutMethod === "connect" &&
+      `/api/partners/${partner.id}/payout-method?workspaceId=${workspaceId}`,
+    fetcher,
+  );
 
   return (
     <div className="border-border-subtle flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-white px-5 py-3">
@@ -223,12 +234,15 @@ function PayoutMethodCard({ partner }: { partner: EnrolledPartnerProps }) {
       <div className="min-w-0 flex-1">
         <p className="text-content-emphasis text-sm">
           Payout method: {program ? (isExternal ? "External" : method) : "—"}
+          {!isExternal && bank?.last4 && ` · •••• ${bank.last4}`}
         </p>
         {program && (
           <p className="text-content-subtle text-xs">
             {!isExternal && !partner.payoutsEnabledAt
               ? "Payouts can be sent once this partner connects a payout method."
-              : `Payouts are sent${isExternal ? " through your external system" : ""} when you confirm them${minimum}.`}
+              : isExternal
+                ? `Payouts are sent through your external system when you confirm them${minimum}.`
+                : `Payouts are sent on the 5th of each month${minimum}.`}
           </p>
         )}
       </div>

@@ -329,7 +329,19 @@ export function MessageInput({
           )}
         >
           {footerNote ? (
-            <span className="text-sm text-neutral-500">{footerNote}</span>
+            <div className="flex items-center gap-3">
+              {canAddFiles && (
+                <button
+                  type="button"
+                  aria-label="Attach file"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                >
+                  <Paperclip className="size-4" />
+                </button>
+              )}
+              <span className="text-sm text-neutral-500">{footerNote}</span>
+            </div>
           ) : (
             <MessageInputToolbar
               disabled={Boolean(permissionsError)}

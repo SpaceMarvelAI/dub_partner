@@ -36,6 +36,14 @@ export const NetworkPartnersStatusSchema = z.enum([
   "ignored",
 ]);
 
+// the audience chips above the partner network cards
+export const PARTNER_NETWORK_SEGMENTS = [
+  "saas",
+  "newsletters",
+  "youtube",
+  "agencies",
+] as const;
+
 export const getNetworkPartnersQuerySchema = z
   .object({
     status: NetworkPartnersStatusSchema.default("discover"),
@@ -43,6 +51,7 @@ export const getNetworkPartnersQuerySchema = z
     starred: booleanQuerySchema.nullish(),
     sortBy: z.enum(["relevance", "subscribers"]).default("relevance"),
     platform: z.enum(PlatformType).optional(),
+    segment: z.enum(PARTNER_NETWORK_SEGMENTS).optional(),
     partnerIds: z
       .union([z.string(), z.array(z.string())])
       .transform((v) => (Array.isArray(v) ? v : v.split(",")))
@@ -86,6 +95,7 @@ export const NetworkPartnerSchema = PartnerSchema.pick({
   ignoredAt: z.date().nullable(),
   recruitedAt: z.date().nullable(),
   categories: z.array(z.string()),
+  conversionRate: z.coerce.number().nullish(),
   platforms: z.array(partnerPlatformSchema),
 });
 

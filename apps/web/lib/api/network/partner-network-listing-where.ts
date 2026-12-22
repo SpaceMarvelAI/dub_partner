@@ -5,7 +5,17 @@ export type PartnerNetworkListingParams = {
   partnerIds?: string[];
   country?: string;
   platform?: PlatformType;
+  segment?: "saas" | "newsletters" | "youtube" | "agencies";
 };
+
+const SEGMENT_WHERE = {
+  saas: { industryInterests: { some: { industryInterest: "SaaS" } } },
+  newsletters: { salesChannels: { some: { salesChannel: "Newsletters" } } },
+  youtube: {
+    platforms: { some: { type: "youtube", verifiedAt: { not: null } } },
+  },
+  agencies: { profileType: "company" },
+} satisfies Record<string, Prisma.PartnerWhereInput>;
 
 export type PartnerNetworkListingParts = {
   listingPartnerBase: Omit<Prisma.PartnerWhereInput, "platforms">;
@@ -39,6 +49,8 @@ export function partnerNetworkListingParts(
       ...(params.country && {
         country: params.country,
       }),
+      // AND so it can't overwrite the platform filter below
+      ...(params.segment && { AND: [SEGMENT_WHERE[params.segment]] }),
     },
     listingPlatformSome,
   };

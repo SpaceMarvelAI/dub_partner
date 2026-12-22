@@ -5,15 +5,7 @@ import { GroupsTable } from "./groups-table";
 
 export default function ProgramPartnersGroups() {
   return (
-    <PageContent
-      title="Groups"
-      titleInfo={{
-        title:
-          "Learn how you can create partner groups to segment partners by rewards, discounts, performance, location, and more.",
-        href: "https://dub.co/help/article/partner-groups",
-      }}
-      controls={<CreateGroupButton />}
-    >
+    <PageContent title="Groups" controls={<CreateGroupButton />}>
       <PageWidthWrapper>
         <GroupsTable />
       </PageWidthWrapper>

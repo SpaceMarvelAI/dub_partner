@@ -3,10 +3,10 @@ import { createId } from "@/lib/api/create-id";
 import { DubApiError } from "@/lib/api/errors";
 import { getGroups } from "@/lib/api/groups/get-groups";
 import { getDefaultProgramIdOrThrow } from "@/lib/api/programs/get-default-program-id-or-throw";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
-import { isAtQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import {
   createGroupSchema,
@@ -16,6 +16,7 @@ import {
   GroupSchemaExtended,
   sanitizeAdditionalLinks,
 } from "@/lib/zod/schemas/groups";
+import { Prisma, Reward } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import * as z from "zod/v4";
@@ -46,7 +47,7 @@ export const POST = withWorkspace(
   async ({ workspace, req, session }) => {
     const programId = getDefaultProgramIdOrThrow(workspace);
 
-    const { name, slug, color } = createGroupSchema.parse(
+    const { name, slug, color, copyDefaultRewards } = createGroupSchema.parse(
       await parseRequestBody(req),
     );
 
@@ -61,6 +62,11 @@ export const POST = withWorkspace(
           },
           include: {
             partnerGroupDefaultLinks: true,
+            clickReward: true,
+            leadReward: true,
+            saleReward: true,
+            referralReward: true,
+            discount: true,
           },
         },
       },
@@ -117,6 +123,39 @@ export const POST = withWorkspace(
         autoApprovePartnersEnabledAt,
       } = program.groups[0];
 
+      // a reward or discount belongs to exactly one group, so copy the rows
+      const copyReward = async (reward: Reward | null) => {
+        if (!copyDefaultRewards || !reward) return undefined;
+        const { id, createdAt, updatedAt, modifiers, config, ...data } = reward;
+        const copy = await tx.reward.create({
+          data: {
+            ...data,
+            id: createId({ prefix: "rw_" }),
+            modifiers: modifiers ?? Prisma.DbNull,
+            config: config ?? Prisma.DbNull,
+          },
+        });
+        return copy.id;
+      };
+
+      const defaultGroup = program.groups[0];
+      let discountId: string | undefined;
+
+      if (copyDefaultRewards && defaultGroup.discount) {
+        const { id, createdAt, updatedAt, ...data } = defaultGroup.discount;
+        const copy = await tx.discount.create({
+          data: { ...data, id: createId({ prefix: "disc_" }) },
+        });
+        discountId = copy.id;
+      }
+
+      const rewardIds = {
+        clickRewardId: await copyReward(defaultGroup.clickReward),
+        leadRewardId: await copyReward(defaultGroup.leadReward),
+        saleRewardId: await copyReward(defaultGroup.saleReward),
+        referralRewardId: await copyReward(defaultGroup.referralReward),
+      };
+
       return await tx.partnerGroup.create({
         data: {
           id: createId({ prefix: "grp_" }),
@@ -124,6 +163,8 @@ export const POST = withWorkspace(
           name,
           slug,
           color,
+          ...rewardIds,
+          discountId,
           logo,
           wordmark,
           brandColor,

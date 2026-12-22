@@ -551,6 +551,11 @@ const createCustomCommissionSchema = z.object({
 
 const createLeadCommissionSchema = z.object({
   type: z.literal("lead"),
+  description: z
+    .string()
+    .max(190)
+    .nullish()
+    .describe("A note stored on the commission (max 190 characters)."),
   partnerId: z
     .string()
     .describe("The ID of the partner to create the commission for."),
@@ -608,6 +613,11 @@ const createLeadCommissionSchema = z.object({
 const createSaleCommissionSchema = z
   .object({
     type: z.literal("sale"),
+    description: z
+      .string()
+      .max(190)
+      .nullish()
+      .describe("A note stored on the commission (max 190 characters)."),
     partnerId: z
       .string()
       .describe("The ID of the partner to create the commission for."),
