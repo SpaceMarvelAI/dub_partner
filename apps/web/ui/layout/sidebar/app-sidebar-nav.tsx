@@ -66,7 +66,6 @@ import { LinesY } from "./icons/lines-y";
 import { User } from "./icons/user";
 import { SidebarNav, SidebarNavAreas, SidebarNavGroups } from "./sidebar-nav";
 import { SidebarUsage } from "./sidebar-usage";
-import { SpecialNewsContent } from "./special-news-content";
 import { useProgramApplicationsCount } from "./use-program-applications-count";
 import { WorkspaceDropdown } from "./workspace-dropdown";
 
@@ -494,13 +493,7 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
   }),
 };
 
-export function AppSidebarNav({
-  toolContent,
-  newsContent,
-}: {
-  toolContent?: ReactNode;
-  newsContent?: ReactNode;
-}) {
+export function AppSidebarNav({ toolContent }: { toolContent?: ReactNode }) {
   const { slug } = useParams() as { slug?: string };
   const pathname = usePathname();
   const { router, getQueryString } = useRouterStuff();
@@ -692,15 +685,6 @@ export function AppSidebarNav({
           <div className="px-3 pb-2">{AppBottomContent}</div>
           {freePlanOrTrial && <SidebarUsage />}
         </>
-      }
-      newsContent={
-        currentArea === "program" &&
-        defaultProgramId &&
-        !["enterprise", "advanced"].includes(plan ?? "") ? (
-          <SpecialNewsContent />
-        ) : !freePlanOrTrial && currentArea === "links" ? (
-          newsContent
-        ) : null
       }
     />
   );
