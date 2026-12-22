@@ -17,6 +17,7 @@ on:
       - "docs/upstream.md"
       - "docs/upstream-both-sides.txt"
       - "scripts/upstream-drift.sh"
+      - "deploy/**"
   workflow_dispatch:
 
 jobs:
