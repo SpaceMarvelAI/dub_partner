@@ -332,3 +332,12 @@ If we ever ship our own broadcasts, write new templates using `BRAND_*` constant
 
 Our edits in upstream files are one-line substitutions of a literal with a `brand.ts` constant, so conflicts
 resolve by re-applying the substitution.
+
+## Disposition added with the SpaceMarvel rebrand and partner redesign (2026-12-22)
+
+403 more files are now changed on both sides, mostly by the rebrand, the partner screen redesign and the
+backlog work. They are listed in `upstream-both-sides.txt`.
+
+**Disposition: ours wins.** Keep our version. Never `git merge upstream/main`. They were recorded as a
+group and not reviewed one by one, so when cherry-picking a security or correctness fix from upstream that
+touches one of them, merge that change into our version by hand.
