@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { ASSETS_BASE_URL, BRAND_NAME, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -32,7 +32,7 @@ export default function PartnerIdentityVerified({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-semibold text-neutral-800">
@@ -41,12 +41,12 @@ export default function PartnerIdentityVerified({
 
             <Text className="text-sm leading-6 text-neutral-600">
               Hi {partner.name}, your identity has been verified for your
-              partner profile on Dub!
+              partner profile on {BRAND_NAME}!
             </Text>
 
             <Section className="mb-8 text-center">
               <Img
-                src="https://assets.dub.co/email-assets/partner-verify-identity-hero.jpg"
+                src={`${ASSETS_BASE_URL}/email-assets/partner-verify-identity-hero.jpg`}
                 width="196"
                 height="153"
                 alt="Identity verification"

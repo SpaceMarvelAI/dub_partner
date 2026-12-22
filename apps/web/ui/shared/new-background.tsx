@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -30,7 +30,7 @@ export function NewBackground({
         )}
       >
         <Image
-          src="https://assets.dub.co/misc/welcome-background-grid.svg"
+          src={`${ASSETS_BASE_URL}/misc/welcome-background-grid.svg`}
           onLoad={() => setIsGridLoaded(true)}
           alt=""
           width={1750}
@@ -38,7 +38,7 @@ export function NewBackground({
           className="absolute inset-0"
         />
         <Image
-          src="https://assets.dub.co/misc/welcome-background.svg"
+          src={`${ASSETS_BASE_URL}/misc/welcome-background.svg`}
           onLoad={() => setIsBackgroundLoaded(true)}
           alt=""
           width={1750}

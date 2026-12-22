@@ -208,7 +208,7 @@ export function SettingsPageClient() {
       <PageWidthWrapper className="mb-8 grid gap-8">
         <Form
           title="Your Name"
-          description="This is your display name on Dub."
+          description="This is your display name on SpaceMarvel."
           inputAttrs={{
             name: "name",
             defaultValue:
@@ -230,7 +230,7 @@ export function SettingsPageClient() {
         />
         <Form
           title="Your Email"
-          description="This will be the email you use to log in to Dub and receive notifications. A confirmation is required for changes."
+          description="This will be the email you use to log in to SpaceMarvel and receive notifications. A confirmation is required for changes."
           inputAttrs={{
             name: "email",
             type: "email",

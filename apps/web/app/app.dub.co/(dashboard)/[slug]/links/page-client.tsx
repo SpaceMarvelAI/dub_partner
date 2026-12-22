@@ -40,6 +40,7 @@ import { Download, Globe, TableIcon, Tag } from "@dub/ui/icons";
 import {
   isWorkspaceBillingTrialActive,
   type TrialLimitResource,
+  ASSETS_BASE_URL,
 } from "@dub/utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
@@ -308,7 +309,7 @@ const MoreLinkOptions = () => {
                   text="Import from Bitly"
                   icon={
                     <img
-                      src="https://assets.dub.co/misc/icons/bitly.svg"
+                      src={`${ASSETS_BASE_URL}/misc/icons/bitly.svg`}
                       alt="Bitly logo"
                       className="h-4 w-4"
                     />
@@ -330,7 +331,7 @@ const MoreLinkOptions = () => {
                   text="Import from Rebrandly"
                   icon={
                     <img
-                      src="https://assets.dub.co/misc/icons/rebrandly.svg"
+                      src={`${ASSETS_BASE_URL}/misc/icons/rebrandly.svg`}
                       alt="Rebrandly logo"
                       className="h-4 w-4"
                     />
@@ -352,7 +353,7 @@ const MoreLinkOptions = () => {
                   text="Import from Short.io"
                   icon={
                     <img
-                      src="https://assets.dub.co/misc/icons/short.svg"
+                      src={`${ASSETS_BASE_URL}/misc/icons/short.svg`}
                       alt="Short.io logo"
                       className="h-4 w-4"
                     />

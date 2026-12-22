@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
           uiComponent.row({
             mainContent: [
               uiComponent.text({
-                text: "Dub Admin View",
+                text: "SpaceMarvel Admin View",
                 size: "M",
                 color: "NORMAL",
               }),
@@ -167,7 +167,7 @@ export async function POST(req: NextRequest) {
             asideContent: [
               uiComponent.linkButton({
                 url: `https://admin.dub.co/partners/network?search=${id}&partnerId=${id}`,
-                label: "View in Dub",
+                label: "View in SpaceMarvel",
               }),
             ],
           }),

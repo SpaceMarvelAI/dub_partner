@@ -241,6 +241,7 @@ export interface RedisLinkProps {
   expiresAt?: Date;
   expiredUrl?: string;
   disabledAt?: Date;
+  quarantinedAt?: Date;
   ios?: string;
   android?: string;
   geo?: object;

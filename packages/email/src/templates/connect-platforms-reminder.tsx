@@ -1,4 +1,10 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -16,7 +22,7 @@ import { Footer } from "../components/footer";
 
 export default function ConnectPlatformsReminder({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://partners.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_PARTNERS_URL}/account/settings`,
 }) {
   return (
     <Html>
@@ -39,9 +45,8 @@ export default function ConnectPlatformsReminder({
             <Section className="mt-2 text-center">
               <Img
                 src={DUB_WORDMARK}
-                width="65"
                 height="32"
-                alt="Dub"
+                alt={BRAND_NAME}
                 style={{
                   display: "block",
                   margin: "0 auto",
@@ -54,17 +59,17 @@ export default function ConnectPlatformsReminder({
             </Heading>
 
             <Text className="mx-auto mb-8 mt-0 max-w-[420px] text-center text-base leading-6 text-neutral-600">
-              Improve your reputation score in the Dub partner network by
-              verifying your social platforms.
+              Improve your reputation score in the {BRAND_NAME} partner network
+              by verifying your social platforms.
             </Text>
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/partner-profile"
+                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/email-assets/connect-social-platforms.jpg"
+                  src={`${ASSETS_BASE_URL}/email-assets/connect-social-platforms.jpg`}
                   width="500"
                   height="292"
                   alt="Connect your social platforms"
@@ -90,7 +95,7 @@ export default function ConnectPlatformsReminder({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/partner-profile"
+                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",

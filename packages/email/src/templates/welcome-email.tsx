@@ -1,4 +1,11 @@
-import { DUB_THUMBNAIL, DUB_WORDMARK, getPrettyUrl } from "@dub/utils";
+import {
+  DUB_THUMBNAIL,
+  DUB_WORDMARK,
+  getPrettyUrl,
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -31,24 +38,24 @@ export default function WelcomeEmail({
   unsubscribeUrl: string;
 }) {
   const workspaceUrl = workspace
-    ? `https://app.dub.co/${workspace?.slug}`
-    : "https://app.dub.co";
+    ? `${BRAND_APP_URL}/${workspace?.slug}`
+    : `${BRAND_APP_URL}`;
 
   return (
     <Html>
       <Head />
-      <Preview>Welcome to Dub</Preview>
+      <Preview>Welcome to {BRAND_NAME}</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-xl font-semibold text-black">
-              Welcome to Dub!
+              Welcome to {BRAND_NAME}!
             </Heading>
             <Text className="mb-8 text-sm leading-6 text-neutral-600">
-              Thank you for signing up for Dub! You can now start creating and
+              Thank you for signing up for {BRAND_NAME}! You can now start creating and
               managing short links and track their performance.
             </Text>
 
@@ -93,20 +100,20 @@ export default function WelcomeEmail({
             </Heading>
 
             <Text className="mb-6 mt-0 text-sm leading-6 text-neutral-600">
-              Get familiar with Dub by exploring the platform and features.
+              Get familiar with {BRAND_NAME} by exploring the platform and features.
             </Text>
 
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               1. Set up your domain:{" "}
               <Link
-                href="https://dub.co/help/article/how-to-add-custom-domain"
+                href={`https://${BRAND_DOMAIN}/help/article/how-to-add-custom-domain`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 Add a custom domain
               </Link>{" "}
               or{" "}
               <Link
-                href="https://dub.co/help/article/free-dot-link-domain"
+                href={`https://${BRAND_DOMAIN}/help/article/free-dot-link-domain`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 claim a free .link domain
@@ -117,10 +124,10 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               2. Track conversions:{" "}
               <Link
-                href="https://app.dub.co/settings/tracking"
+                href={`${BRAND_APP_URL}/settings/tracking`}
                 className="text-neutral-600 underline underline-offset-2"
               >
-                Install the Dub tracking script
+                Install the {BRAND_NAME} tracking script
               </Link>{" "}
               to track your short link and partner conversions.
             </Text>
@@ -128,10 +135,10 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               3. Create a program:{" "}
               <Link
-                href="https://dub.co/help/article/setting-up-your-program"
+                href={`https://${BRAND_DOMAIN}/help/article/setting-up-your-program`}
                 className="text-neutral-600 underline underline-offset-2"
               >
-                Set up your Dub partner program
+                Set up your {BRAND_NAME} partner program
               </Link>{" "}
               to grow your revenue on autopilot with advanced reward structures,
               dual-sided incentives, and real-time attribution.
@@ -140,7 +147,7 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               4. Explore analytics:{" "}
               <Link
-                href="https://dub.co/help/article/dub-analytics"
+                href={`https://${BRAND_DOMAIN}/help/article/dub-analytics`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 View the performance
@@ -151,19 +158,19 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               5. Explore the API:{" "}
               <Link
-                href="https://dub.co/docs"
+                href={`https://${BRAND_DOMAIN}/docs`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 Check out our docs
               </Link>{" "}
-              to learn how to programmatically manage your Dub links and
+              to learn how to programmatically manage your {BRAND_NAME} links and
               partners.
             </Text>
 
             <Section className="my-8">
               <Link
                 className="rounded-lg bg-black px-4 py-2.5 text-center text-[14px] font-medium text-white no-underline"
-                href="https://app.dub.co"
+                href={`${BRAND_APP_URL}`}
               >
                 Go to your dashboard
               </Link>

@@ -129,32 +129,41 @@ export const createGroupSchema = z.object({
     )
     .transform((val) => slugify(val)),
   color: z.enum(RESOURCE_COLORS).nullable(),
+  copyDefaultRewards: z
+    .boolean()
+    .optional()
+    .describe(
+      "Also give the new group copies of the default group's click, lead, sale and referral rewards and its discount.",
+    ),
 });
 
-export const updateGroupSchema = createGroupSchema.partial().extend({
-  additionalLinks: z
-    .array(additionalPartnerLinkSchema)
-    .max(MAX_ADDITIONAL_PARTNER_LINKS)
-    .optional(),
-  maxPartnerLinks: z.number().optional(),
-  utmTemplateId: z.string().optional(),
-  linkStructure: z.enum(PartnerLinkStructure).optional(),
-  applicationFormData: programApplicationFormSchema.optional(),
-  landerData: programLanderSchema.optional(),
-  holdingPeriodDays: z.coerce
-    .number()
-    .refine(
-      (val) => val === undefined || PAYOUT_HOLDING_PERIOD_DAYS.includes(val),
-      {
-        message: `Holding period must be ${PAYOUT_HOLDING_PERIOD_DAYS.join(", ")} days`,
-      },
-    )
-    .optional(),
-  autoApprovePartners: z.coerce.boolean().optional(),
-  updateAutoApprovePartnersForAllGroups: z.coerce.boolean().optional(),
-  updateHoldingPeriodDaysForAllGroups: z.coerce.boolean().optional(),
-  moveRules: workflowConditionsSchema.optional(),
-});
+export const updateGroupSchema = createGroupSchema
+  .omit({ copyDefaultRewards: true })
+  .partial()
+  .extend({
+    additionalLinks: z
+      .array(additionalPartnerLinkSchema)
+      .max(MAX_ADDITIONAL_PARTNER_LINKS)
+      .optional(),
+    maxPartnerLinks: z.number().optional(),
+    utmTemplateId: z.string().optional(),
+    linkStructure: z.enum(PartnerLinkStructure).optional(),
+    applicationFormData: programApplicationFormSchema.optional(),
+    landerData: programLanderSchema.optional(),
+    holdingPeriodDays: z.coerce
+      .number()
+      .refine(
+        (val) => val === undefined || PAYOUT_HOLDING_PERIOD_DAYS.includes(val),
+        {
+          message: `Holding period must be ${PAYOUT_HOLDING_PERIOD_DAYS.join(", ")} days`,
+        },
+      )
+      .optional(),
+    autoApprovePartners: z.coerce.boolean().optional(),
+    updateAutoApprovePartnersForAllGroups: z.coerce.boolean().optional(),
+    updateHoldingPeriodDaysForAllGroups: z.coerce.boolean().optional(),
+    moveRules: workflowConditionsSchema.optional(),
+  });
 
 export const PartnerGroupDefaultLinkSchema = z.object({
   id: z.string(),

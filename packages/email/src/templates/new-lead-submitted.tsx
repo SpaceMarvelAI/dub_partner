@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, OG_AVATAR_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_NAME,
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -58,7 +64,7 @@ export default function NewLeadSubmitted({
     image: string | null;
   };
 }) {
-  const leadUrl = `https://app.dub.co/${workspace.slug}/program/customers/leads?leadId=${lead.id}`;
+  const leadUrl = `${BRAND_APP_URL}/${workspace.slug}/program/customers/leads?leadId=${lead.id}`;
 
   return (
     <Html>
@@ -70,7 +76,7 @@ export default function NewLeadSubmitted({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">
@@ -83,7 +89,7 @@ export default function NewLeadSubmitted({
                 href={leadUrl}
                 className="text-neutral-600 underline underline-offset-4"
               >
-                full details on Dub
+                full details on {BRAND_NAME}
               </Link>
               .
             </Text>
@@ -118,7 +124,7 @@ export default function NewLeadSubmitted({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/envelope.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/envelope.png`}
                               width="14"
                               height="14"
                               className="opacity-75"
@@ -150,7 +156,7 @@ export default function NewLeadSubmitted({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/office-building.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/office-building.png`}
                               width="14"
                               height="14"
                               className="opacity-75"
@@ -270,13 +276,13 @@ export default function NewLeadSubmitted({
                 href={leadUrl}
                 className="box-border block w-full rounded-lg bg-black px-0 py-4 text-center text-sm font-semibold leading-none text-white no-underline"
               >
-                Review on Dub
+                Review on {BRAND_NAME}
               </Link>
             </Section>
 
             <Footer
               email={email}
-              notificationSettingsUrl={`https://app.dub.co/${workspace.slug}/settings/notifications`}
+              notificationSettingsUrl={`${BRAND_APP_URL}/${workspace.slug}/settings/notifications`}
             />
           </Container>
         </Body>

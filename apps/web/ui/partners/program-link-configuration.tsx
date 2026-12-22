@@ -20,6 +20,7 @@ import {
 } from "@dub/ui";
 import { ArrowTurnRight2, ChevronRight, LoadingSpinner } from "@dub/ui/icons";
 import {
+  ASSETS_BASE_URL,
   cn,
   fetcher,
   getApexDomain,
@@ -182,24 +183,30 @@ function DomainOnboarding({ domain, onDomainChange }: DomainProps) {
         },
         loading: isLoadingDomains,
       },
-      trialActive
-        ? {
-            icon: <Wordmark className="h-3 text-neutral-900" />,
-            title: "Use .dub.link subdomain",
-            badge: "Instant setup",
-            badgeClassName: "bg-bg-inverted/10 text-neutral-800",
-            description:
-              "A fast way to launch. Switch to a custom domain later.",
-            onSelect: () => setShowSubdomainModal(true),
-          }
-        : {
-            icon: "https://assets.dub.co/icons/crown.webp",
-            title: "Claim a free .link domain",
-            badge: "No setup",
-            badgeClassName: "bg-green-100 text-green-800",
-            description: "Free for one year with your paid account.",
-            onSelect: () => setShowRegisterDomainModal(true),
-          },
+      ...(trialActive
+        ? [
+            {
+              icon: <Wordmark className="h-3 text-neutral-900" />,
+              title: "Use .dub.link subdomain",
+              badge: "Instant setup",
+              badgeClassName: "bg-bg-inverted/10 text-neutral-800",
+              description:
+                "A fast way to launch. Switch to a custom domain later.",
+              onSelect: () => setShowSubdomainModal(true),
+            },
+          ]
+        : process.env.NEXT_PUBLIC_DOT_LINK_ENABLED
+          ? [
+              {
+                icon: `${ASSETS_BASE_URL}/icons/crown.webp`,
+                title: "Claim a free .link domain",
+                badge: "No setup",
+                badgeClassName: "bg-green-100 text-green-800",
+                description: "Free for one year with your paid account.",
+                onSelect: () => setShowRegisterDomainModal(true),
+              },
+            ]
+          : []),
     ],
     [
       domains,

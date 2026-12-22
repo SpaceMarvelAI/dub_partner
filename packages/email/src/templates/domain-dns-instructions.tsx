@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, BRAND_NAME } from "@dub/utils";
 import {
   Body,
   Column,
@@ -25,7 +25,11 @@ export default function DomainDnsInstructions({
   email = "admin@acme.com",
   domain = "go.acme.com",
   records = [
-    { type: "A", name: "@", value: "76.76.21.21" },
+    {
+      type: "A",
+      name: "@",
+      value: process.env.NEXT_PUBLIC_CUSTOM_DOMAIN_A_RECORD || "76.76.21.21",
+    },
     { type: "TXT", name: "_vercel", value: "vc-domain-verify=abc123" },
   ],
   senderEmail = "someone@example.com",
@@ -43,14 +47,14 @@ export default function DomainDnsInstructions({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               DNS configuration for {domain}
             </Heading>
             <Text className="text-sm leading-6 text-black">
               <strong>{senderEmail}</strong> forwarded you the DNS records
-              needed to connect <strong>{domain}</strong> to Dub. Add the
+              needed to connect <strong>{domain}</strong> to {BRAND_NAME}. Add the
               records below to your DNS provider to complete the setup.
             </Text>
 

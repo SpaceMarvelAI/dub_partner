@@ -1,4 +1,12 @@
-import { currencyFormatter, DUB_WORDMARK, formatDate } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  formatDate,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -79,7 +87,7 @@ export default function PartnerPayoutProcessed({
       <>
         Since this payout is below the{" "}
         <a
-          href="https://dub.co/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work"
+          href={`https://${BRAND_DOMAIN}/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work`}
           target="_blank"
           className="font-medium text-black underline decoration-dotted underline-offset-2"
         >
@@ -94,7 +102,7 @@ export default function PartnerPayoutProcessed({
         <br />
         If you'd like to receive your payout right away, please{" "}
         <Link
-          href="https://partners.dub.co/payouts"
+          href={`${BRAND_PARTNERS_URL}/payouts`}
           target="_blank"
           className="font-medium text-black underline decoration-dotted underline-offset-2"
         >
@@ -158,7 +166,7 @@ export default function PartnerPayoutProcessed({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />
@@ -174,11 +182,11 @@ export default function PartnerPayoutProcessed({
               <strong className="text-black">{payoutAmountInDollars}</strong>{" "}
               for affiliate commissions made via{" "}
               <Link
-                href="https://partners.dub.co"
+                href={`${BRAND_PARTNERS_URL}`}
                 target="_blank"
                 className="font-medium text-black underline decoration-dotted underline-offset-2"
               >
-                Dub Partners
+                {BRAND_NAME} Partners
               </Link>
               {startDate && endDate ? (
                 <>
@@ -202,7 +210,7 @@ export default function PartnerPayoutProcessed({
             <Section className="my-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-4 py-3 text-[12px] font-semibold text-white no-underline"
-                href={`https://partners.dub.co/payouts?payoutId=${payout.id}`}
+                href={`${BRAND_PARTNERS_URL}/payouts?payoutId=${payout.id}`}
               >
                 View payout
               </Link>

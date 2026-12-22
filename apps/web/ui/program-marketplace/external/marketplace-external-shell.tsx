@@ -40,7 +40,7 @@ export function MarketplaceExternalShell({
 
   const resolvedDescription =
     description ??
-    "Explore the variety of SaaS affiliate programs in the Dub Program Marketplace and start monetizing your traffic/audience today.";
+    "Explore the variety of SaaS affiliate programs in the SpaceMarvel Program Marketplace and start monetizing your traffic/audience today.";
 
   return (
     <div className="relative z-10 flex flex-col">

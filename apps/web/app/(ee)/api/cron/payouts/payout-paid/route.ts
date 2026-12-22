@@ -52,7 +52,7 @@ export const POST = withCron(async ({ rawBody }) => {
     if (partner.email) {
       const sentEmail = await sendEmail({
         variant: "notifications",
-        subject: `Your ${currencyFormatter(stripePayout.amount, { currency: stripePayout.currency })} auto-withdrawal from Dub has been transferred to your bank`,
+        subject: `Your ${currencyFormatter(stripePayout.amount, { currency: stripePayout.currency })} auto-withdrawal from SpaceMarvel has been transferred to your bank`,
         to: partner.email,
         react: PartnerPayoutWithdrawalCompleted({
           email: partner.email,

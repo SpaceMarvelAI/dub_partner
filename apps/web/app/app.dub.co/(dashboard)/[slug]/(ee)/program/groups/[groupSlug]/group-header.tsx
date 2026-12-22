@@ -1,175 +1,132 @@
 "use client";
 
+import { clientAccessCheck } from "@/lib/client-access-check";
 import useGroup from "@/lib/swr/use-group";
-import useGroups from "@/lib/swr/use-groups";
+import useProgram from "@/lib/swr/use-program";
 import useWorkspace from "@/lib/swr/use-workspace";
-import { GroupProps } from "@/lib/types";
-import { GroupSelector } from "@/ui/partners/groups/group-selector";
-import {
-  ArrowUpRight2,
-  Brush,
-  Button,
-  ChevronRight,
-  Discount,
-  Gift,
-  Hyperlink,
-  Sliders,
-  Users,
-} from "@dub/ui";
-import { cn } from "@dub/utils";
+import { DEFAULT_PARTNER_GROUP } from "@/lib/zod/schemas/groups";
+import { GroupColorCircle } from "@/ui/partners/groups/group-color-circle";
+import { Button, ChevronRight, useCopyToClipboard } from "@dub/ui";
+import { cn, PARTNERS_DOMAIN } from "@dub/utils";
+import { Link2, Plus } from "lucide-react";
 import Link from "next/link";
-import {
-  redirect,
-  useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { redirect, useParams, usePathname } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { AddPartnersModal } from "./add-partners-modal";
 
 export function GroupHeaderTitle() {
-  const router = useRouter();
-  const params = useParams<{ slug: string; groupSlug: string }>();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { group, loading } = useGroup();
-  const { groups } = useGroups();
-  const { slug: workspaceSlug } = useWorkspace();
+  const { slug } = useWorkspace();
 
   if (loading) {
     return <div className="h-7 w-32 animate-pulse rounded-md bg-neutral-200" />;
   }
 
   if (!group) {
-    redirect(`/${workspaceSlug}/program/groups`);
+    redirect(`/${slug}/program/groups`);
   }
 
-  const switchToGroup = (groupId: string) => {
-    if (group.id === groupId) return;
-
-    // Find the group by ID to get the slug
-    const targetGroup = groups?.find((g) => g.id === groupId);
-    if (!targetGroup) return;
-
-    const url = `${pathname.replace(`/groups/${params.groupSlug}`, `/groups/${targetGroup.slug}`)}?${searchParams.toString()}`;
-
-    router.push(url);
-  };
-
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-3">
       <Link
-        href={`/${workspaceSlug}/program/groups`}
-        aria-label="Back to groups"
-        title="Back to groups"
-        className="bg-bg-subtle hover:bg-bg-emphasis flex size-8 shrink-0 items-center justify-center rounded-lg transition-[transform,background-color] duration-150 active:scale-95"
+        href={`/${slug}/program/groups`}
+        className="hover:text-content-emphasis font-normal text-neutral-500"
       >
-        <Users className="size-4" />
+        Groups
       </Link>
-      <ChevronRight className="text-content-muted size-2.5 shrink-0 [&_*]:stroke-2" />
-
-      <GroupSelector
-        selectedGroupId={group.id}
-        setSelectedGroupId={switchToGroup}
-        variant="header"
-      />
+      <ChevronRight className="size-2.5 shrink-0 text-neutral-500 [&_*]:stroke-2" />
+      <span className="flex min-w-0 items-center gap-2">
+        <GroupColorCircle group={group} />
+        <span className="truncate">{group.name}</span>
+      </span>
     </div>
   );
 }
 
-export function GroupHeaderTabs() {
-  const pathname = usePathname();
-  const { slug } = useParams<{ slug: string }>();
-  const { group, loading } = useGroup();
+export function GroupHeaderControls() {
+  const { group } = useGroup();
+  const { program } = useProgram();
+  const { role } = useWorkspace();
+  const [, copyToClipboard] = useCopyToClipboard();
+  const [isAdding, setIsAdding] = useState(false);
 
-  const GROUP_NAVIGATION_TABS = [
-    {
-      id: "rewards",
-      label: "Rewards",
-      icon: Gift,
-      external: false,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/groups/${group.slug}/rewards`,
-    },
-    {
-      id: "discounts",
-      label: "Discounts",
-      icon: Discount,
-      external: false,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/groups/${group.slug}/discounts`,
-    },
-    {
-      id: "links",
-      label: "Links",
-      icon: Hyperlink,
-      external: false,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/groups/${group.slug}/links`,
-    },
-    {
-      id: "branding",
-      label: "Branding",
-      icon: Brush,
-      external: false,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/groups/${group.slug}/branding`,
-    },
-    {
-      id: "partners",
-      label: "Partners",
-      icon: Users,
-      external: true,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/partners?groupId=${group.id}`,
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      icon: Sliders,
-      external: false,
-      getHref: (group: GroupProps) =>
-        `/${slug}/program/groups/${group.slug}/settings`,
-    },
-  ];
+  const permissionsError = clientAccessCheck({
+    action: "groups.write",
+    role,
+  }).error;
+
+  if (!group || !program) return null;
+
+  // the public page partners apply to this group from
+  const shareUrl = `${PARTNERS_DOMAIN}/${program.slug}${
+    group.slug === DEFAULT_PARTNER_GROUP.slug ? "" : `/${group.slug}`
+  }`;
 
   return (
-    <div className="scrollbar-hide -mx-3 flex gap-2.5 overflow-x-auto px-3">
-      {GROUP_NAVIGATION_TABS.map((tab) => {
-        const Icon = tab.icon;
+    <>
+      <AddPartnersModal
+        group={group}
+        showModal={isAdding}
+        setShowModal={setIsAdding}
+      />
+      <Button
+        variant="secondary"
+        text="Share"
+        icon={<Link2 className="size-4" />}
+        className="h-9 w-fit rounded-lg px-4"
+        onClick={() =>
+          toast.promise(copyToClipboard(shareUrl), {
+            success: "Group page link copied!",
+          })
+        }
+      />
+      <Button
+        variant="primary"
+        text="Add partners"
+        icon={<Plus className="size-4" />}
+        className="h-9 w-fit rounded-lg px-4"
+        disabledTooltip={permissionsError || undefined}
+        onClick={() => setIsAdding(true)}
+      />
+    </>
+  );
+}
 
-        if (loading || !group)
-          return (
-            <div
-              key={tab.id}
-              className="h-7 w-28 animate-pulse rounded-lg bg-neutral-200"
-            />
-          );
+const TABS = [
+  "overview",
+  "partners",
+  "rewards",
+  "discounts",
+  "links",
+  "branding",
+  "settings",
+];
 
-        const href = tab.getHref(group);
-        const isActive = pathname === href;
+export function GroupHeaderTabs() {
+  const pathname = usePathname();
+  const { slug, groupSlug } = useParams<{ slug: string; groupSlug: string }>();
 
+  return (
+    <nav className="border-border-subtle mb-5 flex gap-6 overflow-x-auto border-b">
+      {TABS.map((tab) => {
+        const isActive = pathname.endsWith(`/${tab}`);
         return (
           <Link
-            key={tab.id}
-            href={href}
-            target={tab.external ? "_blank" : undefined}
+            key={tab}
+            href={`/${slug}/program/groups/${groupSlug}/${tab}`}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "border-b-2 pb-3 text-sm capitalize transition-colors",
+              isActive
+                ? "text-content-emphasis border-neutral-900 font-semibold"
+                : "hover:text-content-emphasis border-transparent text-neutral-500",
+            )}
           >
-            <Button
-              variant="secondary"
-              icon={<Icon className="size-4" />}
-              text={tab.label}
-              right={
-                tab.external ? (
-                  <ArrowUpRight2 className="text-content-subtle size-3.5" />
-                ) : undefined
-              }
-              className={cn("h-7 rounded-lg px-2.5 text-sm font-medium", {
-                "bg-bg-subtle": isActive,
-              })}
-            />
+            {tab}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

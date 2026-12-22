@@ -66,7 +66,6 @@ import { LinesY } from "./icons/lines-y";
 import { User } from "./icons/user";
 import { SidebarNav, SidebarNavAreas, SidebarNavGroups } from "./sidebar-nav";
 import { SidebarUsage } from "./sidebar-usage";
-import { SpecialNewsContent } from "./special-news-content";
 import { useProgramApplicationsCount } from "./use-program-applications-count";
 import { WorkspaceDropdown } from "./workspace-dropdown";
 
@@ -92,6 +91,7 @@ const NAV_GROUPS: SidebarNavGroups<SidebarNavData> = ({
 }) => {
   const programGroup = {
     name: "Partner Program",
+    shortName: "Partners",
     description:
       "Kickstart viral product-led growth with powerful, branded referral and affiliate programs.",
     learnMoreHref: "https://dub.co/partners",
@@ -106,6 +106,7 @@ const NAV_GROUPS: SidebarNavGroups<SidebarNavData> = ({
   };
   const linksGroup = {
     name: "Short Links",
+    shortName: "Links",
     description:
       "Create, organize, and measure the performance of your short links.",
     learnMoreHref: "https://dub.co/links",
@@ -492,13 +493,7 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
   }),
 };
 
-export function AppSidebarNav({
-  toolContent,
-  newsContent,
-}: {
-  toolContent?: ReactNode;
-  newsContent?: ReactNode;
-}) {
+export function AppSidebarNav({ toolContent }: { toolContent?: ReactNode }) {
   const { slug } = useParams() as { slug?: string };
   const pathname = usePathname();
   const { router, getQueryString } = useRouterStuff();
@@ -556,7 +551,6 @@ export function AppSidebarNav({
       : pathname.startsWith(`/${slug}/settings`)
         ? "workspaceSettings"
         : pathname.includes("/program/campaigns/") ||
-            pathname.includes("/program/messages/") ||
             pathname.endsWith("/program/payouts/success")
           ? null
           : pathname.startsWith(`/${slug}/program`)
@@ -673,21 +667,24 @@ export function AppSidebarNav({
           program && program.partnerNetworkEnabledAt !== null,
       }}
       switcher={<WorkspaceDropdown />}
+      tabbed={{
+        switcher: <WorkspaceDropdown expanded />,
+        footerAction: (
+          <Link
+            href={`/${slug}/settings`}
+            aria-label="Workspace settings"
+            className="hover:bg-bg-inverted/5 flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600"
+          >
+            <Gear2 className="size-4" />
+          </Link>
+        ),
+      }}
       toolContent={toolContent}
       bottomContent={
         <>
           <div className="px-3 pb-2">{AppBottomContent}</div>
           {freePlanOrTrial && <SidebarUsage />}
         </>
-      }
-      newsContent={
-        currentArea === "program" &&
-        defaultProgramId &&
-        !["enterprise", "advanced"].includes(plan ?? "") ? (
-          <SpecialNewsContent />
-        ) : !freePlanOrTrial && currentArea === "links" ? (
-          newsContent
-        ) : null
       }
     />
   );

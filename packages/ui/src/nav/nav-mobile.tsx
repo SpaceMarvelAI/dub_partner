@@ -18,22 +18,22 @@ import {
 import { navItems, type NavItem, type NavTheme } from "./nav";
 
 const specialIcons: Record<string, ReactNode> = {
-  "Dub Links": (
+  "SpaceMarvel Links": (
     <div className="flex size-5 items-center justify-center rounded bg-orange-400">
       <DubLinksIcon className="size-3 text-orange-900" />
     </div>
   ),
-  "Dub Partners": (
+  "SpaceMarvel Partners": (
     <div className="flex size-5 items-center justify-center rounded bg-violet-400">
       <DubPartnersIcon className="size-3 text-violet-900" />
     </div>
   ),
-  "Dub Analytics": (
+  "SpaceMarvel Analytics": (
     <div className="flex size-5 items-center justify-center rounded bg-green-400">
       <DubAnalyticsIcon className="size-3 text-green-900" />
     </div>
   ),
-  "Dub API": (
+  "SpaceMarvel API": (
     <div className="flex size-5 items-center justify-center rounded bg-neutral-400">
       <DubApiIcon className="size-3 text-neutral-900" />
     </div>

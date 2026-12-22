@@ -13,7 +13,6 @@ import useUser from "@/lib/swr/use-user";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { useMessagesContext } from "@/ui/messages/messages-context";
 import { MessagesPanel } from "@/ui/messages/messages-panel";
-import { ToggleSidePanelButton } from "@/ui/messages/toggle-side-panel-button";
 import { PartnerAvatar } from "@/ui/partners/partner-avatar";
 import { PartnerInfoGroup } from "@/ui/partners/partner-info-group";
 import { PartnerInfoSection } from "@/ui/partners/partner-info-section";
@@ -164,7 +163,7 @@ export function ProgramMessagesPartnerPageClient() {
   }, []);
 
   const { setCurrentPanel } = useMessagesContext();
-  const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
+  const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
 
   if (errorMessages) redirect(`/${workspaceSlug}/program/messages`);
 
@@ -200,7 +199,7 @@ export function ProgramMessagesPartnerPageClient() {
                 </>
               ) : (
                 <>
-                  <PartnerAvatar partner={partner} className="size-6" />
+                  <PartnerAvatar partner={partner} className="size-9" />
                   <h2 className="text-content-emphasis text-lg font-semibold leading-7">
                     {partner?.name ?? "Partner"}
                   </h2>
@@ -208,17 +207,14 @@ export function ProgramMessagesPartnerPageClient() {
               )}
             </button>
           </div>
-          {enrolledPartner ? (
-            <ToggleSidePanelButton
-              isOpen={isRightPanelOpen}
-              onClick={() => setIsRightPanelOpen((o) => !o)}
-            />
-          ) : enrolledPartnerError ? (
+          {!enrolledPartner && enrolledPartnerError && (
             <ViewPartnerButton partnerId={partnerId} isEnrolled={false} />
-          ) : null}
+          )}
         </div>
         <div className="min-h-0 grow">
           <MessagesPanel
+            minimal
+            placeholder="Write a message…"
             messages={messages && user ? messages : undefined}
             error={errorMessages}
             currentUserType="user"

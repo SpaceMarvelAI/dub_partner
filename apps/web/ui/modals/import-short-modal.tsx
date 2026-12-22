@@ -12,7 +12,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { cn, fetcher, nFormatter } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, fetcher, nFormatter } from "@dub/utils";
 import { ArrowRight, ServerOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -93,7 +93,7 @@ function ImportShortModal({
       <div className="flex flex-col items-center justify-center space-y-3 border-b border-neutral-200 px-4 py-8 sm:px-16">
         <div className="flex items-center space-x-3 py-4">
           <img
-            src="https://assets.dub.co/misc/icons/short.svg"
+            src={`${ASSETS_BASE_URL}/misc/icons/short.svg`}
             alt="Short.io logo"
             className="h-10 w-10"
           />
@@ -102,8 +102,8 @@ function ImportShortModal({
         </div>
         <h3 className="text-lg font-medium">Import Your Short.io Links</h3>
         <p className="text-center text-sm text-neutral-500">
-          Easily import all your existing Short.io links into Dub with just a
-          few clicks.
+          Easily import all your existing Short.io links into SpaceMarvel with
+          just a few clicks.
         </p>
       </div>
 

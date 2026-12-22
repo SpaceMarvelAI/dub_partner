@@ -2,7 +2,7 @@ import {
   LinkFormData,
   useLinkBuilderContext,
 } from "@/ui/links/link-builder/link-builder-provider";
-import { getUrlWithoutUTMParams, truncate } from "@dub/utils";
+import { getUrlWithoutUTMParams, truncate, ASSETS_BASE_URL } from "@dub/utils";
 import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useDebounce } from "use-debounce";
@@ -32,7 +32,7 @@ export function useMetatags({ enabled = true }: { enabled?: boolean } = {}) {
         "description",
         "This link is password protected. Please enter the password to view it.",
       );
-      setValue("image", "https://assets.dub.co/misc/password-protected.png");
+      setValue("image", `${ASSETS_BASE_URL}/misc/password-protected.png`);
       return;
     }
 

@@ -5,6 +5,7 @@ import useWorkspace from "@/lib/swr/use-workspace";
 import { useWorkspaceStore } from "@/lib/swr/use-workspace-store";
 import { X } from "@/ui/shared/icons";
 import { BlurImage, useMediaQuery } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import {
   arrow,
   autoUpdate,
@@ -112,7 +113,7 @@ function DubPartnersPopupInner({
               className="group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md border border-neutral-900 bg-neutral-800"
             >
               <BlurImage
-                src="https://assets.dub.co/misc/dub-partners-thumbnail.jpg"
+                src={`${ASSETS_BASE_URL}/misc/dub-partners-thumbnail.jpg`}
                 alt="thumbnail"
                 fill
                 className="object-cover opacity-60"
@@ -130,7 +131,7 @@ function DubPartnersPopupInner({
             </button>
           </div>
           <h2 className="text-content-inverted mt-4 text-sm font-semibold">
-            Dub Partners unlocked
+            SpaceMarvel Partners unlocked
           </h2>
           <p className="mt-1.5 text-xs text-neutral-300">
             Kickstart viral product-led growth with powerful, branded partner

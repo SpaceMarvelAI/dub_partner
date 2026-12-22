@@ -98,7 +98,7 @@ const formatLimitSlackMessage = ({
           type: "section",
           text: {
             type: "mrkdwn",
-            text: `Your Dub workspace, <${workspaceUrl}|*${workspace.name}*>, has exceeded the *${capitalize(workspace.plan)} Plan* limit of *${nFormatter(workspace.usageLimit)} link clicks/month*. You have used *${nFormatter(workspace.usage, { digits: 2 })} link clicks* across all your links in your current billing cycle.`,
+            text: `Your SpaceMarvel workspace, <${workspaceUrl}|*${workspace.name}*>, has exceeded the *${capitalize(workspace.plan)} Plan* limit of *${nFormatter(workspace.usageLimit)} link clicks/month*. You have used *${nFormatter(workspace.usage, { digits: 2 })} link clicks* across all your links in your current billing cycle.`,
           },
         },
         {
@@ -136,7 +136,7 @@ const formatLimitSlackMessage = ({
         type: "section",
         text: {
           type: "mrkdwn",
-          text: `Your Dub workspace, <${workspaceUrl}|*${workspace.name}*>, has used *${percentage}%* of the monthly links limit included in the ${capitalize(workspace.plan)} plan. You have created a total of *${nFormatter(workspace.linksUsage, { full: true })} links* (out of a maximum of ${nFormatter(workspace.linksLimit, { full: true })} links) in your current billing cycle.`,
+          text: `Your SpaceMarvel workspace, <${workspaceUrl}|*${workspace.name}*>, has used *${percentage}%* of the monthly links limit included in the ${capitalize(workspace.plan)} plan. You have created a total of *${nFormatter(workspace.linksUsage, { full: true })} links* (out of a maximum of ${nFormatter(workspace.linksLimit, { full: true })} links) in your current billing cycle.`,
         },
       },
       {
@@ -212,8 +212,8 @@ export const sendWorkspaceLimitAlert = async ({
     sendBatchEmail(
       emails.map((email) => ({
         subject: type.endsWith("UsageLimitEmail")
-          ? "Dub Alert: Clicks Limit Exceeded"
-          : `Dub Alert: ${workspace.name} has used ${percentage.toString()}% of its links limit for the month.`,
+          ? "SpaceMarvel Alert: Clicks Limit Exceeded"
+          : `SpaceMarvel Alert: ${workspace.name} has used ${percentage.toString()}% of its links limit for the month.`,
         to: email,
         react: type.endsWith("UsageLimitEmail")
           ? ClicksExceeded({

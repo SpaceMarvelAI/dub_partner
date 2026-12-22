@@ -15,10 +15,21 @@ function stripMarkdown(text: string): string {
     .trim();
 }
 
+function shortAge(date: Date) {
+  const minutes = Math.floor((Date.now() - new Date(date).getTime()) / 60_000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}h`;
+  return `${Math.floor(minutes / 60 / 24)}d`;
+}
+
 export function MessagesList({
   groupedMessages,
   activeId,
+  minimal,
 }: {
+  // workspace design: larger avatars, short times, no unread dot
+  minimal?: boolean;
   groupedMessages:
     | {
         id: string;
@@ -47,26 +58,37 @@ export function MessagesList({
                 className={cn(
                   "border-border-subtle flex w-full items-center gap-2.5 border-b bg-white px-6 py-4",
                   group.id === activeId ? "bg-bg-subtle" : "hover:bg-bg-muted",
+                  minimal && [
+                    "gap-3 hover:bg-white",
+                    group.id === activeId ? "bg-white" : "bg-transparent",
+                  ],
                 )}
               >
                 <div className="relative shrink-0">
                   <img
                     src={group.image || `${OG_AVATAR_URL}${group.name}`}
                     alt={`${group.name} avatar`}
-                    className="size-8 rounded-full"
+                    className={cn("size-8 rounded-full", minimal && "size-10")}
                   />
-                  {group.unread && (
+                  {!minimal && group.unread && (
                     <div className="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-white bg-blue-600" />
                   )}
                 </div>
                 <div className="min-w-0 grow">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-content-emphasis min-w-0 truncate text-sm font-semibold">
+                    <span
+                      className={cn(
+                        "text-content-emphasis min-w-0 truncate text-sm font-semibold",
+                        minimal && !group.unread && "font-normal",
+                      )}
+                    >
                       {group.name}
                     </span>
                     {lastMessage && (
                       <span className="text-content-subtle whitespace-nowrap text-xs font-medium">
-                        {timeAgo(lastMessage.createdAt, { withAgo: true })}
+                        {minimal
+                          ? shortAge(lastMessage.createdAt)
+                          : timeAgo(lastMessage.createdAt, { withAgo: true })}
                       </span>
                     )}
                   </div>

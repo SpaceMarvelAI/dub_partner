@@ -4,7 +4,7 @@ import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import { useIdentityVerificationPromo } from "@/ui/partners/identity-verification/use-identity-verification-promo";
 import { X } from "@/ui/shared/icons";
 import { Button, Grid, buttonVariants } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -54,7 +54,7 @@ export function IdentityVerificationBanner() {
                         style={{ "--r": "2%" } as CSSProperties}
                       >
                         <Image
-                          src="https://assets.dub.co/misc/verified-badge-shield.png"
+                          src={`${ASSETS_BASE_URL}/misc/verified-badge-shield.png`}
                           alt="Verified badge shield"
                           width={128}
                           height={128}
@@ -67,10 +67,10 @@ export function IdentityVerificationBanner() {
 
                 <p
                   className="text-content-subtle flex min-w-0 flex-col px-3 text-base sm:block sm:truncate sm:px-0 sm:text-sm xl:text-base"
-                  title="Verify your identity on Dub. Programs trust verified partners—stand out and get approved faster."
+                  title="Verify your identity on SpaceMarvel. Programs trust verified partners—stand out and get approved faster."
                 >
                   <span className="text-content-emphasis font-semibold">
-                    Verify your identity on Dub.
+                    Verify your identity on SpaceMarvel.
                   </span>{" "}
                   <span className="font-medium">
                     Build trust with programs and improve your approval chances.

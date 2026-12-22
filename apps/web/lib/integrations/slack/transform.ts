@@ -102,7 +102,7 @@ const linkClickedTemplate = ({ data }: { data: ClickEventWebhookPayload }) => {
         elements: [
           {
             type: "mrkdwn",
-            text: `<${hrefToClicks}|View on Dub>`,
+            text: `<${hrefToClicks}|View on SpaceMarvel>`,
           },
         ],
       },
@@ -163,7 +163,7 @@ const leadCreatedTemplate = ({ data }: { data: LeadEventWebhookPayload }) => {
         elements: [
           {
             type: "mrkdwn",
-            text: `View on Dub: ${quickLinks.join(" | ")}`,
+            text: `View on SpaceMarvel: ${quickLinks.join(" | ")}`,
           },
         ],
       },
@@ -245,7 +245,7 @@ const saleCreatedTemplate = ({ data }: { data: SaleEventWebhookPayload }) => {
         elements: [
           {
             type: "mrkdwn",
-            text: `View on Dub: ${quickLinks.join(" | ")}`,
+            text: `View on SpaceMarvel: ${quickLinks.join(" | ")}`,
           },
         ],
       },
@@ -300,7 +300,7 @@ const partnerEnrolledTemplate = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `View on Dub: <${hrefToPartnerPage}|Partner>`,
+            text: `View on SpaceMarvel: <${hrefToPartnerPage}|Partner>`,
           },
         ],
       },
@@ -355,7 +355,7 @@ const partnerApplicationSubmittedTemplate = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `View on Dub: <${hrefToApplicationPage}|Application>`,
+            text: `View on SpaceMarvel: <${hrefToApplicationPage}|Application>`,
           },
         ],
       },
@@ -429,7 +429,7 @@ const commissionCreatedTemplate = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `View on Dub: ${quickLinks.join(" | ")}`,
+            text: `View on SpaceMarvel: ${quickLinks.join(" | ")}`,
           },
         ],
       },
@@ -529,7 +529,7 @@ const bountyTemplates = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `<${hrefToBounty}|View on Dub>`,
+            text: `<${hrefToBounty}|View on SpaceMarvel>`,
           },
         ],
       },
@@ -592,7 +592,7 @@ const partnerMergedTemplate = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `<${hrefToPartnerPage}|View on Dub>`,
+            text: `<${hrefToPartnerPage}|View on SpaceMarvel>`,
           },
         ],
       },
@@ -653,7 +653,7 @@ const payoutConfirmedTemplate = ({
         elements: [
           {
             type: "mrkdwn",
-            text: `Payout ID: ${id} | <${hrefToPayout}|View on Dub>`,
+            text: `Payout ID: ${id} | <${hrefToPayout}|View on SpaceMarvel>`,
           },
         ],
       },

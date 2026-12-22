@@ -201,7 +201,7 @@ export function SocialAccountNotVerifiedWarning({
   return (
     <div className="bg-bg-attention flex flex-col items-center justify-between gap-2 rounded-lg p-2 text-center sm:flex-row">
       <div className="text-content-attention px-2 text-sm font-medium">
-        {`A verified ${bountyInfo.socialPlatform.label} account must be connected to your Dub partner profile to claim this bounty.`}
+        {`A verified ${bountyInfo.socialPlatform.label} account must be connected to your SpaceMarvel partner profile to claim this bounty.`}
 
         <a
           href="https://dub.co/help/article/partner-profile#website-and-socials"

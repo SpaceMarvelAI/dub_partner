@@ -135,7 +135,7 @@ function UpgradedModal({
                 className="text-lg font-semibold text-neutral-900"
                 data-testid={testIds.billing.upgradedHeading}
               >
-                Dub {plan?.name} looks good on you!
+                SpaceMarvel {plan?.name} looks good on you!
               </h1>
               <p className="mt-2 text-sm text-neutral-600">
                 Thank you for upgrading to the {plan?.name} plan. You now have

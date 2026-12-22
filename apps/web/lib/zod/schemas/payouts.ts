@@ -30,6 +30,12 @@ export const payoutsQuerySchema = z
       .enum(PayoutStatus)
       .optional()
       .describe("Filter the list of payouts by their corresponding status."),
+    includeSent: z
+      .enum(["true", "false"])
+      .optional()
+      .describe(
+        "With `status=completed`, also return `processed` and `sent` payouts.",
+      ),
     partnerId: z
       .string()
       .optional()
@@ -46,7 +52,7 @@ export const payoutsQuerySchema = z
       .string()
       .optional()
       .describe(
-        "Filter the list of payouts by invoice ID (the unique ID of the invoice you receive for each batch payout you process on Dub). Pending payouts will not have an invoice ID.",
+        "Filter the list of payouts by invoice ID (the unique ID of the invoice you receive for each batch payout you process on SpaceMarvel). Pending payouts will not have an invoice ID.",
       ),
     groupId: z
       .string()
@@ -70,6 +76,7 @@ export const payoutsQuerySchema = z
 export const payoutsCountQuerySchema = payoutsQuerySchema
   .pick({
     status: true,
+    includeSent: true,
     partnerId: true,
     invoiceId: true,
     groupId: true,
@@ -78,6 +85,7 @@ export const payoutsCountQuerySchema = payoutsQuerySchema
   .extend({
     programId: z.string().optional(),
     groupBy: z.enum(["status"]).optional(),
+    initiatedAfter: z.coerce.date().optional(),
     eligibility: z.enum(["eligible", "ineligible"]).optional(),
   });
 

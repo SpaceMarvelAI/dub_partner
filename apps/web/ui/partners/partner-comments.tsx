@@ -3,13 +3,15 @@
 import { createPartnerCommentAction } from "@/lib/actions/partners/create-partner-comment";
 import { deletePartnerCommentAction } from "@/lib/actions/partners/delete-partner-comment";
 import { updatePartnerCommentAction } from "@/lib/actions/partners/update-partner-comment";
+import { uploadCommentAttachmentAction } from "@/lib/actions/partners/upload-comment-attachment";
+import { PROGRAM_ALLOWED_ATTACHMENT_TYPES } from "@/lib/messages/constants";
 import { mutatePrefix } from "@/lib/swr/mutate";
 import { usePartnerComments } from "@/lib/swr/use-partner-comments";
 import useUser from "@/lib/swr/use-user";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { PartnerCommentProps } from "@/lib/types";
 import { ThreeDots } from "@/ui/shared/icons";
-import { MessageInput } from "@/ui/shared/message-input";
+import { MessageInput, PendingAttachment } from "@/ui/shared/message-input";
 import {
   AnimatedSizeContainer,
   Button,
@@ -19,7 +21,7 @@ import {
   Popover,
   Trash,
 } from "@dub/ui";
-import { OG_AVATAR_URL, cn, formatDate } from "@dub/utils";
+import { OG_AVATAR_URL, cn, formatDate, timeAgo } from "@dub/utils";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -28,7 +30,14 @@ import { toast } from "sonner";
 import { KeyedMutator } from "swr";
 import { v4 as uuid } from "uuid";
 
-export function PartnerComments({ partnerId }: { partnerId: string }) {
+export function PartnerComments({
+  partnerId,
+  variant,
+}: {
+  partnerId: string;
+  variant?: "page"; // the partner profile's Comments tab
+}) {
+  const isPage = variant === "page";
   const { user } = useUser();
   const { id: workspaceId, defaultProgramId: programId } = useWorkspace();
   const { comments, loading, mutate } = usePartnerComments(
@@ -40,11 +49,78 @@ export function PartnerComments({ partnerId }: { partnerId: string }) {
     createPartnerCommentAction,
   );
 
+  const { executeAsync: uploadAttachment } = useAction(
+    uploadCommentAttachmentAction,
+  );
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+
+  const removeAttachment = (id: string) =>
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
+
+  const addFiles = async (files: File[]) => {
+    for (const file of files) {
+      const id = uuid();
+      const { name, size, type } = file;
+      setAttachments((prev) => [
+        ...prev,
+        { id, file, name, size, type, uploading: true },
+      ]);
+
+      try {
+        const result = await uploadAttachment({
+          workspaceId: workspaceId!,
+          fileName: name,
+          contentType:
+            type as (typeof PROGRAM_ALLOWED_ATTACHMENT_TYPES)[number],
+          contentLength: size,
+        });
+        if (!result?.data) throw new Error(result?.serverError);
+
+        const upload = await fetch(result.data.signedUrl, {
+          method: "PUT",
+          body: file,
+          headers: { "Content-Type": type },
+        });
+        if (!upload.ok) throw new Error();
+
+        const { storageKey, name: storedName } = result.data;
+        setAttachments((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, name: storedName, storageKey, uploading: false }
+              : a,
+          ),
+        );
+      } catch (e) {
+        removeAttachment(id);
+        toast.error((e as Error).message || "Failed to upload file");
+      }
+    }
+  };
+
   return (
-    <div className="mt-4">
+    <div className={isPage ? "max-w-[900px]" : "mt-4"}>
       <MessageInput
-        onSendMessage={(text) => {
+        {...(isPage && {
+          attachments,
+          onAddFiles: addFiles,
+          onRemoveAttachment: removeAttachment,
+          allowedFileTypes: PROGRAM_ALLOWED_ATTACHMENT_TYPES,
+        })}
+        onSendMessage={(message, files) => {
           if (!user) return false;
+
+          // attachments are stored in the comment as links
+          const text = [
+            message,
+            ...files.map(
+              (f) =>
+                `[${f.name}](/api/comment-attachments?workspaceId=${workspaceId}&key=${encodeURIComponent(f.storageKey)})`,
+            ),
+          ]
+            .filter(Boolean)
+            .join("\n\n");
+          setAttachments([]);
 
           const createdAt = new Date();
 
@@ -95,20 +171,26 @@ export function PartnerComments({ partnerId }: { partnerId: string }) {
               toast.error("Failed to post comment");
             });
         }}
-        placeholder="Leave a comment"
-        sendButtonText="Post"
-        className="shadow-sm"
+        placeholder={
+          isPage ? "Leave a comment for your team…" : "Leave a comment"
+        }
+        sendButtonText={isPage ? "Comment" : "Post"}
+        footerNote={isPage ? "Only visible to your team" : undefined}
+        className={isPage ? undefined : "shadow-sm"}
       />
-      <div className="mt-1.5 flex justify-end pr-1.5 text-xs text-neutral-500">
-        Comments are only visible to your workspace
-      </div>
+      {!isPage && (
+        <div className="mt-1.5 flex justify-end pr-1.5 text-xs text-neutral-500">
+          Comments are only visible to your workspace
+        </div>
+      )}
 
-      <div className="mt-4 flex flex-col gap-4">
+      <div className={cn("flex flex-col gap-4", isPage ? "mt-6" : "mt-4")}>
         {comments ? (
           comments.length > 0 ? (
             comments.map((comment) => (
               <CommentCard
                 key={comment.id}
+                isPage={isPage}
                 partnerId={partnerId}
                 comment={comment}
                 mutate={mutate}
@@ -127,12 +209,23 @@ export function PartnerComments({ partnerId }: { partnerId: string }) {
   );
 }
 
+// "2h ago", "Yesterday", "Nov 12"
+function relativeTime(date: Date) {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return date.toDateString() === yesterday.toDateString()
+    ? "Yesterday"
+    : timeAgo(date, { withAgo: true });
+}
+
 function CommentCard({
   partnerId,
   comment,
   mutate,
   className,
+  isPage,
 }: {
+  isPage?: boolean;
   partnerId: string;
   comment?: PartnerCommentProps & { delivered?: false };
   mutate?: KeyedMutator<(PartnerCommentProps & { delivered?: false })[]>;
@@ -173,7 +266,10 @@ function CommentCard({
   return (
     <div
       className={cn(
-        "border-border-subtle rounded-xl border pb-4 pl-4 pr-3.5 pt-2.5 shadow-sm",
+        "border-border-subtle",
+        isPage
+          ? "relative border-b pb-6 pl-[52px]"
+          : "rounded-xl border pb-4 pl-4 pr-3.5 pt-2.5 shadow-sm",
         className,
       )}
     >
@@ -183,31 +279,43 @@ function CommentCard({
             <img
               src={comment.user.image || `${OG_AVATAR_URL}${comment.user.name}`}
               alt={`${comment.user.name} avatar`}
-              className="size-4 shrink-0 rounded-full"
+              className={cn(
+                "shrink-0 rounded-full",
+                isPage ? "absolute left-0 top-1 size-9" : "size-4",
+              )}
             />
           ) : (
             <div className="size-4 animate-pulse rounded-full bg-neutral-200" />
           )}
           {comment ? (
             <>
-              <span className="text-content-emphasis text-xs font-semibold">
+              <span
+                className={cn(
+                  "text-content-emphasis font-semibold",
+                  isPage ? "mr-1 text-sm" : "text-xs",
+                )}
+              >
                 {comment.user.name}
               </span>
-              <div className="bg-content-muted size-0.5 shrink-0 rounded-full" />
+              {!isPage && (
+                <div className="bg-content-muted size-0.5 shrink-0 rounded-full" />
+              )}
               <span className="text-content-subtle text-xs">
-                {new Date().getTime() - timestamp!.getTime() <
-                1000 * 60 * 60 * 24
-                  ? timestamp!.toLocaleTimeString("en-US", {
-                      hour: "numeric",
-                      minute: "numeric",
-                    })
-                  : formatDate(timestamp!, {
-                      month: "short",
-                      year:
-                        timestamp!.getFullYear() !== new Date().getFullYear()
-                          ? "numeric"
-                          : undefined,
-                    })}
+                {isPage
+                  ? relativeTime(timestamp!)
+                  : new Date().getTime() - timestamp!.getTime() <
+                      1000 * 60 * 60 * 24
+                    ? timestamp!.toLocaleTimeString("en-US", {
+                        hour: "numeric",
+                        minute: "numeric",
+                      })
+                    : formatDate(timestamp!, {
+                        month: "short",
+                        year:
+                          timestamp!.getFullYear() !== new Date().getFullYear()
+                            ? "numeric"
+                            : undefined,
+                      })}
               </span>
               {comment.delivered === false && (
                 <LoadingSpinner className="size-2.5" />
@@ -283,7 +391,7 @@ function CommentCard({
         )}
       </div>
 
-      <div className="mt-2">
+      <div className={isPage ? "mt-0.5" : "mt-2"}>
         {comment ? (
           <AnimatedSizeContainer
             height

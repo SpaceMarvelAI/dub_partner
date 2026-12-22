@@ -17,6 +17,13 @@
 #   ./deploy/deploy.sh --env dev              # build + deploy to the dub-dev EC2
 #   ./deploy/deploy.sh --rollback             # list deployable image tags
 #   ./deploy/deploy.sh --rollback <tag>       # redeploy an existing image
+#   ./deploy/deploy.sh --ref <git-ref>        # build a committed ref, not the tree
+#   ./deploy/deploy.sh --skip-tests           # CI: the workflow already ran the suite
+#
+# --ref builds exactly what is committed at that ref (a branch, tag or sha),
+# via `git archive`, instead of the working tree. Use it for anything that has
+# to be reproducible — a release, a rollback-to-source, a CI build. See the
+# note above the packaging step for why the working tree is still the default.
 #
 # Every build is pushed under a unique, immutable tag as well as :latest, and
 # the container is started from that exact tag — never from :latest. That is
@@ -29,9 +36,17 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENVIRONMENT="production"
 ROLLBACK_TAG=""
 ROLLBACK_MODE=false
+SOURCE_REF=""
+SKIP_TESTS=false
 DEPLOY_METHOD_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
+    --ref)
+      SOURCE_REF="${2:-}"
+      [ -z "$SOURCE_REF" ] && { echo "--ref needs a git ref (branch, tag or sha)"; exit 1; }
+      shift 2
+      ;;
+    --skip-tests) SKIP_TESTS=true; shift ;;   # CI runs the suite itself (DP-10.4)
     --env)
       ENVIRONMENT="${2:-}"
       [ -z "$ENVIRONMENT" ] && { echo "--env needs a value (dev|staging|production)"; exit 1; }
@@ -88,12 +103,24 @@ esac
 
 IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
 
-# Immutable tag for this build. The source packaged below is the WORKING TREE,
-# not a commit, so the git sha alone would be a lie — the timestamp is what
-# actually identifies the build, and -dirty records that the tree had
-# uncommitted edits when it was built.
-GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
-git -C "$REPO_ROOT" diff --quiet 2>/dev/null || GIT_SHA="${GIT_SHA}-dirty"
+# Immutable tag for this build.
+#
+# Without --ref the source packaged below is the WORKING TREE, not a commit, so
+# the git sha alone would be a lie — the timestamp is what actually identifies
+# the build, and -dirty records that the tree had uncommitted edits when it was
+# built.
+#
+# With --ref the source IS exactly that commit, so the sha is the truth and
+# never carries -dirty: the working tree is not consulted at all (DP-10.5).
+if [ -n "$SOURCE_REF" ]; then
+  if ! GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short --verify "${SOURCE_REF}^{commit}" 2>/dev/null)"; then
+    echo "✗ --ref '${SOURCE_REF}' is not a commit in this repository"; exit 1
+  fi
+  echo "    source: committed ref ${SOURCE_REF} (${GIT_SHA}) — working tree ignored"
+else
+  GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
+  git -C "$REPO_ROOT" diff --quiet 2>/dev/null || GIT_SHA="${GIT_SHA}-dirty"
+fi
 IMAGE_TAG="$(date -u +%Y%m%d-%H%M%S)-${GIT_SHA}"
 
 step() { echo; echo "==> $1"; }
@@ -139,6 +166,7 @@ fi
 # never pass in a local pre-deploy gate. Computed at run-time (not a static
 # list) so it stays correct as the test suite evolves.
 step "[2/5] Running test suite (apps/web)"
+if $SKIP_TESTS; then echo "    skipped (--skip-tests)"; else
 (
   cd apps/web
   pnpm prisma:generate
@@ -159,6 +187,7 @@ step "[2/5] Running test suite (apps/web)"
   echo "    (skipping ${#EXCLUDE_ARGS[@]} tests that need live external infra: E2E server+tokens, or an ngrok tunnel)"
   CI=true pnpm exec dotenv-flow -e .env -- vitest run -no-file-parallelism --bail=1 "${EXCLUDE_ARGS[@]}"
 )
+fi
 
 # ---- 3. package source + build/push via CodeBuild ----
 step "[3/5] Packaging source"
@@ -171,8 +200,19 @@ TMP_ZIP="$(mktemp -t dub-source-XXXX).zip"
 # every tracked file (read at its current on-disk content, uncommitted edits
 # included) plus untracked-but-not-gitignored files — .env is gitignored, so
 # this is as safe against secret leaks as `git archive` was.
+#
+# DP-10.5: --ref overrides that and packages `git archive <ref>` instead, for
+# builds that have to be reproducible. The auto-commit hazard above does not
+# apply there, because the operator named the commit explicitly rather than
+# relying on HEAD being current.
 rm -f "$TMP_ZIP"
-git ls-files -z --cached --others --exclude-standard | xargs -0 zip -q "$TMP_ZIP"
+if [ -n "$SOURCE_REF" ]; then
+  # `git archive` reads the committed tree only; nothing on disk is consulted,
+  # so an uncommitted edit or a stray untracked file can never reach the build.
+  git -C "$REPO_ROOT" archive --format=zip -o "$TMP_ZIP" "$GIT_SHA"
+else
+  git ls-files -z --cached --others --exclude-standard | xargs -0 zip -q "$TMP_ZIP"
+fi
 # deploy/Dockerfile, .dockerignore, buildspec.yml are tracked in the repo but
 # CodeBuild's source.zip needs them at the ZIP ROOT, not under deploy/.
 TMP_INJECT="$(mktemp -d)"
@@ -229,7 +269,13 @@ docker rm ${CONTAINER_NAME} 2>/dev/null || true
 # mattrobenolt/ps-http-sim, bridges PLANETSCALE_DATABASE_URL to the real
 # RDS instance) - prismaEdge and lib/planetscale/* need this reachable
 # or every edge/middleware DB call fails with ERR_SSL_WRONG_VERSION_NUMBER.
-docker run -d --name ${CONTAINER_NAME} --restart unless-stopped --network ps-net -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
+docker run -d --name ${CONTAINER_NAME} --restart unless-stopped \
+  --network ps-net \
+  --log-driver awslogs \
+  --log-opt awslogs-region=${AWS_REGION} \
+  --log-opt awslogs-group=/dub/${CONTAINER_NAME} \
+  --log-opt awslogs-create-group=true \
+  -p 3000:3000 --env-file /home/${EC2_USER}/.env ${IMAGE_URI}:${IMAGE_TAG}
 REMOTE
 )
 
@@ -275,8 +321,13 @@ fi
 # port from the ALB, so a direct check from an external machine always times
 # out regardless of whether the deploy succeeded. This also verifies the whole
 # path real users hit, not just "is the container up".
-# LIVE_URL comes from deploy/env/<environment>.env. Leave it empty on a host
-# without a public URL (e.g. a freshly provisioned dev instance) to skip.
+# The workspace dashboard host. /api/health sits under /api/ so it bypasses
+# hostname routing and any of the four hosts would answer, but checking the
+# dashboard host is what proves the path real users take.
+# LIVE_URL comes from deploy/env/<env>.env (DP-10.4: it used to be hardcoded to
+# production here, so a staging deploy health-checked production). Leave it
+# empty on a host without a public URL (e.g. a freshly provisioned dev instance)
+# to skip the check.
 case "${LIVE_URL:-}" in
   ""|TODO*)
     step "[5/5] Health check skipped (no LIVE_URL configured for ${ENVIRONMENT})"

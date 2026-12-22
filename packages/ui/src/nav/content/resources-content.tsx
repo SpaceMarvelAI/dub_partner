@@ -14,7 +14,7 @@ const COLUMNS = [
   },
   {
     heading: "Company",
-    titles: ["About", "Careers", "Dub Brand"],
+    titles: ["About", "Careers", "SpaceMarvel Brand"],
   },
   {
     heading: "Updates",

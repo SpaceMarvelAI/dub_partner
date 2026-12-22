@@ -1,4 +1,7 @@
 import {
+  ASSETS_BASE_URL,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
   currencyFormatter,
   DUB_LOGO,
   DUB_WORDMARK,
@@ -21,16 +24,16 @@ import {
 } from "@react-email/components";
 import { Footer } from "../components/footer";
 
-const PARTNERS_URL = "https://partners.dub.co";
+const PARTNERS_URL = `${BRAND_PARTNERS_URL}`;
 
 // The top programs get a card with full stats, the rest are listed in a compact table
 const MAX_PROGRAM_CARDS = 3;
 
 const ICONS = {
-  earnings: "https://assets.dub.co/misc/icons/nucleo/money-bills.png",
-  clicks: "https://assets.dub.co/misc/icons/nucleo/cursor-rays.png",
-  leads: "https://assets.dub.co/misc/icons/nucleo/user-plus.png",
-  sales: "https://assets.dub.co/misc/icons/nucleo/invoice-dollar.png",
+  earnings: `${ASSETS_BASE_URL}/misc/icons/nucleo/money-bills.png`,
+  clicks: `${ASSETS_BASE_URL}/misc/icons/nucleo/cursor-rays.png`,
+  leads: `${ASSETS_BASE_URL}/misc/icons/nucleo/user-plus.png`,
+  sales: `${ASSETS_BASE_URL}/misc/icons/nucleo/invoice-dollar.png`,
 } as const;
 
 const percentStateMap = {
@@ -125,7 +128,7 @@ const SAMPLE_PROGRAMS: ProgramSummary[] = [
   "Firecrawl",
   "Wispr Flow",
   "Superhuman",
-  "Dub",
+  "SpaceMarvel",
   "Tella",
 ].map((name, index) => ({
   id: `prog_${index + 1}`,
@@ -159,14 +162,14 @@ export default function PartnerProgramSummary({
     <Html>
       <Head />
       <Preview>
-        See how you performed across your top Dub programs in{" "}
+        See how you performed across your top {BRAND_NAME} programs in{" "}
         {reportingPeriod.month}, compared with the previous month.
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-1 mt-10 p-0 text-lg font-semibold leading-7 text-neutral-800">
@@ -174,8 +177,8 @@ export default function PartnerProgramSummary({
             </Heading>
 
             <Text className="m-0 text-sm leading-5 text-neutral-600">
-              See how you performed across your top Dub programs, compared with
-              the previous month.
+              See how you performed across your top {BRAND_NAME} programs,
+              compared with the previous month.
             </Text>
 
             {programCards.map((program) => (

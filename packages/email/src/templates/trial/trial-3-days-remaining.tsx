@@ -1,4 +1,9 @@
-import { capitalize } from "@dub/utils";
+import {
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  capitalize,
+} from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
 import { type TrialMarketingEmailProps } from "../../types";
 import {
@@ -14,7 +19,7 @@ export default function Trial3DaysRemainingEmail({
   plan = "business",
   workspaceSlug = "acme",
 }: TrialMarketingEmailProps) {
-  const dashboardUrlPrefix = `https://app.dub.co/${workspaceSlug}`;
+  const dashboardUrlPrefix = `${BRAND_APP_URL}/${workspaceSlug}`;
   return (
     <Html>
       <Head />
@@ -25,9 +30,9 @@ export default function Trial3DaysRemainingEmail({
         <Text style={pStyle}>Hi {name ? name.split(" ")[0] : "there"},</Text>
 
         <Text style={pStyle}>
-          How are things going on your end? You have 3 days left in your Dub{" "}
-          {capitalize(plan)} trial, so I wanted to reach out before your trial
-          ends to make sure you have everything you need.
+          How are things going on your end? You have 3 days left in your{" "}
+          {BRAND_NAME} {capitalize(plan)} trial, so I wanted to reach out before
+          your trial ends to make sure you have everything you need.
         </Text>
 
         <Text style={pStyle}>
@@ -36,8 +41,8 @@ export default function Trial3DaysRemainingEmail({
         </Text>
 
         <Text style={pStyle}>
-          If Dub is indeed a perfect fit (and I really hope it is!), please
-          double-check your{" "}
+          If {BRAND_NAME} is indeed a perfect fit (and I really hope it is!),
+          please double-check your{" "}
           <Link
             href={`${dashboardUrlPrefix}/settings/billing#payment-methods`}
             style={linkStyle}
@@ -55,16 +60,16 @@ export default function Trial3DaysRemainingEmail({
         <Text style={{ ...pStyle, marginBottom: 0 }}>
           Best,
           <br />
-          Steven – Founder,{" "}
-          <Link href="https://dub.co" style={linkStyle}>
-            Dub.co
+          The team at{" "}
+          <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
+            {BRAND_NAME}
           </Link>
         </Text>
 
         <Text style={footerStyle}>
           If you&apos;d like me to stop sending you emails, please{" "}
           <Link
-            href="https://app.dub.co/account/settings"
+            href={`${BRAND_APP_URL}/account/settings`}
             style={footerLinkStyle}
           >
             click here

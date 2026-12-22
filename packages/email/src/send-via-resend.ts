@@ -1,3 +1,4 @@
+import { BRAND_APP_URL, SUPPORT_EMAIL } from "@dub/utils";
 import type { CreateEmailOptions } from "resend";
 import { resend } from "./resend";
 import { VARIANT_TO_FROM_MAP } from "./resend/constants";
@@ -60,9 +61,9 @@ const resendEmailForOptions = (
     from: from || VARIANT_TO_FROM_MAP[variant],
     subject: `${subject}${isPreviewEnv && gitBranch ? ` [${gitBranch}]` : ""}`,
     bcc,
-    // if replyTo is set to "noreply@dub.co", don't set replyTo
-    // else set it to the value of replyTo or fallback to support@dub.co
-    ...(replyTo === "noreply" ? {} : { replyTo: replyTo || "support@dub.co" }),
+    // if replyTo is set to "noreply", don't set replyTo
+    // else set it to the value of replyTo or fallback to SUPPORT_EMAIL
+    ...(replyTo === "noreply" ? {} : { replyTo: replyTo || SUPPORT_EMAIL }),
     scheduledAt,
     tags,
     ...(variant === "marketing"
@@ -70,7 +71,7 @@ const resendEmailForOptions = (
           headers: {
             ...(headers || {}),
             "List-Unsubscribe":
-              unsubscribeUrl || "https://app.dub.co/account/settings",
+              unsubscribeUrl || `${BRAND_APP_URL}/account/settings`,
           },
         }
       : headers && { headers }),

@@ -12,7 +12,7 @@ import {
   Watch,
   Window,
 } from "@dub/ui/icons";
-import { cn } from "@dub/utils";
+import { cn, ASSETS_BASE_URL } from "@dub/utils";
 import { TRIGGER_DISPLAY } from "./trigger-display";
 
 export function DeviceIcon({
@@ -67,7 +67,7 @@ export function DeviceIcon({
       case "Mac OS":
         return (
           <BlurImage
-            src="https://assets.dub.co/misc/icons/macos.png"
+            src={`${ASSETS_BASE_URL}/misc/icons/macos.png`}
             alt={display}
             width={20}
             height={20}

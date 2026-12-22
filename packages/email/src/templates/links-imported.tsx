@@ -1,4 +1,12 @@
-import { DUB_WORDMARK, linkConstructor, pluralize, timeAgo } from "@dub/utils";
+import {
+  DUB_WORDMARK,
+  linkConstructor,
+  pluralize,
+  timeAgo,
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -72,7 +80,7 @@ export default function LinksImported({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               Your {provider} links have been imported
@@ -82,9 +90,9 @@ export default function LinksImported({
               <strong>
                 imported {Intl.NumberFormat("en-us").format(count)} links
               </strong>{" "}
-              from {provider} into your Dub workspace,{" "}
+              from {provider} into your {BRAND_NAME} workspace,{" "}
               <Link
-                href={`https://app.dub.co/${workspaceSlug}`}
+                href={`${BRAND_APP_URL}/${workspaceSlug}`}
                 className="font-medium text-blue-600 no-underline"
               >
                 {workspaceName}↗
@@ -127,7 +135,7 @@ export default function LinksImported({
               <Section className="my-8">
                 <Link
                   className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
-                  href={`https://app.dub.co/${workspaceSlug}`}
+                  href={`${BRAND_APP_URL}/${workspaceSlug}`}
                 >
                   View {Intl.NumberFormat("en-us").format(count - 5)} more links
                 </Link>
@@ -136,7 +144,7 @@ export default function LinksImported({
             <Text className="text-sm leading-6 text-black">
               If you haven't already{" "}
               <Link
-                href="https://dub.co/help/article/how-to-add-custom-domain#step-2-configure-your-domain"
+                href={`https://${BRAND_DOMAIN}/help/article/how-to-add-custom-domain#step-2-configure-your-domain`}
                 className="font-medium text-blue-600 no-underline"
               >
                 configured your {pluralize("domain", domains.length)}

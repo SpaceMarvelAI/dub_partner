@@ -1,3 +1,5 @@
+"use client";
+
 import {
   DATE_RANGE_INTERVAL_PRESETS,
   INTERVAL_DISPLAYS,

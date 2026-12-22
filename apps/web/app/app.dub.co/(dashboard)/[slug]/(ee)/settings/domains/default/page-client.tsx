@@ -63,7 +63,7 @@ export function DefaultDomains() {
     <div className="grid gap-5">
       <div className="rounded-lg bg-neutral-100 p-4">
         <p className="text-sm text-neutral-500">
-          Leverage default branded domains from Dub for specific links.{" "}
+          Leverage default branded domains from SpaceMarvel for specific links.{" "}
           <Link
             href="https://dub.co/help/article/default-dub-domains"
             target="_blank"

@@ -3,7 +3,7 @@ import { guides, StackItem, stackItems } from "@/ui/guides/integrations";
 const ANALYTICS_SCRIPT_BASE = "https://www.dubcdn.com/analytics/script.js";
 
 const REACT_PACKAGE_LINE =
-  "Use the @dub/analytics package with this workspace's publishable key. Do not add the Dub script tag unless a guide says to.";
+  "Use the @dub/analytics package with this workspace's publishable key. Do not add the SpaceMarvel script tag unless a guide says to.";
 
 const KEY_PRESENT_FOOTER =
   "Use the workspace values above. Do not invent a different publishable key or hostname.";
@@ -191,7 +191,7 @@ function composeTrackingSetupPrompt({
   ].filter(Boolean);
 
   return [
-    "Help me set up conversion tracking with Dub.co by referencing the following articles (and the linked articles within them):",
+    "Help me set up conversion tracking with SpaceMarvel by referencing the following articles (and the linked articles within them):",
     "",
     ...steps.map((step) => `- ${toDocUrl(step)}`),
     "",

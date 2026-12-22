@@ -1,6 +1,11 @@
 "use server";
 
 import { getIP } from "@/lib/api/utils/get-ip";
+import {
+  SIGNUP_CLOSED_MESSAGE,
+  isEmailAllowedToSignup,
+} from "@/lib/auth/signup-gating";
+import { assertSignupRateLimit } from "@/lib/auth/signup-rate-limit";
 import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-flags";
 import { prisma } from "@/lib/prisma";
 import { assertRateLimit } from "@/lib/upstash/assert-rate-limit";
@@ -76,6 +81,12 @@ export const sendOtpAction = actionClient
       );
     }
 
+    // DP-18.1 invite-only gate and DP-7.1 bulk-signup throttle (new accounts only)
+    if (!isEmailAllowedToSignup(email)) {
+      throw new Error(SIGNUP_CLOSED_MESSAGE);
+    }
+    await assertSignupRateLimit(email);
+
     const code = generateOTP();
 
     await prisma.emailVerificationToken.deleteMany({
@@ -94,7 +105,7 @@ export const sendOtpAction = actionClient
       }),
 
       sendEmail({
-        subject: "Dub: OTP to verify your account",
+        subject: "SpaceMarvel: OTP to verify your account",
         to: email,
         react: VerifyEmail({
           email,

@@ -1,18 +1,16 @@
 import { PageContent } from "@/ui/layout/page-content";
 import { PageWidthWrapper } from "@/ui/layout/page-width-wrapper";
-import { ProgramPartnersRejectedApplicationsPageClient } from "./page-client";
+import { ApplicationsTabs } from "../applications-tabs";
+import { ProgramPartnersApplicationsPageClient } from "../page-client";
 
-export default async function ProgramPartnersRejectedApplications(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const params = await props.params;
+export default function ProgramPartnersRejectedApplications() {
   return (
     <PageContent
-      title="Rejected applications"
-      titleBackHref={`/${params.slug}/program/partners/applications`}
+      title="Applications"
+      controls={<ApplicationsTabs status="rejected" />}
     >
-      <PageWidthWrapper>
-        <ProgramPartnersRejectedApplicationsPageClient />
+      <PageWidthWrapper className="pb-6">
+        <ProgramPartnersApplicationsPageClient status="rejected" />
       </PageWidthWrapper>
     </PageContent>
   );

@@ -66,14 +66,9 @@ export default function AuthMarketingLayout({
           </div>
 
           <div className="relative flex min-h-[100dvh] w-full justify-center">
-            <a
-              href="https://dub.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="absolute left-1/2 top-4 z-10 -translate-x-1/2"
-            >
+            <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2">
               <Wordmark className="h-8" />
-            </a>
+            </div>
             {children}
           </div>
         </div>

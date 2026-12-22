@@ -44,7 +44,6 @@ export function CreateGroupButton() {
         onClick={handleCreateGroup}
         text={`Create${isMobile ? "" : " group"}`}
         className="h-8 px-3 sm:h-9"
-        shortcut={!disabled ? "C" : undefined}
         disabled={disabled}
         disabledTooltip={permissionsError || undefined}
       />

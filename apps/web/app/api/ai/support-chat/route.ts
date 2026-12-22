@@ -226,7 +226,7 @@ export const POST = withSession(async ({ req, session }) => {
       await postSupportChatMessage({
         channel: slackChannel,
         threadTs,
-        text: `*Dub AI:*\n${markdownToSlackMrkdwn(escapeSlackMrkdwn(replyText))}`,
+        text: `*SpaceMarvel AI:*\n${markdownToSlackMrkdwn(escapeSlackMrkdwn(replyText))}`,
       });
     },
   });

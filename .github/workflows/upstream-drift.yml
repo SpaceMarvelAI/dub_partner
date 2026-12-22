@@ -1,0 +1,44 @@
+name: Upstream drift
+
+# DP-16.4 — report how far this fork has drifted from dubinc/dub, and fail
+# when a file becomes conflict-prone that has no disposition yet.
+#
+# This workflow only FETCHES from upstream. It never merges. docs/upstream.md
+# records why `git merge upstream/main` must never be run on this repository:
+# upstream deleted the entire partner/affiliate platform in 751c363fa0, so a
+# merge would delete the product.
+
+on:
+  schedule:
+    # 06:00 UTC every Monday — 11:30 IST, before the week's work starts.
+    - cron: "0 6 * * 1"
+  pull_request:
+    paths:
+      - "docs/upstream.md"
+      - "docs/upstream-both-sides.txt"
+      - "scripts/upstream-drift.sh"
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          # The script needs the full history to find the merge base with
+          # upstream. A shallow clone has no fork point to compute against.
+          fetch-depth: 0
+
+      - name: Report upstream drift
+        id: drift
+        run: |
+          set -o pipefail
+          ./scripts/upstream-drift.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain a failure
+        if: failure() && steps.drift.outcome == 'failure'
+        run: |
+          echo "::error::A file is now changed on both sides without a disposition." \
+               "Add it to a group in docs/upstream.md, then regenerate" \
+               "docs/upstream-both-sides.txt. See the job summary for which file."

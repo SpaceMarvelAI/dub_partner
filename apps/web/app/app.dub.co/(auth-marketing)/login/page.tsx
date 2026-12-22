@@ -11,7 +11,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export const metadata = constructMetadata({
-  title: "Sign in to Dub",
+  title: "Sign in to SpaceMarvel",
   canonicalUrl: `${APP_DOMAIN}/login`,
 });
 
@@ -54,7 +54,7 @@ export default async function LoginPage({
     <AuthLayout showTerms="app">
       <div className="w-full max-w-sm">
         <h3 className="text-center text-xl font-semibold">
-          Log in to your Dub account
+          Log in to your SpaceMarvel account
         </h3>
         <div className="mt-8">
           <LoginForm spaceMarvelHref={spaceMarvelHref} />
@@ -71,7 +71,7 @@ export default async function LoginPage({
 
         <div className="mt-12 w-full">
           <AuthAlternativeBanner
-            text="Looking for your Dub partner account?"
+            text="Looking for your SpaceMarvel partner account?"
             cta="Log in at partners.dub.co"
             href="https://partners.dub.co/login"
           />

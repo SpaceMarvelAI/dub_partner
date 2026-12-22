@@ -24,7 +24,6 @@ import {
 } from "@dub/ui/icons";
 import {
   buildFilterValue,
-  cn,
   COUNTRIES,
   currencyFormatter,
   nFormatter,
@@ -39,6 +38,19 @@ import { useDebounce } from "use-debounce";
 
 const SINGLE_VALUE_FILTER_KEYS = ["status", "referredByPartnerId"] as const;
 const MULTI_VALUE_FILTER_KEYS = ["partnerTagId", "groupId", "country"] as const;
+
+const FILTERABLE_STATUSES: ProgramEnrollmentStatus[] = [
+  "approved",
+  "pending",
+  "invited",
+  "declined",
+  "banned",
+];
+
+export const getPartnerStatusLabel = (status: string) =>
+  status === "approved"
+    ? "Active"
+    : PartnerStatusBadges[status]?.label ?? status;
 
 function buildMultiValueParam(
   parsed: ParsedFilter | undefined,
@@ -167,9 +179,7 @@ export function usePartnerFilters(
 ) {
   const { searchParamsObj, queryParams } = useRouterStuff();
   const { id: workspaceId, slug } = useWorkspace();
-  const status = (searchParamsObj.status ||
-    extraSearchParams.status ||
-    (searchParamsObj.search?.trim() ? undefined : "approved")) as
+  const status = (searchParamsObj.status || extraSearchParams.status) as
     | ProgramEnrollmentStatus
     | undefined;
 
@@ -272,6 +282,8 @@ export function usePartnerFilters(
               key: "groupId",
               icon: Users6,
               label: "Group",
+              getOptionLabel: (value: string) =>
+                groups?.find(({ id }) => id === value)?.name ?? null,
               options:
                 groupsCount && groups
                   ? groupsCount
@@ -320,28 +332,17 @@ export function usePartnerFilters(
               icon: CircleDotted,
               label: "Status",
               singleSelect: true,
-              options:
-                statusCount
-                  ?.filter(
-                    ({ status }) => !["pending", "rejected"].includes(status),
-                  )
-                  ?.map(({ status, _count }) => {
-                    const {
-                      label,
-                      icon: Icon,
-                      className,
-                    } = PartnerStatusBadges[status];
-                    return {
-                      value: status,
-                      label,
-                      icon: (
-                        <Icon
-                          className={cn(className, "size-4 bg-transparent")}
-                        />
-                      ),
-                      right: nFormatter(_count || 0, { full: true }),
-                    };
-                  }) ?? null,
+              options: statusCount
+                ? FILTERABLE_STATUSES.map((value) => ({
+                    value,
+                    label: getPartnerStatusLabel(value),
+                    right: nFormatter(
+                      statusCount.find((s) => s.status === value)?._count || 0,
+                      { full: true },
+                    ),
+                  }))
+                : null,
+              getOptionLabel: getPartnerStatusLabel,
             },
           ]
         : []),

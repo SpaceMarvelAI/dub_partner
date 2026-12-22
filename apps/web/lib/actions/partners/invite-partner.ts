@@ -17,7 +17,14 @@ export const invitePartnerAction = authActionClient
   .inputSchema(invitePartnerSchema)
   .action(async ({ parsedInput, ctx }) => {
     const { workspace, user } = ctx;
-    const { groupId, email, username, name } = parsedInput;
+    const {
+      groupId,
+      email,
+      username,
+      name,
+      message,
+      sendInviteEmail = true,
+    } = parsedInput;
 
     throwIfNoPermission({
       role: workspace.role,
@@ -85,6 +92,10 @@ export const invitePartnerAction = authActionClient
     const inviteEmailData = program.inviteEmailData;
 
     const sendPartnerInvitePromise = (async () => {
+      if (!sendInviteEmail) {
+        return;
+      }
+
       try {
         const { rewards, bounties } = await getGroupRewardsAndBounties({
           programId,
@@ -94,7 +105,7 @@ export const invitePartnerAction = authActionClient
         await sendEmail({
           subject:
             inviteEmailData?.subject ||
-            `${program.name} invited you to join Dub Partners`,
+            `${program.name} invited you to join SpaceMarvel Partners`,
           variant: "notifications",
           // use the first verified email domain as the from email address
           from:
@@ -117,6 +128,7 @@ export const invitePartnerAction = authActionClient
             }),
             ...(inviteEmailData?.title && { title: inviteEmailData.title }),
             ...(inviteEmailData?.body && { body: inviteEmailData.body }),
+            ...(message && { message }),
             rewards,
             bounties,
           }),

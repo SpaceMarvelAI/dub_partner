@@ -1,4 +1,4 @@
-import { removeDomainFromVercel } from "@/lib/api/domains/remove-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { prisma } from "@/lib/prisma";
 import {
   DeleteWorkspacePayload,
@@ -48,7 +48,7 @@ export async function deleteWorkspaceDomains(payload: DeleteWorkspacePayload) {
     );
 
     await Promise.allSettled(
-      domains.map(({ slug }) => removeDomainFromVercel(slug)),
+      domains.map(({ slug }) => getCustomDomainProvider().detach(slug)),
     );
   }
 

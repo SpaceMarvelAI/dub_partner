@@ -30,13 +30,14 @@ export const GET = withWorkspace(
       });
     }
 
-    const { partnerIds, status, groupBy, country, starred, platform } =
+    const { partnerIds, status, groupBy, country, starred, platform, segment } =
       getNetworkPartnersCountQuerySchema.parse(searchParams);
 
     const listingParts = partnerNetworkListingParts({
       partnerIds,
       country,
       platform,
+      segment,
     });
 
     const commonWhere = partnerWhereFromListingParts(listingParts);

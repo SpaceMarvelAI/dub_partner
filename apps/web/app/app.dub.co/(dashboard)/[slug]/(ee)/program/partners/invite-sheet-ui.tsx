@@ -1,4 +1,3 @@
-import { GroupSelector } from "@/ui/partners/groups/group-selector";
 import { X } from "@/ui/shared/icons";
 import { Button, InfoTooltip, Sheet } from "@dub/ui";
 import { UseFormRegisterReturn } from "react-hook-form";
@@ -87,55 +86,5 @@ export function ShortLinkInput({
         autoComplete="off"
       />
     </div>
-  );
-}
-
-export function ShortLinkField({
-  domain,
-  registration,
-}: {
-  domain?: string;
-  registration: UseFormRegisterReturn;
-}) {
-  return (
-    <div>
-      <div className="flex items-center gap-2">
-        <label
-          htmlFor="username"
-          className="block text-sm font-medium text-neutral-900"
-        >
-          Short link <span className="text-neutral-500">(optional)</span>
-        </label>
-      </div>
-
-      <div className="mt-2">
-        <ShortLinkInput domain={domain} registration={registration} />
-      </div>
-    </div>
-  );
-}
-
-export function GroupField({
-  optional,
-  selectedGroupId,
-  setSelectedGroupId,
-}: {
-  optional?: boolean;
-  selectedGroupId: string | null;
-  setSelectedGroupId: (groupId: string) => void;
-}) {
-  return (
-    <>
-      <label className="block text-sm font-medium text-neutral-900">
-        Group {optional && <span className="text-neutral-500">(optional)</span>}
-      </label>
-
-      <div className="relative mt-2 rounded-md shadow-sm">
-        <GroupSelector
-          selectedGroupId={selectedGroupId}
-          setSelectedGroupId={setSelectedGroupId}
-        />
-      </div>
-    </>
   );
 }

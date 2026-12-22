@@ -173,7 +173,7 @@ export async function sendTremendousPayouts({
       delivery: {
         method: "LINK",
         meta: {
-          message: `Dub Partners payout (${[...new Set(allPayouts.map((p) => p.program.name))].join(", ")})`,
+          message: `SpaceMarvel Partners payout (${[...new Set(allPayouts.map((p) => p.program.name))].join(", ")})`,
         },
       },
     },
@@ -287,7 +287,7 @@ export async function sendTremendousPayouts({
       variant: "notifications",
       to: partner.email,
       subject: forceWithdrawal
-        ? `A withdrawal of ${formattedAmount} has been initiated from your Dub account`
+        ? `A withdrawal of ${formattedAmount} has been initiated from your SpaceMarvel account`
         : `You've received a ${formattedAmount} reward from ${payout.program.name}`,
       react: PartnerTremendousPayout({
         email: partner.email,

@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 export function Background() {
   return (
     <div style={styles.backgroundMain}>
@@ -30,7 +31,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   backgroundMainAfter: {
     content: '""',
-    backgroundImage: "url(https://assets.dub.co/misc/grid.svg)",
+    backgroundImage: `url(${ASSETS_BASE_URL}/misc/grid.svg)`,
     zIndex: 1,
     position: "absolute",
     width: "100%",

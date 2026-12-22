@@ -18,8 +18,11 @@ const isPublicPath = (path: string) =>
   [
     "/marketplace/",
     "/share/",
+    "/legal/",
     "/deeplink/",
     "/unsubscribe/",
+    "/report-abuse",
+    "/waitlist",
     "/auth/reset-password/",
   ].some((p) => path.startsWith(p));
 

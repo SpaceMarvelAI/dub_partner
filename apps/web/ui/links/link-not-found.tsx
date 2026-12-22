@@ -1,3 +1,4 @@
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { FileX2 } from "lucide-react";
 
 export default function LinkNotFound() {
@@ -14,7 +15,7 @@ export default function LinkNotFound() {
         to yield more results.
       </p>
       <img
-        src="https://assets.dub.co/misc/not-found.svg"
+        src={`${ASSETS_BASE_URL}/misc/not-found.svg`}
         alt="No links yet"
         width={300}
         height={300}

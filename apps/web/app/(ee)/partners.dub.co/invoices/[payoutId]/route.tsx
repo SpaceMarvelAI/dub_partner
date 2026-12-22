@@ -183,20 +183,21 @@ export const GET = withPartnerProfile(async ({ partner, params }) => {
       <Page size="A4" style={tw("p-20 bg-white flex flex-col min-h-full")}>
         {/* Header */}
         <View style={tw("flex-row justify-between items-start mb-6")}>
-          <Image src={DUB_WORDMARK} style={tw("w-20 h-10 mb-2")} />
+          <Image src={DUB_WORDMARK} style={tw("w-[136px] h-7 mb-2")} />
           <View style={tw("text-right")}>
             <Text style={tw("text-sm font-medium text-neutral-800 leading-6")}>
-              Dub Technologies INC
+              {process.env.NEXT_PUBLIC_LEGAL_COMPANY_NAME || "SpaceMarvel"}
             </Text>
-            <Text style={tw("text-sm text-neutral-500 leading-6")}>
-              2261 Market Street STE 5906
-            </Text>
-            <Text style={tw("text-sm text-neutral-500 leading-6")}>
-              San Francisco, CA 94114
-            </Text>
-            <Text style={tw("text-sm text-neutral-500 leading-6")}>
-              Tax ID: US EIN {process.env.DUB_EIN}
-            </Text>
+            {process.env.NEXT_PUBLIC_LEGAL_COMPANY_ADDRESS && (
+              <Text style={tw("text-sm text-neutral-500 leading-6")}>
+                {process.env.NEXT_PUBLIC_LEGAL_COMPANY_ADDRESS}
+              </Text>
+            )}
+            {process.env.DUB_EIN && (
+              <Text style={tw("text-sm text-neutral-500 leading-6")}>
+                Tax ID: US EIN {process.env.DUB_EIN}
+              </Text>
+            )}
             <Text style={tw("text-sm text-neutral-800 leading-6")}>
               Invoice Number: <Text style={tw("font-bold")}>{payout.id}</Text>
             </Text>

@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, DUPLICATE_IDENTITY_DECLINE_REASON } from "@dub/utils";
+import {
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+  DUPLICATE_IDENTITY_DECLINE_REASON,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -51,7 +57,7 @@ export default function PartnerIdentityVerificationFailed({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-semibold text-neutral-800">
@@ -98,14 +104,14 @@ export default function PartnerIdentityVerificationFailed({
                     <>
                       Please{" "}
                       <Link
-                        href="https://dub.co/help/article/merging-partner-accounts"
+                        href={`https://${BRAND_DOMAIN}/help/article/merging-partner-accounts`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         merge your accounts
                       </Link>{" "}
                       or{" "}
                       <Link
-                        href="https://dub.co/support"
+                        href={`https://${BRAND_DOMAIN}/support`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         contact support
@@ -123,7 +129,7 @@ export default function PartnerIdentityVerificationFailed({
               <Section className="mb-10 mt-6">
                 <Link
                   className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-medium text-white no-underline"
-                  href="https://partners.dub.co/profile"
+                  href={`${BRAND_PARTNERS_URL}/profile`}
                 >
                   Go to your dashboard
                 </Link>

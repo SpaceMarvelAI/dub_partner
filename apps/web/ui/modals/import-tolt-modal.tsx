@@ -4,6 +4,7 @@ import useWorkspace from "@/lib/swr/use-workspace";
 import { ToltProgram } from "@/lib/tolt/types";
 import { X } from "@/ui/shared/icons";
 import { Button, Logo, Modal, useMediaQuery, useRouterStuff } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAction } from "next-safe-action/hooks";
@@ -56,7 +57,7 @@ function ImportToltModal({
       <div className="flex flex-col items-center justify-center space-y-3 border-b border-neutral-200 px-4 py-8 sm:px-16">
         <div className="flex items-center space-x-3 py-4">
           <img
-            src="https://assets.dub.co/misc/icons/tolt.svg"
+            src={`${ASSETS_BASE_URL}/misc/icons/tolt.svg`}
             alt="Tolt logo"
             className="h-10 w-10 rounded-full"
           />
@@ -67,7 +68,7 @@ function ImportToltModal({
         <MarkdownDescription className="text-center text-sm text-neutral-500">
           [Migrate your existing Tolt
           program](https://dub.co/help/article/migrating-from-tolt), partners,
-          and historical stats into Dub in just a few clicks.
+          and historical stats into SpaceMarvel in just a few clicks.
         </MarkdownDescription>
       </div>
 

@@ -52,6 +52,7 @@ type BaseTableProps<T> = {
   onRowSelectionChange?: (rows: Row<T>[]) => void;
   selectedRows?: RowSelectionState;
   selectionControls?: (table: TableType<T>) => ReactNode;
+  hideSelectionToolbar?: boolean;
 
   // Misc. row props
   onRowClick?: (row: Row<T>, e: MouseEvent) => void;

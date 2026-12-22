@@ -1,5 +1,5 @@
 import { createId } from "@/lib/api/create-id";
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { parseDomainJsonConfig } from "@/lib/api/domains/parse-domain-json-config";
 import { transformDomain } from "@/lib/api/domains/transform-domain";
 import { validateDomain } from "@/lib/api/domains/utils";
@@ -9,6 +9,7 @@ import { parseRequestBody } from "@/lib/api/utils";
 import { isNonEmptyJson } from "@/lib/api/utils/is-non-empty-json";
 import { withWorkspace } from "@/lib/auth";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
+import { isAtQuota } from "@/lib/api/quota-checks";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import {
@@ -160,9 +161,10 @@ export const POST = withWorkspace(
       });
     }
 
-    // Add domain to Vercel if preview/production
-    if (process.env.VERCEL === "1") {
-      const vercelResponse = await addDomainToVercel(slug);
+    // Add domain to the custom domain provider (Vercel only on preview/production)
+    const provider = getCustomDomainProvider();
+    if (process.env.VERCEL === "1" || provider.name !== "vercel") {
+      const vercelResponse = await provider.attach(slug);
 
       if (
         vercelResponse.error &&
@@ -215,7 +217,7 @@ export const POST = withWorkspace(
           },
         });
 
-        if (totalDomains >= workspace.domainsLimit) {
+        if (isAtQuota(totalDomains, workspace.domainsLimit)) {
           throw new DubApiError({
             code: "exceeded_limit",
             message: exceededLimitError({

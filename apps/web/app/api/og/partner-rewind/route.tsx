@@ -6,7 +6,7 @@ import {
   REWIND_PERCENTILES,
   REWIND_STEPS,
 } from "@/ui/partners/rewind/constants";
-import { cn, nFormatter } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, nFormatter } from "@dub/utils";
 import { ImageResponse } from "next/og";
 import * as z from "zod/v4";
 import { loadGoogleFont } from "../load-google-font";
@@ -104,7 +104,7 @@ export const GET = withPartnerProfile(async ({ partner, searchParams }) => {
               tw={cn("mt-5 flex items-center", !percentileLabel && "opacity-0")}
             >
               <img
-                src="https://assets.dub.co/misc/partner-rewind-2025/top-medallion.jpg"
+                src={`${ASSETS_BASE_URL}/misc/partner-rewind-2025/top-medallion.jpg`}
                 tw="w-6 h-6 mr-2.5"
               />
               <span tw="text-neutral-900 text-base font-semibold">
@@ -118,7 +118,7 @@ export const GET = withPartnerProfile(async ({ partner, searchParams }) => {
               tw="text-neutral-900 max-w-[180px] text-3xl leading-8 font-bold"
               style={{ fontFamily: "Inter" }}
             >
-              Dub Partner Rewind &rsquo;25
+              SpaceMarvel Partner Rewind &rsquo;25
             </span>
 
             <img
@@ -128,7 +128,7 @@ export const GET = withPartnerProfile(async ({ partner, searchParams }) => {
           </div>
         </div>
 
-        <img src="https://assets.dub.co/wordmark.svg" tw="h-16 mb-18" />
+        <img src={`${ASSETS_BASE_URL}/wordmark.svg`} tw="h-16 mb-18" />
       </div>
     ),
     {

@@ -1,3 +1,6 @@
+import { isSignupEmailBlocked } from "@/lib/auth/is-signup-email-blocked";
+import { isEmailAllowedToSignup } from "@/lib/auth/signup-gating";
+import { isSignupRateLimited } from "@/lib/auth/signup-rate-limit";
 import { isBlacklistedEmail } from "@/lib/edge-config";
 import { jackson } from "@/lib/jackson";
 import { welcomeUserJob } from "@/lib/jobs/handlers/welcome-user-job";
@@ -137,7 +140,7 @@ export const authOptions: NextAuthOptions = {
 
         sendEmail({
           to: identifier,
-          subject: "Your Dub Login Link",
+          subject: "Your SpaceMarvel Login Link",
           react: LoginLink({ url, email: identifier }),
         });
       },
@@ -286,7 +289,7 @@ export const authOptions: NextAuthOptions = {
     // Sign in with email and password
     CredentialsProvider({
       id: "credentials",
-      name: "Dub.co",
+      name: "SpaceMarvel",
       type: "credentials",
       credentials: {
         email: { type: "email" },
@@ -459,6 +462,20 @@ export const authOptions: NextAuthOptions = {
           select: { id: true, name: true, image: true },
         });
         if (!userExists || !profile) {
+          // DP-7.2: a brand-new OAuth signup gets the same disposable- and
+          // blocked-domain check the OTP path applies in lib/actions/send-otp.ts.
+          // Guarded on !userExists so an existing account whose domain has since
+          // been listed keeps working — this blocks registration, not login.
+          if (!userExists && (await isSignupEmailBlocked(user.email))) {
+            return false;
+          }
+          // DP-18.1 invite-only gate and DP-7.1 bulk-signup throttle, new accounts only
+          if (!userExists && !isEmailAllowedToSignup(user.email)) {
+            return "/waitlist"; // NextAuth redirects to a returned URL
+          }
+          if (!userExists && (await isSignupRateLimited(user.email))) {
+            return false;
+          }
           return true;
         }
         // if the user already exists via email,

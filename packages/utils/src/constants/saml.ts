@@ -1,7 +1,8 @@
+import { ASSETS_BASE_URL } from "./brand";
 export const SAML_PROVIDERS = [
   {
     name: "Okta",
-    logo: "https://assets.dub.co/misc/icons/okta.svg",
+    logo: `${ASSETS_BASE_URL}/misc/icons/okta.svg`,
     saml: "okta",
     samlModalCopy: "Metadata URL",
     scim: "okta-scim-v2",
@@ -13,7 +14,7 @@ export const SAML_PROVIDERS = [
   },
   {
     name: "Entra ID (formerly Azure AD)",
-    logo: "https://assets.dub.co/misc/icons/azure.svg",
+    logo: `${ASSETS_BASE_URL}/misc/icons/azure.svg`,
     saml: "azure",
     samlModalCopy: "App Federation Metadata URL",
     scim: "azure-scim-v2",
@@ -25,7 +26,7 @@ export const SAML_PROVIDERS = [
   },
   {
     name: "Google",
-    logo: "https://assets.dub.co/misc/icons/google.svg",
+    logo: `${ASSETS_BASE_URL}/misc/icons/google.svg`,
     saml: "google",
     samlModalCopy: "XML Metadata File",
     scim: "google",

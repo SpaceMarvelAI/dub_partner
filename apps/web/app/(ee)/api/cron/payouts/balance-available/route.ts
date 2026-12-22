@@ -136,7 +136,7 @@ export const POST = withCron(async ({ rawBody }) => {
         amount: availableBalance,
         currency,
         // example: "Dub Partners auto-withdrawal (Aug 1, 2025)"
-        description: `Dub Partners auto-withdrawal (${formatDate(new Date(), { month: "short" })})`,
+        description: `SpaceMarvel Partners auto-withdrawal (${formatDate(new Date(), { month: "short" })})`,
         method: "standard",
       },
       {
@@ -189,7 +189,7 @@ export const POST = withCron(async ({ rawBody }) => {
     if (partner.email) {
       const sentEmail = await sendEmail({
         variant: "notifications",
-        subject: `Your ${currencyFormatter(stripePayout.amount, { currency: stripePayout.currency })} auto-withdrawal from Dub is on its way to your bank`,
+        subject: `Your ${currencyFormatter(stripePayout.amount, { currency: stripePayout.currency })} auto-withdrawal from SpaceMarvel is on its way to your bank`,
         to: partner.email,
         react: PartnerPayoutWithdrawalInitiated({
           email: partner.email,

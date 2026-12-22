@@ -47,11 +47,13 @@ export async function fundFinancialAccount({
   });
 
   if (error) {
-    throw new Error(`Failed to fund Dub's financial account: ${error.message}`);
+    throw new Error(
+      `Failed to fund SpaceMarvel's financial account: ${error.message}`,
+    );
   }
 
   console.log(
-    `Transferred ${currencyFormatter(amount)} to Dub's financial account`,
+    `Transferred ${currencyFormatter(amount)} to SpaceMarvel's financial account`,
     prettyPrint(data),
   );
 

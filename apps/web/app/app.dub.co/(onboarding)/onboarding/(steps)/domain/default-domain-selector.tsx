@@ -13,7 +13,7 @@ import {
   type Icon,
   withFillVariant,
 } from "@dub/ui";
-import { capitalize, cn } from "@dub/utils";
+import { ASSETS_BASE_URL, capitalize, cn } from "@dub/utils";
 import { usePlausible } from "next-plausible";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -32,14 +32,14 @@ export function DefaultDomainSelector() {
       <div className="animate-fade-in mx-auto grid w-full gap-4 sm:max-w-[600px] sm:grid-cols-2">
         <DomainOption
           step="domain/custom"
-          icon="https://assets.dub.co/icons/domain-sign.webp"
+          icon={`${ASSETS_BASE_URL}/icons/domain-sign.webp`}
           bannerIcon={withFillVariant(CircleCheck)}
           bannerText="Recommended setup"
           bannerVariant="recommended"
           title="Connect a custom domain"
           description={
             product === "links"
-              ? "Already have a domain? Connect it to your Dub workspace."
+              ? "Already have a domain? Connect it to your SpaceMarvel workspace."
               : undefined
           }
           features={
@@ -83,7 +83,7 @@ export function DefaultDomainSelector() {
         {product === "partners" && (
           <DomainOption
             step="domain/subdomain"
-            icon="https://assets.dub.co/icons/gift.webp"
+            icon={`${ASSETS_BASE_URL}/icons/gift.webp`}
             bannerIcon={withFillVariant(Bolt)}
             bannerText="Instant setup"
             title={
@@ -107,7 +107,7 @@ export function DefaultDomainSelector() {
         {product === "links" && (
           <DomainOption
             step="domain/register"
-            icon="https://assets.dub.co/icons/gift.webp"
+            icon={`${ASSETS_BASE_URL}/icons/gift.webp`}
             bannerIcon={Crown}
             bannerText="Paid plan required"
             title={

@@ -1,4 +1,9 @@
-import { currencyFormatter } from "@dub/utils";
+import {
+  currencyFormatter,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -74,9 +79,9 @@ export default function PartnerPayoutForceWithdrawal({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src="https://assets.dub.co/logo.png"
+                src={`${ASSETS_BASE_URL}/logo.png`}
                 height="32"
-                alt="Dub logo"
+                alt={`${BRAND_NAME} logo`}
               />
             </Section>
 
@@ -86,7 +91,7 @@ export default function PartnerPayoutForceWithdrawal({
 
             <Text className="text-sm leading-6 text-neutral-600">
               A withdrawal of {payoutAmountInDollars} has been initiated from
-              your Dub account.
+              your {BRAND_NAME} account.
             </Text>
 
             <Text className="text-sm leading-6 text-neutral-600">
@@ -96,7 +101,7 @@ export default function PartnerPayoutForceWithdrawal({
             <Section className="my-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-4 py-3 text-[12px] font-semibold text-white no-underline"
-                href="https://partners.dub.co/payouts"
+                href={`${BRAND_PARTNERS_URL}/payouts`}
               >
                 View your payouts
               </Link>

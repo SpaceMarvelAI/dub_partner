@@ -1,6 +1,6 @@
 "use client";
 
-import { ALL_TOOLS, cn, createHref } from "@dub/utils";
+import { ALL_TOOLS, ASSETS_BASE_URL, cn, createHref } from "@dub/utils";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,7 +47,7 @@ const socials = [
 
 const navigation = {
   product: FEATURES_LIST.filter(
-    ({ title }) => title !== "Dub Integrations",
+    ({ title }) => title !== "SpaceMarvel Integrations",
   ).map(({ id, title, href }) => ({
     id,
     name: title,
@@ -135,7 +135,7 @@ export function Footer({
                 })}
                 className="block max-w-fit"
               >
-                <span className="sr-only">Dub Logo</span>
+                <span className="sr-only">SpaceMarvel Logo</span>
                 <NavWordmark className="h-8 text-neutral-800" />
               </Link>
             </div>
@@ -356,7 +356,7 @@ export function Footer({
             className="flex sm:justify-center"
           >
             <Image
-              src="https://assets.dub.co/misc/soc2.svg"
+              src={`${ASSETS_BASE_URL}/misc/soc2.svg`}
               alt="AICPA SOC 2 Type II Certified"
               width={63}
               height={32}
@@ -364,7 +364,7 @@ export function Footer({
             />
           </Link>
           <p className="text-xs text-neutral-500 sm:text-right">
-            © {new Date().getFullYear()} Dub Technologies, Inc.
+            © {new Date().getFullYear()} SpaceMarvel Technologies, Inc.
           </p>
         </div>
       </footer>

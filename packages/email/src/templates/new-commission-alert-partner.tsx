@@ -1,4 +1,12 @@
-import { currencyFormatter, DUB_WORDMARK, getPrettyUrl } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  getPrettyUrl,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -31,7 +39,7 @@ export default function NewCommissionAlertPartner({
     earnings: 6900,
     status: "pending",
   },
-  shortLink = "https://refer.dub.co/steven",
+  shortLink = `https://refer.${BRAND_DOMAIN}/steven`,
 }: {
   email: string;
   program: {
@@ -51,7 +59,7 @@ export default function NewCommissionAlertPartner({
   shortLink?: string | null;
 }) {
   const earningsInDollars = currencyFormatter(commission.earnings);
-  const linkToEarnings = `https://partners.dub.co/programs/${program.slug}/earnings`;
+  const linkToEarnings = `${BRAND_PARTNERS_URL}/programs/${program.slug}/earnings`;
   const isOnHold = commission.status === "hold";
 
   return (
@@ -61,14 +69,14 @@ export default function NewCommissionAlertPartner({
         You just earned {earningsInDollars} in commissions via{" "}
         {shortLink
           ? `your referral link ${getPrettyUrl(shortLink)}`
-          : "Dub Partners"}
+          : `${BRAND_NAME} Partners`}
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />
@@ -136,7 +144,7 @@ export default function NewCommissionAlertPartner({
                 <Text className="text-sm leading-6 text-neutral-600">
                   If you have any questions or believe this is incorrect, please{" "}
                   <Link
-                    href={`https://partners.dub.co/messages/${program.slug}`}
+                    href={`${BRAND_PARTNERS_URL}/messages/${program.slug}`}
                     className="font-semibold text-neutral-700 underline underline-offset-2"
                   >
                     contact the {program.name} team
@@ -197,7 +205,7 @@ export default function NewCommissionAlertPartner({
             </Section>
             <Footer
               email={email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

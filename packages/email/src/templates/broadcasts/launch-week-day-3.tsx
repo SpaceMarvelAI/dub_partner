@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -81,7 +81,7 @@ export default function DubLaunchWeekDay3({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/commission-analytics.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/commission-analytics.jpg`}
                   width={560}
                   height={320}
                   alt="Commission Analytics"

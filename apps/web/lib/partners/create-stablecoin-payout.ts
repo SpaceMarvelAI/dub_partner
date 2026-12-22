@@ -281,7 +281,7 @@ export const createStablecoinPayout = async ({
     stripeRecipientId: partner.stripeRecipientId,
     payoutMethodId: stripePayoutMethod.id,
     amount: totalTransferableAmount,
-    description: `Dub Partners payout (${allPayoutsProgramNames.join(", ")})`,
+    description: `SpaceMarvel Partners payout (${allPayoutsProgramNames.join(", ")})`,
     idempotencyKey,
   });
 
@@ -404,7 +404,7 @@ export const createStablecoinPayout = async ({
     variant: "notifications",
     to: partner.email,
     subject: forceWithdrawal
-      ? `A withdrawal of ${currencyFormatter(amountToTransferToFA)} has been initiated from your Dub account`
+      ? `A withdrawal of ${currencyFormatter(amountToTransferToFA)} has been initiated from your SpaceMarvel account`
       : `You've received a ${currencyFormatter(firstPayout.amount)} payout from ${firstPayout.program.name}`,
     react: forceWithdrawal
       ? PartnerPayoutForceWithdrawal({

@@ -6,7 +6,7 @@ import { FeaturesSection } from "@/ui/placeholders/features-section";
 import { Hero } from "@/ui/placeholders/hero";
 import { LearnMoreButton } from "@/ui/placeholders/learn-more-button";
 import { GlobeSearch } from "@dub/ui";
-import { cn, constructMetadata } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, constructMetadata } from "@dub/utils";
 import { redirect } from "next/navigation";
 
 export const revalidate = false; // cache indefinitely
@@ -14,8 +14,8 @@ export const revalidate = false; // cache indefinitely
 export const metadata = constructMetadata({
   title: "Link Not Found",
   description:
-    "This link does not exist on Dub. Please check the URL and try again.",
-  image: "https://assets.dub.co/misc/notfoundlink.jpg",
+    "This link does not exist on SpaceMarvel. Please check the URL and try again.",
+  image: `${ASSETS_BASE_URL}/misc/notfoundlink.jpg`,
   noIndex: true,
 });
 
@@ -63,7 +63,8 @@ export default async function NotFoundLinkPage(props: {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:10px] [animation-delay:200ms] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            This link does not exist on Dub. Please check the URL and try again.
+            This link does not exist on SpaceMarvel. Please check the URL and
+            try again.
           </p>
         </div>
 
@@ -74,7 +75,7 @@ export default async function NotFoundLinkPage(props: {
           )}
         >
           <ButtonLink variant="primary" href="https://app.dub.co/register">
-            Try Dub today
+            Try SpaceMarvel today
           </ButtonLink>
           <LearnMoreButton utmParams={UTM_PARAMS} />
         </div>

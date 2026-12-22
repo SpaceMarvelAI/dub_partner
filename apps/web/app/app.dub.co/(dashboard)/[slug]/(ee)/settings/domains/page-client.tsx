@@ -175,31 +175,33 @@ export function CustomDomains() {
                     className="h-9 justify-start px-2 text-neutral-800"
                     onClick={() => setShowAddEditDomainModal(true)}
                   />
-                  <Button
-                    text={
-                      <div className="flex items-center gap-3">
-                        Claim free .link domain
-                        {plan === "free" ? (
-                          <Badge
-                            variant="neutral"
-                            className="flex items-center gap-1"
-                          >
-                            <Crown className="size-3" />
-                            <span className="uppercase">Pro</span>
-                          </Badge>
-                        ) : dotLinkClaimed ? (
-                          <span className="rounded-md border border-green-200 bg-green-500/10 px-1 py-0.5 text-xs text-green-900">
-                            Claimed
-                          </span>
-                        ) : null}
-                      </div>
-                    }
-                    variant="outline"
-                    icon={<LinkBroken className="size-4" />}
-                    className="h-9 justify-start px-2 text-neutral-800 disabled:border-none disabled:bg-transparent disabled:text-neutral-500"
-                    onClick={() => setShowRegisterDomainModal(true)}
-                    disabled={dotLinkClaimed}
-                  />
+                  {process.env.NEXT_PUBLIC_DOT_LINK_ENABLED && (
+                    <Button
+                      text={
+                        <div className="flex items-center gap-3">
+                          Claim free .link domain
+                          {plan === "free" ? (
+                            <Badge
+                              variant="neutral"
+                              className="flex items-center gap-1"
+                            >
+                              <Crown className="size-3" />
+                              <span className="uppercase">Pro</span>
+                            </Badge>
+                          ) : dotLinkClaimed ? (
+                            <span className="rounded-md border border-green-200 bg-green-500/10 px-1 py-0.5 text-xs text-green-900">
+                              Claimed
+                            </span>
+                          ) : null}
+                        </div>
+                      }
+                      variant="outline"
+                      icon={<LinkBroken className="size-4" />}
+                      className="h-9 justify-start px-2 text-neutral-800 disabled:border-none disabled:bg-transparent disabled:text-neutral-500"
+                      onClick={() => setShowRegisterDomainModal(true)}
+                      disabled={dotLinkClaimed}
+                    />
+                  )}
                 </div>
               }
               align="end"

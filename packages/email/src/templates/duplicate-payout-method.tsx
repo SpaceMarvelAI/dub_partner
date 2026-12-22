@@ -1,4 +1,9 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import {
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -43,7 +48,7 @@ export default function DuplicatePayoutMethod({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="65" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">
@@ -52,11 +57,11 @@ export default function DuplicatePayoutMethod({
 
             <Text className="mb-6 text-sm leading-6 text-neutral-600">
               We've detected that the payout method you're trying to connect is
-              already associated with another Dub partner account,{" "}
+              already associated with another {BRAND_NAME} partner account,{" "}
               <strong>
                 which is against our{" "}
                 <Link
-                  href="https://dub.co/legal/partners"
+                  href={`https://${BRAND_DOMAIN}/legal/partners`}
                   className="font-semibold text-black underline"
                 >
                   terms of service
@@ -121,8 +126,8 @@ export default function DuplicatePayoutMethod({
               </Text>
               <Text className="text-sm leading-6 text-blue-700">
                 For security reasons, each payout method can only be connected
-                to one Dub partner account at a time. This helps us prevent
-                fraud and ensure payments reach the correct recipient.
+                to one {BRAND_NAME} partner account at a time. This helps us
+                prevent fraud and ensure payments reach the correct recipient.
               </Text>
             </Section>
 
@@ -133,15 +138,15 @@ export default function DuplicatePayoutMethod({
               </Text>
               <Text className="mb-3 text-sm leading-6 text-neutral-600">
                 <strong>1. Check your other accounts:</strong> This payout
-                method might already be connected to another Dub partner account
-                using a different email address.
+                method might already be connected to another {BRAND_NAME}{" "}
+                partner account using a different email address.
               </Text>
               <Text className="mb-3 text-sm leading-6 text-neutral-600">
                 <strong>2. Merge your partner accounts:</strong> If you have
                 multiple partner accounts and need to consolidate them, we
                 recommend{" "}
                 <Link
-                  href="https://dub.co/help/article/merging-partner-accounts"
+                  href={`https://${BRAND_DOMAIN}/help/article/merging-partner-accounts`}
                   className="font-semibold text-black underline"
                 >
                   merging them in your Profile Settings
@@ -153,7 +158,7 @@ export default function DuplicatePayoutMethod({
             {/* Action Buttons */}
             <Section className="mb-6">
               <Link
-                href="https://partners.dub.co/payouts"
+                href={`${BRAND_PARTNERS_URL}/payouts`}
                 className="box-border block w-full rounded-md bg-black px-0 py-3 text-center text-sm font-medium leading-none text-white no-underline"
               >
                 Update payout method

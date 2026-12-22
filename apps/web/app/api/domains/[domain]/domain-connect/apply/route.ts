@@ -1,6 +1,5 @@
-import { getConfigResponse } from "@/lib/api/domains/get-config-response";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { getDomainOrThrow } from "@/lib/api/domains/get-domain-or-throw";
-import { getDomainResponse } from "@/lib/api/domains/get-domain-response";
 import { DubApiError } from "@/lib/api/errors";
 import { assertEnv } from "@/lib/assert-env";
 import { withWorkspace } from "@/lib/auth";
@@ -36,8 +35,8 @@ export const POST = withWorkspace(
     const body = bodySchema.parse(await req.json().catch(() => ({})));
 
     const [domainJson, configJson] = await Promise.all([
-      getDomainResponse(domain),
-      getConfigResponse(domain),
+      getCustomDomainProvider().getDomainResponse(domain),
+      getCustomDomainProvider().getConfigResponse(domain),
     ]);
 
     if (domainJson?.error?.code === "not_found" || domainJson?.error) {

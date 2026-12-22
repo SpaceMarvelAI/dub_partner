@@ -1,4 +1,11 @@
-import { APP_DOMAIN, DUB_WORDMARK, capitalize, nFormatter } from "@dub/utils";
+import {
+  APP_DOMAIN,
+  DUB_WORDMARK,
+  capitalize,
+  nFormatter,
+  BRAND_APP_URL,
+  BRAND_NAME,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -42,22 +49,22 @@ export default function LinksLimitAlert({
     <Html>
       <Head />
       <Preview>
-        Your Dub workspace, {name} has used {percentage.toString()}% of its
+        Your {BRAND_NAME} workspace, {name} has used {percentage.toString()}% of its
         links limit for the month.
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
-              Dub Links Limit Alert
+              {BRAND_NAME} Links Limit Alert
             </Heading>
             <Text className="text-sm leading-6 text-black">
-              Your Dub workspace,{" "}
+              Your {BRAND_NAME} workspace,{" "}
               <Link
-                href={`https://app.dub.co/${slug}`}
+                href={`${BRAND_APP_URL}/${slug}`}
                 className="text-black underline"
               >
                 <strong>{name}</strong>

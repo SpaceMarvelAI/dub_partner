@@ -1,5 +1,5 @@
 import { createId } from "@/lib/api/create-id";
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { handleAndReturnErrorResponse } from "@/lib/api/errors";
 import { bulkCreateLinks, createLink, processLink } from "@/lib/api/links";
 import { qstash } from "@/lib/cron";
@@ -335,7 +335,7 @@ const processMappedLinks = async ({
         skipDuplicates: true,
       }),
 
-      domainsNotInWorkspace.map((domain) => addDomainToVercel(domain)),
+      domainsNotInWorkspace.map((domain) => getCustomDomainProvider().attach(domain)),
 
       domainsNotInWorkspace.map((domain) =>
         createLink({

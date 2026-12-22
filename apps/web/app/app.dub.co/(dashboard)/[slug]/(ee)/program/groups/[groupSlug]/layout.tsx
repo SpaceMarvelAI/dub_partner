@@ -1,6 +1,10 @@
 import { PageContent } from "@/ui/layout/page-content";
 import { PageWidthWrapper } from "@/ui/layout/page-width-wrapper";
-import { GroupHeaderTabs, GroupHeaderTitle } from "./group-header";
+import {
+  GroupHeaderControls,
+  GroupHeaderTabs,
+  GroupHeaderTitle,
+} from "./group-header";
 
 export default function GroupLayout({
   children,
@@ -10,9 +14,12 @@ export default function GroupLayout({
   return (
     <PageContent
       title={<GroupHeaderTitle />}
-      headerContent={<GroupHeaderTabs />}
+      controls={<GroupHeaderControls />}
     >
-      <PageWidthWrapper className="pb-10">{children}</PageWidthWrapper>
+      <PageWidthWrapper className="pb-10">
+        <GroupHeaderTabs />
+        {children}
+      </PageWidthWrapper>
     </PageContent>
   );
 }

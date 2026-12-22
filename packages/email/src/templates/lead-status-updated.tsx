@@ -1,4 +1,10 @@
-import { DUB_WORDMARK, OG_AVATAR_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -52,7 +58,7 @@ export default function LeadStatusUpdated({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">
@@ -105,7 +111,7 @@ export default function LeadStatusUpdated({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/envelope.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/envelope.png`}
                               width="14"
                               height="14"
                               className="opacity-75"
@@ -137,7 +143,7 @@ export default function LeadStatusUpdated({
                             }}
                           >
                             <Img
-                              src="https://assets.dub.co/email-assets/icons/office-building.png"
+                              src={`${ASSETS_BASE_URL}/email-assets/icons/office-building.png`}
                               width="14"
                               height="14"
                               alt="office building"
@@ -163,7 +169,7 @@ export default function LeadStatusUpdated({
 
             <Footer
               email={partner.email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

@@ -1,4 +1,10 @@
-import { currencyFormatter, DUB_WORDMARK, formatDate } from "@dub/utils";
+import {
+  currencyFormatter,
+  DUB_WORDMARK,
+  formatDate,
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -101,7 +107,7 @@ export default function PartnerPayoutConfirmed({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />
@@ -152,7 +158,7 @@ export default function PartnerPayoutConfirmed({
             <Section className="mb-12 mt-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-4 py-3 text-[12px] font-semibold text-white no-underline"
-                href={`https://partners.dub.co/payouts?payoutId=${payout.id}`}
+                href={`${BRAND_PARTNERS_URL}/payouts?payoutId=${payout.id}`}
               >
                 View payout
               </Link>

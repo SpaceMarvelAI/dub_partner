@@ -12,8 +12,15 @@ import { NextResponse } from "next/server";
 export const GET = withWorkspace(async ({ workspace, searchParams }) => {
   const programId = getDefaultProgramIdOrThrow(workspace);
 
-  const { status, partnerId, groupId, groupBy, eligibility, invoiceId } =
-    payoutsCountQuerySchema.parse(searchParams);
+  const {
+    status,
+    partnerId,
+    groupId,
+    groupBy,
+    eligibility,
+    invoiceId,
+    initiatedAfter,
+  } = payoutsCountQuerySchema.parse(searchParams);
 
   const program = await getProgramOrThrow({
     workspaceId: workspace.id,
@@ -31,6 +38,7 @@ export const GET = withWorkspace(async ({ workspace, searchParams }) => {
       ...getPayoutEligibilityFilter({ program }),
     }),
     ...(invoiceId && { invoiceId }),
+    ...(initiatedAfter && { initiatedAt: { gte: initiatedAfter } }),
     ...(programEnrollment && { programEnrollment }),
   };
 

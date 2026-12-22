@@ -78,8 +78,23 @@ export async function getGroups(filters: GroupFilters) {
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
   `)) satisfies Array<any>;
 
+  // the raw query only has ids; the groups list shows what they are
+  const details = includeExpandedFields
+    ? await prisma.partnerGroup.findMany({
+        where: { id: { in: groups.map((group) => group.id) } },
+        select: {
+          id: true,
+          clickReward: true,
+          leadReward: true,
+          saleReward: true,
+          discount: true,
+        },
+      })
+    : [];
+
   return groups.map((group) => ({
     ...group,
+    ...details.find((d) => d.id === group.id),
     totalPartners: Number(group.totalPartners),
     totalClicks: Number(group.totalClicks),
     totalLeads: Number(group.totalLeads),

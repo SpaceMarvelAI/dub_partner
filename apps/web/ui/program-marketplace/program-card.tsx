@@ -49,7 +49,7 @@ export function MarketplaceProgramCard({
 
         <div className="text-content-subtle mt-1 line-clamp-2 text-sm">
           {program.description ||
-            `${program.name} is a program in the Dub Partner Network. Join the network to start partnering with them.`}
+            `${program.name} is a program in the SpaceMarvel Partner Network. Join the network to start partnering with them.`}
         </div>
 
         <div className="mt-5 flex gap-4">

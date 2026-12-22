@@ -71,7 +71,7 @@ export async function deleteWorkspaceAdmin(
       cancelSubscription({
         customerId: workspace.stripeId,
         immediateCancellation: true,
-        reason: "Customer was banned from Dub",
+        reason: "Customer was banned from SpaceMarvel",
       }).then(async (res) => {
         console.log("Cancelled Stripe subscription", res);
 

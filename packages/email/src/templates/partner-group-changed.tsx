@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL, BRAND_PARTNERS_URL } from "@dub/utils";
 import {
   Body,
   Column,
@@ -29,21 +29,21 @@ export default function PartnerGroupChanged({
   },
   rewards = [
     {
-      icon: "https://assets.dub.co/email-assets/icons/invoice-dollar.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/invoice-dollar.png`,
       label: "Earn up to 65% per sale for 1 year",
     },
     {
-      icon: "https://assets.dub.co/email-assets/icons/gift.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/gift.png`,
       label: "New users get 20% off for 3 months",
     },
   ],
   bounties = [
     {
-      icon: "https://assets.dub.co/email-assets/icons/heart.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/heart.png`,
       label: "Create a YouTube video about Acme",
     },
     {
-      icon: "https://assets.dub.co/email-assets/icons/trophy.png",
+      icon: `${ASSETS_BASE_URL}/email-assets/icons/trophy.png`,
       label: "Earn $100 after generating $1,000 in revenue",
     },
   ],
@@ -77,7 +77,7 @@ export default function PartnerGroupChanged({
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
               <Img
-                src={program.logo || "https://assets.dub.co/wordmark.png"}
+                src={program.logo || `${ASSETS_BASE_URL}/wordmark.png`}
                 height="32"
                 alt={program.name}
               />
@@ -149,7 +149,7 @@ export default function PartnerGroupChanged({
             <Section className="mb-8 mt-8">
               <Link
                 className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-semibold text-white no-underline"
-                href={`https://partners.dub.co/programs/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/programs/${program.slug}`}
               >
                 Go to your dashboard
               </Link>
@@ -158,7 +158,7 @@ export default function PartnerGroupChanged({
             <Text className="text-sm leading-6 text-neutral-600">
               If you have any questions about your new group or rewards, please{" "}
               <Link
-                href={`https://partners.dub.co/messages/${program.slug}`}
+                href={`${BRAND_PARTNERS_URL}/messages/${program.slug}`}
                 className="font-semibold text-neutral-700 underline underline-offset-2"
               >
                 reach out to the {program.name} team ↗
@@ -168,7 +168,7 @@ export default function PartnerGroupChanged({
 
             <Footer
               email={partner.email}
-              notificationSettingsUrl="https://partners.dub.co/profile/notifications"
+              notificationSettingsUrl={`${BRAND_PARTNERS_URL}/profile/notifications`}
             />
           </Container>
         </Body>

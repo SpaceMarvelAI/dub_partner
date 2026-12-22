@@ -298,7 +298,7 @@ export async function syncCustomer({
   );
 
   return {
-    response: `New Dub customer created: ${customer.id}. Lead event recorded: ${leadData.event_id}`,
+    response: `New SpaceMarvel customer created: ${customer.id}. Lead event recorded: ${leadData.event_id}`,
   };
 }
 
@@ -319,11 +319,11 @@ async function updateStripeCustomer({
     });
 
     return {
-      response: `Dub customer with ID ${customerId} updated.`,
+      response: `SpaceMarvel customer with ID ${customerId} updated.`,
     };
   } catch (error) {
     return {
-      response: `Error updating Dub customer with ID ${customerId}: ${error}`,
+      response: `Error updating SpaceMarvel customer with ID ${customerId}: ${error}`,
     };
   }
 }

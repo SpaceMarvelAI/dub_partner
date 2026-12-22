@@ -35,7 +35,10 @@ export function MainNav({
   sidebar: Sidebar,
   toolContent,
   newsContent,
+  flat,
 }: PropsWithChildren<{
+  // no grey frame around the content panel
+  flat?: boolean;
   sidebar: ComponentType<{
     toolContent?: ReactNode;
     newsContent?: ReactNode;
@@ -107,13 +110,20 @@ export function MainNav({
       </div>
       <div
         className={cn(
-          "bg-neutral-200 pb-[var(--page-bottom-margin)] pt-[var(--page-top-margin)] [--page-bottom-margin:0px] [--page-top-margin:0px] lg:pb-2 lg:pr-2 lg:[--page-bottom-margin:0.5rem] lg:[--page-top-margin:0.5rem]",
+          "bg-neutral-200 pb-[var(--page-bottom-margin)] pt-[var(--page-top-margin)] [--page-bottom-margin:0px] [--page-top-margin:0px]",
+          !flat &&
+            "lg:pb-2 lg:pr-2 lg:[--page-bottom-margin:0.5rem] lg:[--page-top-margin:0.5rem]",
           isUpgradeBannerVisible ? "mt-12 h-[calc(100vh-48px)]" : "h-screen",
         )}
       >
         <div
           id={DUB_DASHBOARD_MAIN_SCROLL_ID}
-          className="relative h-full overflow-y-auto bg-neutral-100 pt-px lg:rounded-xl lg:bg-white"
+          className={cn(
+            "relative h-full overflow-y-auto bg-neutral-100 pt-px lg:bg-white",
+            flat
+              ? "bg-[#fafaf8] lg:bg-[#fafaf8] [&_[data-page-body]]:bg-[#fafaf8] [&_[data-page]]:bg-[#fafaf8] [&_[data-page]_h1]:text-xl [&_[data-page]_h1]:font-bold"
+              : "lg:rounded-xl",
+          )}
         >
           <SideNavContext.Provider value={{ isOpen, setIsOpen }}>
             {children}

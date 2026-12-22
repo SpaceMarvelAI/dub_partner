@@ -20,6 +20,7 @@ export function PageContent({
 >) {
   return (
     <div
+      data-page
       className={cn(
         "flex min-h-full flex-col rounded-t-[inherit] bg-neutral-100 lg:bg-white",
         className,
@@ -27,6 +28,7 @@ export function PageContent({
     >
       <PageContentHeader {...headerProps} />
       <div
+        data-page-body
         className={cn(
           "flex-1 rounded-t-[inherit] bg-white pt-3 lg:pt-5",
           contentWrapperClassName,

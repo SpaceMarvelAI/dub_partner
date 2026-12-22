@@ -44,6 +44,18 @@ const tabs = [
     href: "/domains",
     label: "Domains",
   },
+  {
+    href: "/abuse",
+    label: "Abuse",
+  },
+  {
+    href: "/blocklists",
+    label: "Blocklists",
+  },
+  {
+    href: "/waitlist",
+    label: "Waitlist",
+  },
 ];
 
 export function AdminNav() {

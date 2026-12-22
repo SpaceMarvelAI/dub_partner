@@ -3,7 +3,7 @@
 import useWorkspace from "@/lib/swr/use-workspace";
 import { CountryFlag } from "@/ui/shared/country-flag";
 import { buttonVariants } from "@dub/ui";
-import { capitalize, cn, nFormatter } from "@dub/utils";
+import { ASSETS_BASE_URL, capitalize, cn, nFormatter } from "@dub/utils";
 import Link from "next/link";
 
 export function ProgramEmptyState({
@@ -24,7 +24,7 @@ export function ProgramEmptyState({
       </div>
       <div className="max-w-sm text-pretty text-center">
         <span className="text-base font-medium text-neutral-900">
-          {title || "Dub Partners"}
+          {title || "SpaceMarvel Partners"}
         </span>
         <p className="mt-2 text-pretty text-sm text-neutral-500">
           {description || (
@@ -102,8 +102,7 @@ function ExamplePartnerCell({
               key={partner.index}
               className="aspect-square h-full rounded-lg border border-neutral-300 bg-neutral-300"
               style={{
-                backgroundImage:
-                  "url(https://assets.dub.co/partners/partner-images.jpg)",
+                backgroundImage: `url(${ASSETS_BASE_URL}/partners/partner-images.jpg)`,
                 backgroundSize: "1400%", // 14 images
                 backgroundPositionX: (14 - (partner.index % 14)) * 100 + "%",
               }}

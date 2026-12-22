@@ -1,4 +1,4 @@
-import { addDomainToVercel } from "@/lib/api/domains/add-domain-vercel";
+import { getCustomDomainProvider } from "@/lib/api/domains/provider";
 import { withAdmin } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
@@ -6,7 +6,11 @@ import { NextResponse } from "next/server";
 export const POST = withAdmin(async ({ req }) => {
   const { domain } = await req.json();
 
-  const remove = await fetch(
+  const provider = getCustomDomainProvider();
+  const remove =
+    provider.name !== "vercel"
+      ? await provider.detach(domain)
+      : await fetch(
     `https://api.vercel.com/v9/projects/${process.env.VERCEL_PROJECT_ID}/domains/${domain}?teamId=${process.env.TEAM_ID_VERCEL}`,
     {
       headers: {
@@ -15,7 +19,7 @@ export const POST = withAdmin(async ({ req }) => {
       method: "DELETE",
     },
   ).then((res) => res.json());
-  const add = await addDomainToVercel(domain);
+  const add = await provider.attach(domain);
 
   console.log({ remove, add });
 

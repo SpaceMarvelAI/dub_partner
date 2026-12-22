@@ -1,13 +1,16 @@
 import Stripe from "stripe";
 import { StripeMode } from "../types";
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
-  apiVersion: "2025-05-28.basil",
-  appInfo: {
-    name: "Dub.co",
-    version: "0.1.0",
+export const stripe = new Stripe(
+  process.env.STRIPE_SECRET_KEY || "sk_test_placeholder",
+  {
+    apiVersion: "2025-05-28.basil",
+    appInfo: {
+      name: "SpaceMarvel",
+      version: "0.1.0",
+    },
   },
-});
+);
 
 const secretMap: Record<StripeMode, string | undefined> = {
   live: process.env.STRIPE_APP_SECRET_KEY,
@@ -22,7 +25,7 @@ export const stripeAppClient = ({ mode }: { mode?: StripeMode }) => {
   return new Stripe(appSecretKey || "sk_test_placeholder", {
     apiVersion: "2025-05-28.basil",
     appInfo: {
-      name: "Dub.co",
+      name: "SpaceMarvel",
       version: "0.1.0",
     },
   });

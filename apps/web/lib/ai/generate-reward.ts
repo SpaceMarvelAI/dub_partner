@@ -42,7 +42,7 @@ function buildSystemPrompt(event: (typeof AI_REWARD_EVENTS)[number]) {
     return `  - ${entity.id}:\n${attrs}`;
   });
 
-  return `You are a partner reward structure assistant for Dub. Convert the user's natural-language reward idea into a structured reward configuration.
+  return `You are a partner reward structure assistant for SpaceMarvel. Convert the user's natural-language reward idea into a structured reward configuration.
 
 Event type: ${event}
 

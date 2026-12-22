@@ -1,9 +1,9 @@
-import { constructMetadata } from "@dub/utils";
+import { BRAND_NAME, constructMetadata } from "@dub/utils";
 import { ReactNode } from "react";
 import { AdminNav } from "./layout-nav-client";
 
 export const metadata = constructMetadata({
-  title: "Dub Admin",
+  title: `${BRAND_NAME} Admin`,
   noIndex: true,
 });
 

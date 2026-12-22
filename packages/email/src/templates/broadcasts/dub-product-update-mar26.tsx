@@ -1,4 +1,4 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
 import {
   Body,
   Container,
@@ -69,7 +69,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/social-metrics-bounties.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/social-metrics-bounties.jpg`}
                   width={560}
                   height={320}
                   alt="Social Metrics Bounties"
@@ -122,7 +122,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/introducing-stablecoin-payouts.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/introducing-stablecoin-payouts.jpg`}
                   width={560}
                   height={320}
                   alt="Stablecoin payouts"
@@ -172,7 +172,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/advanced-analytics-filters.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/advanced-analytics-filters.jpg`}
                   width={560}
                   height={320}
                   alt="Advanced analytics filters"
@@ -225,7 +225,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/staggered-reward-durations.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/staggered-reward-durations.jpg`}
                   width={560}
                   height={320}
                   alt="Staggered reward durations"
@@ -276,7 +276,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/group-move-rules.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/group-move-rules.jpg`}
                   width={560}
                   height={320}
                   alt="Group move rules"
@@ -327,7 +327,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/stripe-free-trial.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/stripe-free-trial.jpg`}
                   width={560}
                   height={320}
                   alt="Stripe integration: free trials"
@@ -378,7 +378,7 @@ export default function DubProductUpdateMar26({
                 style={{ textDecoration: "none" }}
               >
                 <Img
-                  src="https://assets.dub.co/cms/bulk-invite-partners.jpg"
+                  src={`${ASSETS_BASE_URL}/cms/bulk-invite-partners.jpg`}
                   width={560}
                   height={320}
                   alt="Bulk invite partners"

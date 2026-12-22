@@ -36,7 +36,7 @@ const FEATURES = [
     icon: CursorRays,
     title: "Track everything",
     description:
-      "Dub gives you the power to track every click, lead, and conversion. Knowledge of non-knowledge is power.",
+      "SpaceMarvel gives you the power to track every click, lead, and conversion. Knowledge of non-knowledge is power.",
   },
 ];
 
@@ -131,8 +131,8 @@ export default async function SuccessPage(props: {
                 Your application to{" "}
                 <strong className="font-semibold">{program.name}</strong> has
                 been saved, but you still need to create your{" "}
-                <strong className="font-semibold">Dub Partners</strong> account
-                to complete your application.
+                <strong className="font-semibold">SpaceMarvel Partners</strong>{" "}
+                account to complete your application.
                 <br />
                 <br />
                 Once you create your account, your application will be submitted

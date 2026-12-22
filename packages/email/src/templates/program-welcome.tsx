@@ -3,6 +3,9 @@ import {
   DUB_THUMBNAIL,
   DUB_WORDMARK,
   getPrettyUrl,
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -43,7 +46,7 @@ export default function ProgramWelcome({
     logo: string | null;
   };
 }) {
-  const workspaceUrlPrefix = `https://app.dub.co/${workspace.slug}`;
+  const workspaceUrlPrefix = `${BRAND_APP_URL}/${workspace.slug}`;
 
   return (
     <Html>
@@ -53,7 +56,7 @@ export default function ProgramWelcome({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
             <Heading className="mt-8 text-lg font-semibold leading-7 text-neutral-900">
               Congratulations on creating a program!
@@ -97,7 +100,7 @@ export default function ProgramWelcome({
             <Text className="mb-4 text-sm leading-5 text-neutral-800">
               1. <span className="font-medium">Connect your bank account</span>:{" "}
               <Link
-                href="https://dub.co/help/article/how-to-set-up-bank-account"
+                href={`https://${BRAND_DOMAIN}/help/article/how-to-set-up-bank-account`}
                 className="font-semibold text-neutral-800 underline underline-offset-2"
               >
                 Set up a bank account
@@ -141,7 +144,7 @@ export default function ProgramWelcome({
               </Link>{" "}
               to your program, or{" "}
               <Link
-                href="https://dub.co/docs/partners/embedded-referrals"
+                href={`https://${BRAND_DOMAIN}/docs/partners/embedded-referrals`}
                 className="font-semibold text-neutral-800 underline underline-offset-2"
               >
                 enroll them automatically.

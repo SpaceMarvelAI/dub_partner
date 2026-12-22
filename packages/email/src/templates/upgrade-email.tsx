@@ -1,4 +1,9 @@
-import { capitalize } from "@dub/utils";
+import {
+  BRAND_APP_URL,
+  BRAND_DOMAIN,
+  BRAND_NAME,
+  capitalize,
+} from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
 import {
   bodyStyle,
@@ -26,24 +31,26 @@ export default function UpgradeEmail({
         <Text style={pStyle}>Hi {name ? name.split(" ")[0] : "there"},</Text>
 
         <Text style={pStyle}>
-          My name is Steven, and I&apos;m the founder of Dub. I wanted to
-          personally reach out to thank you for upgrading to{" "}
-          <strong>Dub {capitalize(plan)}</strong>! Your support means the world
-          to us and helps us continue to build and improve Dub.
+          We wanted to reach out and thank you for upgrading to{" "}
+          <strong>
+            {BRAND_NAME} {capitalize(plan)}
+          </strong>
+          ! Your support means the world to us and helps us continue to build
+          and improve {BRAND_NAME}.
         </Text>
 
         <Text style={pStyle}>
-          If you have any questions or feedback about Dub, please don&apos;t
-          hesitate to reach out (you can just reply to this email) – I&apos;m
-          always happy to help!
+          If you have any questions or feedback about {BRAND_NAME}, please
+          don&apos;t hesitate to reach out (you can just reply to this email) –
+          we&apos;re always happy to help!
         </Text>
 
         <Text style={{ ...pStyle, marginBottom: 0 }}>
           Best,
           <br />
-          Steven – Founder,{" "}
-          <Link href="https://dub.co" style={linkStyle}>
-            Dub.co
+          The team at{" "}
+          <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
+            {BRAND_NAME}
           </Link>
         </Text>
 
@@ -51,7 +58,7 @@ export default function UpgradeEmail({
           If you don't want to receive these emails, you can adjust your email
           preferences{" "}
           <Link
-            href="https://app.dub.co/account/settings"
+            href={`${BRAND_APP_URL}/account/settings`}
             style={footerLinkStyle}
           >
             here

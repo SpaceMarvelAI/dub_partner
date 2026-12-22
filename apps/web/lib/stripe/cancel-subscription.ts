@@ -23,7 +23,7 @@ export async function cancelSubscription({
     return await stripe.subscriptions.update(subscriptionId, {
       cancel_at_period_end: true,
       cancellation_details: {
-        comment: reason || "Customer deleted their Dub workspace.",
+        comment: reason || "Customer deleted their SpaceMarvel workspace.",
       },
     });
   } catch (error) {

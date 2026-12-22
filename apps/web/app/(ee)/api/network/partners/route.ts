@@ -53,6 +53,7 @@ export const GET = withWorkspace(
       starred,
       sortBy,
       platform,
+      segment,
     } = getNetworkPartnersQuerySchema.parse(searchParams);
 
     if (status !== "discover") {
@@ -60,6 +61,7 @@ export const GET = withWorkspace(
         partnerIds,
         country,
         platform,
+        segment,
       });
 
       const partners = await prisma.discoveredPartner.findMany({
@@ -88,6 +90,7 @@ export const GET = withWorkspace(
           partner: {
             include: {
               platforms: true,
+              salesChannels: true,
             },
           },
           programEnrollment: true,
@@ -102,6 +105,8 @@ export const GET = withWorkspace(
             ...rest,
             ...partner,
             categories: [],
+            salesChannels: partner.salesChannels.map((s) => s.salesChannel),
+            conversionRate: rest.programEnrollment?.clickToConversionRate,
             recruitedAt:
               rest.programEnrollment?.status === "approved"
                 ? new Date(rest.programEnrollment.createdAt)
@@ -127,6 +132,7 @@ export const GET = withWorkspace(
       starred: starred ?? undefined,
       sortBy,
       platform: platform ?? undefined,
+      segment,
       similarPrograms,
     });
     console.timeEnd("calculatePartnerRanking");

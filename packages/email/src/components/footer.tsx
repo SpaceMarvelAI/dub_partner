@@ -1,9 +1,14 @@
+import { BRAND_APP_URL, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
 import { Hr, Link, Tailwind, Text } from "@react-email/components";
+
+// Same vars as apps/web/lib/legal/config.ts. Unset shows just the brand name.
+const LEGAL_COMPANY_NAME = process.env.NEXT_PUBLIC_LEGAL_COMPANY_NAME;
+const LEGAL_COMPANY_ADDRESS = process.env.NEXT_PUBLIC_LEGAL_COMPANY_ADDRESS;
 
 export function Footer({
   email,
   marketing,
-  unsubscribeUrl = "https://app.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_APP_URL}/account/settings`,
   notificationSettingsUrl,
 }: {
   email: string;
@@ -20,7 +25,7 @@ export function Footer({
         are concerned about your account's safety, please{" "}
         <Link
           className="text-neutral-700 underline"
-          href="https://dub.co/support"
+          href={`https://${BRAND_DOMAIN}/support`}
         >
           reach out to let us know
         </Link>
@@ -41,11 +46,13 @@ export function Footer({
         </Text>
       )}
       <Text className="text-[12px] text-neutral-500">
-        Dub Technologies, Inc.
-        <br />
-        2261 Market Street STE 5906
-        <br />
-        San Francisco, CA 941114
+        {LEGAL_COMPANY_NAME || BRAND_NAME}
+        {LEGAL_COMPANY_ADDRESS && (
+          <>
+            <br />
+            {LEGAL_COMPANY_ADDRESS}
+          </>
+        )}
       </Text>
     </Tailwind>
   );

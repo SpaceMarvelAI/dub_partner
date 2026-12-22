@@ -17,6 +17,11 @@ console.warn = (...args) => {
   originalConsoleWarn.apply(console, args);
 };
 
+// Brand hosts for redirects (DP-16.2). next.config.js is CommonJS and cannot
+// import the TS brand constants, so mirror brand.ts defaults here.
+const BRAND_DOMAIN = process.env.NEXT_PUBLIC_BRAND_DOMAIN || "dub.co";
+const SHORT_DOMAIN = process.env.NEXT_PUBLIC_SHORT_DOMAIN || "dub.sh";
+
 /** @type {import('next').NextConfig} */
 module.exports = withPlausibleProxy({
   src: "https://plausible.io/js/pa-T9BPIqC3D0XQFZnP1vHfN.js",
@@ -24,6 +29,10 @@ module.exports = withPlausibleProxy({
   apiPath: "/_proxy/plausible/event",
 })({
   reactStrictMode: false,
+  env: {
+    // free .link domains are bought through Dynadot, so hide them without a key
+    NEXT_PUBLIC_DOT_LINK_ENABLED: process.env.DYNADOT_API_KEY ? "true" : "",
+  },
   transpilePackages: [
     "prettier",
     "shiki",
@@ -69,8 +78,17 @@ module.exports = withPlausibleProxy({
   images: {
     remotePatterns: [
       {
-        hostname: "assets.dub.co", // for Dub's static assets
+        hostname: process.env.NEXT_PUBLIC_ASSETS_URL
+          ? new URL(process.env.NEXT_PUBLIC_ASSETS_URL).hostname
+          : "assets.dub.co", // for static assets (brand-configurable)
       },
+      // uploaded logos and avatars live in our own buckets. Listed here because
+      // the Docker image is built once, without any environment's STORAGE_BASE_URL.
+      { hostname: "spacemarvel-affiliate.s3.ap-south-1.amazonaws.com" },
+      { hostname: "spacemarvel-affiliate-dev.s3.ap-south-1.amazonaws.com" },
+      ...(process.env.STORAGE_BASE_URL
+        ? [{ hostname: new URL(process.env.STORAGE_BASE_URL).hostname }]
+        : []),
       {
         hostname: "dubassets.com", // for Dub's user generated images
       },
@@ -140,10 +158,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "app.dub.sh",
+            value: `app.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://app.dub.co",
+        destination: `https://app.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -152,10 +170,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "app.dub.sh",
+            value: `app.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://app.dub.co/:path*",
+        destination: `https://app.${BRAND_DOMAIN}/:path*`,
         permanent: true,
         statusCode: 301,
       },
@@ -164,10 +182,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "staging.dub.sh",
+            value: `staging.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://dub.co",
+        destination: `https://${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -176,10 +194,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "preview.dub.sh",
+            value: `preview.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://preview.dub.co",
+        destination: `https://preview.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },
@@ -188,10 +206,10 @@ module.exports = withPlausibleProxy({
         has: [
           {
             type: "host",
-            value: "admin.dub.sh",
+            value: `admin.${SHORT_DOMAIN}`,
           },
         ],
-        destination: "https://admin.dub.co",
+        destination: `https://admin.${BRAND_DOMAIN}`,
         permanent: true,
         statusCode: 301,
       },

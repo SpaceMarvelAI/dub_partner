@@ -3,6 +3,7 @@
 import { testIds } from "@/lib/e2e/test-ids";
 import { getValidInternalRedirectPath } from "@/lib/middleware/utils/is-valid-internal-redirect";
 import { ConnectPayoutButton } from "@/ui/partners/payouts/connect-payout-button";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -20,11 +21,11 @@ export function PayoutProvider({
   const providers = {
     stripe: {
       label: "Stripe",
-      logo: "https://assets.dub.co/misc/stripe-wordmark.svg",
+      logo: `${ASSETS_BASE_URL}/misc/stripe-wordmark.svg`,
     },
     paypal: {
       label: "Paypal",
-      logo: "https://assets.dub.co/misc/paypal-wordmark.svg",
+      logo: `${ASSETS_BASE_URL}/misc/paypal-wordmark.svg`,
     },
   }[provider];
 
@@ -55,7 +56,7 @@ export function PayoutProvider({
             target="_blank"
             className="cursor-help text-sm text-neutral-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-neutral-800"
           >
-            Learn more about receiving payouts on Dub.
+            Learn more about receiving payouts on SpaceMarvel.
           </a>
         </div>
       </div>

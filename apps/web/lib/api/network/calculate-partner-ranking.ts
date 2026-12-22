@@ -70,6 +70,7 @@ export async function calculatePartnerRanking({
   starred,
   sortBy = "relevance",
   platform,
+  segment,
   page = 1,
   pageSize,
   similarPrograms = [],
@@ -106,6 +107,22 @@ export async function calculatePartnerRanking({
         WHERE ${Prisma.join(platformConditions, " AND ")}
       )`,
     );
+  }
+
+  if (segment === "saas") {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM PartnerIndustryInterest pii WHERE pii.partnerId = p.id AND pii.industryInterest = 'SaaS')`,
+    );
+  } else if (segment === "newsletters") {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM PartnerSalesChannel psc_f WHERE psc_f.partnerId = p.id AND psc_f.salesChannel = 'Newsletters')`,
+    );
+  } else if (segment === "youtube") {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM PartnerPlatform pp_yt WHERE pp_yt.partnerId = p.id AND pp_yt.type = 'youtube' AND pp_yt.verifiedAt IS NOT NULL)`,
+    );
+  } else if (segment === "agencies") {
+    conditions.push(Prisma.sql`p.profileType = 'company'`);
   }
 
   if (starred === true) {

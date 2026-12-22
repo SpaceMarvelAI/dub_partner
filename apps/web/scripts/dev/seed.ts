@@ -20,6 +20,13 @@ import "dotenv-flow/config";
 import fs from "fs";
 import path from "path";
 import { assertLocalDatabaseEnv } from "../../playwright/assert-local-database";
+import {
+  assertStagingDatabaseEnv,
+  isStagingSeed,
+} from "../staging/assert-staging-database";
+
+// Staging seeds must not ship the well-known local password (DP-10.6).
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? "password";
 
 type Workspace = Pick<
   Project,
@@ -159,7 +166,7 @@ const createUsers = async (data: SeedData) => {
     return;
   }
 
-  const passwordHash = await hashPassword("password");
+  const passwordHash = await hashPassword(SEED_PASSWORD);
 
   const { count } = await prisma.user.createMany({
     data: users.map((user) => ({
@@ -408,7 +415,7 @@ const createPartners = async (data: SeedData) => {
     return;
   }
 
-  const passwordHash = await hashPassword("password");
+  const passwordHash = await hashPassword(SEED_PASSWORD);
 
   // Create users for partners
   await prisma.user.createMany({
@@ -598,7 +605,14 @@ const truncate = async () => {
 };
 
 async function main() {
-  assertLocalDatabaseEnv();
+  if (isStagingSeed()) {
+    assertStagingDatabaseEnv();
+    if (!process.env.SEED_PASSWORD) {
+      throw new Error("Set SEED_PASSWORD when seeding staging.");
+    }
+  } else {
+    assertLocalDatabaseEnv();
+  }
 
   // Check for --truncate flag
   // process.argv[0] = node, process.argv[1] = script path, process.argv[2+] = arguments

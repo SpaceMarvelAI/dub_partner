@@ -248,8 +248,8 @@ export const GoogleAdsSettings = ({
               Google Ads account
             </p>
             <p className="mb-4 text-sm leading-normal text-neutral-600">
-              Select the Google Ads account where Dub should upload offline
-              click conversions.
+              Select the Google Ads account where SpaceMarvel should upload
+              offline click conversions.
             </p>
             <Controller
               name="customerId"
@@ -288,7 +288,7 @@ export const GoogleAdsSettings = ({
                 name="leadMappings"
                 control={control}
                 title="Lead events"
-                description="Map Dub lead events to Google Ads conversion actions. Each event name can only be assigned to one conversion action."
+                description="Map SpaceMarvel lead events to Google Ads conversion actions. Each event name can only be assigned to one conversion action."
                 conversionActionPlaceholder={
                   isLoadingOptions
                     ? "Loading conversion actions..."
@@ -308,7 +308,7 @@ export const GoogleAdsSettings = ({
                   name="saleMappings"
                   control={control}
                   title="Sale events"
-                  description="Map Dub sale events to Google Ads conversion actions. Each event name can only be assigned to one conversion action."
+                  description="Map SpaceMarvel sale events to Google Ads conversion actions. Each event name can only be assigned to one conversion action."
                   conversionActionPlaceholder={
                     isLoadingOptions
                       ? "Loading conversion actions..."
@@ -398,7 +398,7 @@ function EventMappingsSection({
             <FieldLabel src={GOOGLE_ADS_LOGO} alt="Google Ads">
               Conversion action
             </FieldLabel>
-            <FieldLabel src={DUB_LOGO} alt="Dub">
+            <FieldLabel src={DUB_LOGO} alt="SpaceMarvel">
               Event names
             </FieldLabel>
           </div>
