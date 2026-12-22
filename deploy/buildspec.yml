@@ -15,9 +15,9 @@ env:
     # (or override the CodeBuild project's env) to retarget an environment.
     # Host layout — see the note in deploy/Dockerfile. These must stay
     # distinct; the API host is deliberately empty.
-    NEXT_PUBLIC_APP_DOMAIN: "https://partners.spacemarvel.com"
-    NEXT_PUBLIC_PARTNERS_DOMAIN: "https://portal.spacemarvel.com"
-    NEXT_PUBLIC_ADMIN_DOMAIN: "https://admin.spacemarvel.com"
+    NEXT_PUBLIC_APP_DOMAIN: "https://partners.spacemarvel.ai"
+    NEXT_PUBLIC_PARTNERS_DOMAIN: "https://portal.spacemarvel.ai"
+    NEXT_PUBLIC_ADMIN_DOMAIN: "https://admin.spacemarvel.ai"
     NEXT_PUBLIC_API_DOMAIN: ""
 
 phases:
