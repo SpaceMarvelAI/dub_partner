@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/web/**"
       - "packages/**"
+      - "deploy/**"
       - ".github/workflows/playwright.yaml"
 
 concurrency:
