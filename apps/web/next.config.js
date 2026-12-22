@@ -78,6 +78,10 @@ module.exports = withPlausibleProxy({
           ? new URL(process.env.NEXT_PUBLIC_ASSETS_URL).hostname
           : "assets.dub.co", // for static assets (brand-configurable)
       },
+      // uploaded logos and avatars live in our own bucket
+      ...(process.env.STORAGE_BASE_URL
+        ? [{ hostname: new URL(process.env.STORAGE_BASE_URL).hostname }]
+        : []),
       {
         hostname: "dubassets.com", // for Dub's user generated images
       },
