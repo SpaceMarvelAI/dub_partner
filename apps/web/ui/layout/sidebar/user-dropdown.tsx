@@ -92,7 +92,10 @@ export function UserDropdown() {
       icon: LogOut,
       onClick: () => {
         signOut({
-          callbackUrl: "/login",
+          // On the workspace app, also end the SpaceMarvel (dashboard) login, then land on
+          // /login; the partner portal keeps dub's own login.
+          callbackUrl:
+            subdomain === "app" ? "/api/auth/sso/oidc/logout" : "/login",
         });
       },
     });
