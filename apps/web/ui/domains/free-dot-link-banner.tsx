@@ -15,7 +15,10 @@ export function FreeDotLinkBanner() {
   const { RegisterDomainModal, setShowRegisterDomainModal } =
     useRegisterDomainModal();
 
-  if (isWorkspaceBillingTrialActive(trialEndsAt)) {
+  if (
+    !process.env.NEXT_PUBLIC_DOT_LINK_ENABLED ||
+    isWorkspaceBillingTrialActive(trialEndsAt)
+  ) {
     return null;
   }
 

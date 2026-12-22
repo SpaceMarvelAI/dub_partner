@@ -29,6 +29,10 @@ module.exports = withPlausibleProxy({
   apiPath: "/_proxy/plausible/event",
 })({
   reactStrictMode: false,
+  env: {
+    // free .link domains are bought through Dynadot, so hide them without a key
+    NEXT_PUBLIC_DOT_LINK_ENABLED: process.env.DYNADOT_API_KEY ? "true" : "",
+  },
   transpilePackages: [
     "prettier",
     "shiki",

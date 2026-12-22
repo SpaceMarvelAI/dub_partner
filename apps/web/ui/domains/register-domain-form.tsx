@@ -75,7 +75,8 @@ export function RegisterDomainForm({
 
   // Search automatically when the debounced slug changes
   useEffect(() => {
-    if (debouncedSlug?.trim()) searchDomainAvailability();
+    if (process.env.NEXT_PUBLIC_DOT_LINK_ENABLED && debouncedSlug?.trim())
+      searchDomainAvailability();
   }, [debouncedSlug]);
 
   // Register domain
@@ -123,6 +124,16 @@ export function RegisterDomainForm({
   const availableDomains = searchedDomains.filter(
     (d) => d.domain !== `${slug}.link`.toLowerCase() && d.available,
   );
+
+  // also covers the upsell modals and onboarding, which render this form directly
+  if (!process.env.NEXT_PUBLIC_DOT_LINK_ENABLED) {
+    return (
+      <p className="px-4 pb-6 text-sm text-neutral-600 sm:px-6">
+        Free .link domains aren't available yet. You can connect a domain you
+        own instead.
+      </p>
+    );
+  }
 
   return (
     <form
