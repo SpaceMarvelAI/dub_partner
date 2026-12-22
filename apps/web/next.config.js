@@ -82,7 +82,10 @@ module.exports = withPlausibleProxy({
           ? new URL(process.env.NEXT_PUBLIC_ASSETS_URL).hostname
           : "assets.dub.co", // for static assets (brand-configurable)
       },
-      // uploaded logos and avatars live in our own bucket
+      // uploaded logos and avatars live in our own buckets. Listed here because
+      // the Docker image is built once, without any environment's STORAGE_BASE_URL.
+      { hostname: "spacemarvel-affiliate.s3.ap-south-1.amazonaws.com" },
+      { hostname: "spacemarvel-affiliate-dev.s3.ap-south-1.amazonaws.com" },
       ...(process.env.STORAGE_BASE_URL
         ? [{ hostname: new URL(process.env.STORAGE_BASE_URL).hostname }]
         : []),
