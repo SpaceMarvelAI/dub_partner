@@ -23,7 +23,7 @@ import {
   useState,
 } from "react";
 
-export function UserDropdown() {
+export function UserDropdown({ expanded }: { expanded?: boolean }) {
   const { data: session } = useSession();
   const { partner } = usePartnerProfile();
   const [openPopover, setOpenPopover] = useState(false);
@@ -138,7 +138,10 @@ export function UserDropdown() {
       <button
         onClick={() => setOpenPopover(!openPopover)}
         className={cn(
-          "group relative flex size-11 items-center justify-center rounded-lg transition-all",
+          "group relative flex items-center rounded-lg transition-all",
+          expanded
+            ? "min-w-0 flex-1 gap-2.5 p-1.5 text-left"
+            : "size-11 justify-center",
           "hover:bg-bg-inverted/5 active:bg-bg-inverted/10 data-[state=open]:bg-bg-inverted/10 transition-colors duration-150",
           "outline-none focus-visible:ring-2 focus-visible:ring-black/50",
         )}
@@ -150,6 +153,16 @@ export function UserDropdown() {
           />
         ) : (
           <div className="size-7 animate-pulse rounded-full bg-neutral-100" />
+        )}
+        {expanded && session?.user && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium leading-4 text-neutral-900">
+              {session.user.name || session.user.email?.split("@")[0]}
+            </p>
+            <p className="truncate text-xs text-neutral-500">
+              {session.user.email}
+            </p>
+          </div>
         )}
       </button>
     </Popover>

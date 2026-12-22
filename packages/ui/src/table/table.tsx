@@ -454,6 +454,7 @@ export function Table<T>({
   onRowAuxClick,
   onRowSelectionChange,
   selectionControls,
+  hideSelectionToolbar,
   rowProps,
   rowCount,
   children,
@@ -486,7 +487,7 @@ export function Table<T>({
       {(!error && !!data?.length) || loading ? (
         <>
           {/* Selection Toolbar Overlay */}
-          {selectionEnabled && (
+          {selectionEnabled && !hideSelectionToolbar && (
             <SelectionToolbar
               table={table}
               controls={selectionControls}

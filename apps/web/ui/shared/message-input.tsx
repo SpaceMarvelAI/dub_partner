@@ -60,7 +60,13 @@ export function MessageInput({
   onRemoveAttachment,
   allowedFileTypes,
   maxAttachments = MAX_ATTACHMENTS_PER_MESSAGE,
+  compact,
+  footerNote,
 }: {
+  // replaces the formatting toolbar with this text, for a plain composer card
+  footerNote?: string;
+  // one line with the send button beside it; Enter sends
+  compact?: boolean;
   onSendMessage: (
     message: string,
     attachments: z.infer<typeof messageAttachmentInputSchema>[],
@@ -192,7 +198,10 @@ export function MessageInput({
   return (
     <div
       className={cn(
-        "border-border-subtle relative overflow-hidden rounded-xl border focus-within:border-neutral-500 focus-within:ring-1 focus-within:ring-neutral-500",
+        "relative",
+        !compact &&
+          "border-border-subtle overflow-hidden rounded-xl border focus-within:border-neutral-500 focus-within:ring-1 focus-within:ring-neutral-500",
+        footerNote && "bg-white [&_.ProseMirror]:min-h-[4.5rem]",
         className,
       )}
       onDragOver={(e) => {
@@ -241,7 +250,10 @@ export function MessageInput({
         editorProps={{
           handleDOMEvents: {
             keydown: (view, e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              if (
+                e.key === "Enter" &&
+                (e.metaKey || e.ctrlKey || (compact && !e.shiftKey))
+              ) {
                 e.preventDefault();
                 e.stopPropagation();
                 sendMessage();
@@ -273,9 +285,27 @@ export function MessageInput({
           },
         }}
       >
-        <div className="relative">
-          <RichTextArea />
-          <MessageInputEditorOverflowFades />
+        <div className={cn("relative", compact && "flex items-end gap-2")}>
+          <div
+            className={cn(
+              compact &&
+                "min-w-0 grow rounded-xl border border-neutral-300 bg-white focus-within:border-neutral-500",
+            )}
+          >
+            <RichTextArea />
+          </div>
+          {compact ? (
+            <Button
+              variant="primary"
+              text="Send"
+              disabled={isSendDisabled && Boolean(hasText || permissionsError)}
+              disabledTooltip={permissionsError || undefined}
+              onClick={sendMessage}
+              className="h-11 w-fit rounded-xl px-6"
+            />
+          ) : (
+            <MessageInputEditorOverflowFades />
+          )}
         </div>
 
         {/* Attachment preview strip */}
@@ -291,17 +321,27 @@ export function MessageInput({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-4 p-3">
-          <MessageInputToolbar
-            disabled={Boolean(permissionsError)}
-            emojiPickerOpen={emojiPickerOpen}
-            setEmojiPickerOpen={setEmojiPickerOpen}
-            stripColonOnEmojiPickRef={stripColonOnEmojiPickRef}
-            cursorRect={cursorRect}
-            onAttachClick={
-              canAddFiles ? () => fileInputRef.current?.click() : undefined
-            }
-          />
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4 p-3",
+            compact && "hidden",
+            footerNote && "border-border-subtle border-t",
+          )}
+        >
+          {footerNote ? (
+            <span className="text-sm text-neutral-500">{footerNote}</span>
+          ) : (
+            <MessageInputToolbar
+              disabled={Boolean(permissionsError)}
+              emojiPickerOpen={emojiPickerOpen}
+              setEmojiPickerOpen={setEmojiPickerOpen}
+              stripColonOnEmojiPickRef={stripColonOnEmojiPickRef}
+              cursorRect={cursorRect}
+              onAttachClick={
+                canAddFiles ? () => fileInputRef.current?.click() : undefined
+              }
+            />
+          )}
           <div className="flex items-center justify-between gap-2">
             {onCancel && (
               <Button
@@ -316,7 +356,12 @@ export function MessageInput({
               text={
                 <span className="flex items-center gap-2">
                   {sendButtonText}
-                  <span className="hidden items-center gap-1 sm:flex">
+                  <span
+                    className={cn(
+                      "hidden items-center gap-1",
+                      !footerNote && "sm:flex",
+                    )}
+                  >
                     <span
                       className={cn(
                         "flex size-4 items-center justify-center rounded border text-[0.625rem]",

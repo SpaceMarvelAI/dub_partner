@@ -7,18 +7,8 @@ import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { mutatePrefix } from "@/lib/swr/mutate";
 import useProgram from "@/lib/swr/use-program";
 import useWorkspace from "@/lib/swr/use-workspace";
-import { AnalyticsContext } from "@/ui/analytics/analytics-provider";
 import { useAnalyticsConnectedStatus } from "@/ui/analytics/use-analytics-connected-status";
 import { useConfirmModal } from "@/ui/modals/confirm-modal";
-import { CommissionsBlock } from "@/ui/partners/overview/blocks/commissions-block";
-import { ConversionBlock } from "@/ui/partners/overview/blocks/conversion-block";
-import { CountriesBlock } from "@/ui/partners/overview/blocks/countries-block";
-import { LinksBlock } from "@/ui/partners/overview/blocks/links-block";
-import { PartnersBlock } from "@/ui/partners/overview/blocks/partners-block";
-import { SaleTypeBlock } from "@/ui/partners/overview/blocks/sale-type-block";
-import { TrafficSourcesBlock } from "@/ui/partners/overview/blocks/traffic-sources-block";
-import { ProgramOverviewCard } from "@/ui/partners/overview/program-overview-card";
-import SimpleDateRangePicker from "@/ui/shared/simple-date-range-picker";
 import { Button, Plug2, buttonVariants, useRouterStuff } from "@dub/ui";
 import { TriangleWarning } from "@dub/ui/icons";
 import { cn, fetcher } from "@dub/utils";
@@ -27,18 +17,8 @@ import { ReactNode, useMemo } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { OverviewChart } from "./overview-chart";
-import { OverviewLinks } from "./overview-links";
-import { OverviewTasks } from "./overview-tasks";
-
-const BLOCKS = [
-  PartnersBlock,
-  TrafficSourcesBlock,
-  CommissionsBlock,
-  ConversionBlock,
-  CountriesBlock,
-  LinksBlock,
-  SaleTypeBlock,
-];
+import { RecentCommissions, TopPartners } from "./overview-lists";
+import { OverviewStats } from "./overview-stats";
 
 export default function ProgramOverviewPageClient() {
   const {
@@ -152,44 +132,16 @@ export default function ProgramOverviewPageClient() {
           ) : null}
         </div>
       )}
-      <SimpleDateRangePicker align="start" className="w-fit" />
-      <AnalyticsContext.Provider
-        value={{
-          basePath: "",
-          baseApiPath: "/api/analytics",
-          selectedTab: "sales",
-          saleUnit: "saleAmount",
-          view: "timeseries",
-          queryString,
-          start: start ? new Date(start) : undefined,
-          end: end ? new Date(end) : undefined,
-          interval: interval as string | undefined,
-          totalEvents,
-          totalEventsLoading,
-        }}
-      >
-        <div className="@4xl:grid-cols-[minmax(0,1fr)_400px] grid grid-cols-1 gap-6 rounded-2xl bg-neutral-100 p-4">
-          {/* Chart */}
-          <ProgramOverviewCard className="@4xl:h-full h-96 p-6">
-            <OverviewChart />
-          </ProgramOverviewCard>
-
-          <div className="@4xl:grid-cols-1 @2xl:grid-cols-2 grid grid-cols-1 gap-6">
-            {/* Tasks */}
-            <OverviewTasks />
-
-            {/* Program links */}
-            <OverviewLinks />
+      <FinishSetupWrapper totalEvents={totalEvents}>
+        <div className="flex flex-col gap-5">
+          <OverviewStats queryString={queryString} />
+          <OverviewChart queryString={queryString} />
+          <div className="@3xl:grid-cols-2 grid grid-cols-1 gap-5">
+            <TopPartners queryString={queryString} />
+            <RecentCommissions queryString={queryString} />
           </div>
         </div>
-        <FinishSetupWrapper totalEvents={totalEvents}>
-          <div className="@2xl:grid-cols-2 @4xl:grid-cols-3 grid grid-cols-1 gap-6">
-            {BLOCKS.map((Block, idx) => (
-              <Block key={idx} />
-            ))}
-          </div>
-        </FinishSetupWrapper>
-      </AnalyticsContext.Provider>
+      </FinishSetupWrapper>
     </div>
   );
 }

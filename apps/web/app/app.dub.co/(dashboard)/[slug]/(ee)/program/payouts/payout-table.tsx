@@ -1,6 +1,5 @@
 "use client";
 
-import useGroups from "@/lib/swr/use-groups";
 import { usePayoutsCount } from "@/lib/swr/use-payouts-count";
 import useProgram from "@/lib/swr/use-program";
 import useWorkspace from "@/lib/swr/use-workspace";
@@ -10,27 +9,27 @@ import {
 } from "@/lib/tremendous/constants";
 import { PayoutResponse } from "@/lib/types";
 import { ExternalPayoutsIndicator } from "@/ui/partners/external-payouts-indicator";
-import { GroupColorCircle } from "@/ui/partners/groups/group-color-circle";
-import { PartnerRowItem } from "@/ui/partners/partner-row-item";
 import { PayoutStatusBadges } from "@/ui/partners/payout-status-badges";
 import { AnimatedEmptyState } from "@/ui/shared/animated-empty-state";
 import {
-  AnimatedSizeContainer,
   Button,
   DynamicTooltipWrapper,
-  EditColumnsButton,
-  Filter,
   StatusBadge,
   Table,
   Tooltip,
   TooltipContent,
-  useColumnVisibility,
   usePagination,
   useRouterStuff,
   useTable,
 } from "@dub/ui";
 import { MoneyBill2 } from "@dub/ui/icons";
-import { cn, currencyFormatter } from "@dub/utils";
+import {
+  cn,
+  currencyFormatter,
+  formatDate,
+  nFormatter,
+  pluralize,
+} from "@dub/utils";
 import { formatPeriod } from "@dub/utils/src/functions/datetime";
 import { fetcher } from "@dub/utils/src/functions/fetcher";
 import {
@@ -38,13 +37,11 @@ import {
   PayoutStatus,
   ProgramPayoutMode,
 } from "@prisma/client";
-import Link from "next/link";
+import { ColumnDef } from "@tanstack/react-table";
+import { CircleAlert, Clock } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { toast } from "sonner";
 import useSWR from "swr";
-import { PayoutPaidCell } from "./payout-paid-cell";
-import { usePayoutFilters } from "./use-payout-filters";
 
 /** Matches server `getPayoutEligibilityFilter` and in-table warnings in `AmountRowItem`. */
 function isPayoutEligibleForBatchConfirm(
@@ -92,10 +89,29 @@ function isPayoutEligibleForBatchConfirm(
 
 const PAYOUTS_MAX_PAGE_SIZE = 50;
 
-const payoutsColumns = {
-  all: ["periodEnd", "partner", "group", "status", "initiatedAt", "amount"],
-  defaultVisible: ["periodEnd", "partner", "status", "initiatedAt", "amount"],
+export type PayoutSelection = {
+  ids: string[];
+  amount: number;
+  all: boolean;
 };
+
+export const PAYOUT_METHOD_LABELS: Record<PartnerPayoutMethod, string> = {
+  connect: "Bank transfer",
+  stablecoin: "Stablecoin",
+  paypal: "PayPal",
+  tremendous: "Gift card",
+};
+
+const PAYOUT_TABS = [
+  { id: "pending", label: "Pending", statuses: ["pending"] },
+  { id: "processing", label: "Processing", statuses: ["processing"] },
+  {
+    id: "completed",
+    label: "Completed",
+    statuses: ["processed", "sent", "completed"],
+  },
+  { id: "failed", label: "Failed", statuses: ["failed"] },
+];
 
 const MIN_GIFT_CARD_PAYOUT_AMOUNT = currencyFormatter(
   TREMENDOUS_MIN_PAYOUT_AMOUNT_CENTS,
@@ -110,10 +126,30 @@ const MAX_GIFT_CARD_PAYOUT_AMOUNT = currencyFormatter(
   },
 );
 
-export function PayoutTable() {
+const TAB_SORT: Record<string, { sortBy: string; sortOrder: "asc" | "desc" }> =
+  {
+    processing: { sortBy: "initiatedAt", sortOrder: "desc" },
+    completed: { sortBy: "paidAt", sortOrder: "desc" },
+    failed: { sortBy: "initiatedAt", sortOrder: "asc" },
+  };
+
+const shortDate = (date?: Date | string | null) =>
+  date ? formatDate(date, { month: "short" }) : "-";
+
+export const BADGE_COLORS: Partial<Record<PayoutStatus, string>> = {
+  pending: "bg-amber-100 text-amber-800",
+  processing: "bg-violet-100 text-violet-700",
+  completed: "bg-green-100 text-green-700",
+  failed: "bg-red-100 text-red-700",
+};
+
+export function PayoutTable({
+  onSelectionChange,
+}: {
+  onSelectionChange: (selection: PayoutSelection) => void;
+}) {
   const router = useRouter();
-  const { queryParams, searchParams, searchParamsObj, getQueryString } =
-    useRouterStuff();
+  const { queryParams, searchParamsObj, getQueryString } = useRouterStuff();
 
   const {
     id: workspaceId,
@@ -122,21 +158,30 @@ export function PayoutTable() {
   } = useWorkspace();
 
   const { program } = useProgram();
-  const { groups } = useGroups();
-  const minPayoutAmount = program?.minPayoutAmount ?? 0;
 
-  const { columnVisibility, setColumnVisibility } = useColumnVisibility(
-    "payouts-table-columns",
-    {
-      all: payoutsColumns.all,
-      defaultVisible: payoutsColumns.defaultVisible,
-    },
-  );
+  // links filtered to one partner or invoice show every status
+  const status =
+    searchParamsObj.status ??
+    (searchParamsObj.partnerId || searchParamsObj.invoiceId
+      ? undefined
+      : "pending");
+  const isPendingTab = status === "pending";
 
-  const sortBy = searchParams.get("sortBy") || "amount";
-  const sortOrder = searchParams.get("sortOrder") === "asc" ? "asc" : "desc";
+  const sort = TAB_SORT[status ?? ""] ?? {
+    sortBy: "amount",
+    sortOrder: "desc" as const,
+  };
 
-  const { payoutsCount, error: countError } = usePayoutsCount();
+  const { payoutsCount, error: countError } = usePayoutsCount({
+    groupBy: "status",
+  });
+  const statuses =
+    PAYOUT_TABS.find((tab) => tab.id === status)?.statuses ??
+    (status ? [status] : undefined);
+  const rowCount =
+    payoutsCount
+      ?.filter((p) => !statuses || statuses.includes(p.status))
+      .reduce((acc, p) => acc + p.count, 0) ?? 0;
 
   const {
     data: payouts,
@@ -145,13 +190,20 @@ export function PayoutTable() {
   } = useSWR<PayoutResponse[]>(
     defaultProgramId
       ? `/api/payouts${getQueryString(
-          { workspaceId, pageSize: PAYOUTS_MAX_PAGE_SIZE },
+          {
+            workspaceId,
+            pageSize: PAYOUTS_MAX_PAGE_SIZE,
+            ...sort,
+            ...(status && { status }),
+            ...(status === "completed" && { includeSent: "true" }),
+          },
           {
             exclude: [
               "payoutId",
               "selectedPayoutId",
               "selectedPayoutIds",
               "excludedPayoutIds",
+              "confirmPayouts",
             ],
           },
         )}`
@@ -164,126 +216,142 @@ export function PayoutTable() {
 
   const { pagination, setPagination } = usePagination(PAYOUTS_MAX_PAGE_SIZE);
 
-  const isFiltered = Object.keys(searchParamsObj).some(
-    (key) => !["sortBy", "sortOrder", "page"].includes(key),
-  );
+  const eligibilityCtx = {
+    minPayoutAmount: program?.minPayoutAmount ?? 0,
+    programPayoutMode: program?.payoutMode ?? "internal",
+  };
 
-  const columns = useMemo(
+  // every payout that can be confirmed starts out checked
+  const eligibleIds = (payouts ?? [])
+    .filter((p) => isPayoutEligibleForBatchConfirm(p, eligibilityCtx))
+    .map((p) => p.id)
+    .join(",");
+  const selectedRows = useMemo(
     () =>
-      [
-        {
-          id: "periodEnd",
-          header: "Period",
-          accessorFn: (d: PayoutResponse) => formatPeriod(d),
-        },
-        {
-          id: "partner",
-          header: "Partner",
-          cell: ({ row }) => {
-            return <PartnerRowItem partner={row.original.partner} />;
-          },
-        },
-        {
-          id: "group",
-          header: "Partner Group",
-          cell: ({ row }) => {
-            if (!groups) return "-";
-
-            const group = groups.find(
-              (g) => g.id === row.original.partner.groupId,
-            );
-
-            if (!group) return "-";
-
-            return (
-              <div className="flex items-center gap-2">
-                <GroupColorCircle group={group} />
-                <Link
-                  href={`/${workspaceSlug}/program/groups/${group.slug}`}
-                  target="_blank"
-                  onClick={(e) => e.stopPropagation()}
-                  onAuxClick={(e) => e.stopPropagation()}
-                  className="min-w-0 cursor-alias truncate text-sm font-medium decoration-dotted hover:underline"
-                  title={group.name}
-                >
-                  {group.name}
-                </Link>
-              </div>
-            );
-          },
-        },
-        {
-          id: "status",
-          header: "Status",
-          cell: ({ row }) => {
-            const badge = PayoutStatusBadges[row.original.status];
-
-            return badge ? (
-              <StatusBadge icon={badge.icon} variant={badge.variant}>
-                <DynamicTooltipWrapper
-                  tooltipProps={
-                    row.original.status === "failed" &&
-                    row.original.failureReason
-                      ? {
-                          content: row.original.failureReason,
-                        }
-                      : undefined
-                  }
-                >
-                  {badge.label}
-                </DynamicTooltipWrapper>
-              </StatusBadge>
-            ) : (
-              "-"
-            );
-          },
-        },
-        {
-          id: "initiatedAt",
-          header: "Paid",
-          cell: ({ row }) => (
-            <PayoutPaidCell
-              initiatedAt={row.original.initiatedAt}
-              paidAt={row.original.paidAt}
-              user={row.original.user}
-            />
-          ),
-        },
-        {
-          id: "amount",
-          header: "Amount",
-          cell: ({ row }) => <AmountRowItem payout={row.original} />,
-        },
-        {
-          id: "menu",
-          enableHiding: false,
-          header: ({ table }) => <EditColumnsButton table={table} />,
-          cell: () => null,
-        },
-      ].filter((c) => c.id === "menu" || payoutsColumns.all.includes(c.id)),
-    [groups, workspaceSlug],
+      Object.fromEntries(
+        eligibleIds
+          .split(",")
+          .filter(Boolean)
+          .map((id) => [id, true]),
+      ),
+    [eligibleIds],
   );
 
-  const { table, ...tableProps } = useTable({
+  const columns = useMemo<ColumnDef<PayoutResponse, any>[]>(
+    () => [
+      {
+        id: "partner",
+        header: "Partner",
+        cell: ({ row }) => row.original.partner.name,
+      },
+      {
+        id: "period",
+        header: "Period",
+        cell: ({ row }) => (
+          <span className="text-neutral-500">{formatPeriod(row.original)}</span>
+        ),
+      },
+      {
+        id: "method",
+        header: "Method",
+        cell: ({ row }) => {
+          const method =
+            row.original.method ?? row.original.partner.defaultPayoutMethod;
+          return method ? PAYOUT_METHOD_LABELS[method] : "-";
+        },
+      },
+      ...(status === "processing"
+        ? [
+            {
+              id: "initiatedAt",
+              header: "Initiated",
+              cell: ({ row }) => shortDate(row.original.initiatedAt),
+            },
+          ]
+        : []),
+      ...(status === "completed"
+        ? [
+            {
+              id: "paidAt",
+              header: "Paid on",
+              cell: ({ row }) => shortDate(row.original.paidAt),
+            },
+          ]
+        : []),
+      ...(status === "failed"
+        ? [
+            {
+              id: "reason",
+              header: "Reason",
+              cell: ({ row }) => (
+                <span
+                  className="text-red-700"
+                  title={row.original.failureReason ?? undefined}
+                >
+                  {row.original.failureReason || "Unknown"}
+                </span>
+              ),
+            },
+          ]
+        : []),
+      {
+        id: "amount",
+        header: "Amount",
+        cell: ({ row }) => (
+          <span className="font-semibold text-neutral-900">
+            <AmountRowItem payout={row.original} />
+          </span>
+        ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        cell: ({ row }) => {
+          const badge = PayoutStatusBadges[row.original.status];
+
+          return badge ? (
+            <StatusBadge
+              icon={null}
+              variant={badge.variant}
+              className={cn(
+                "rounded-full px-2.5",
+                BADGE_COLORS[row.original.status],
+              )}
+            >
+              {badge.label}
+            </StatusBadge>
+          ) : (
+            "-"
+          );
+        },
+      },
+      ...(status === "failed"
+        ? [
+            {
+              id: "action",
+              header: "Action",
+              cell: () => (
+                <Button
+                  variant="secondary"
+                  text="Retry"
+                  className="h-8 w-fit rounded-lg px-4"
+                  disabledTooltip="Only the partner can retry a failed payout, from their partner portal."
+                />
+              ),
+            },
+          ]
+        : []),
+    ],
+    [status],
+  );
+
+  const { table, ...tableProps } = useTable<PayoutResponse>({
     data: payouts || [],
     loading: isLoading,
     error: error || countError ? "Failed to load payouts" : undefined,
     columns,
-    columnVisibility,
-    onColumnVisibilityChange: setColumnVisibility,
     pagination,
     onPaginationChange: setPagination,
-    sortableColumns: ["amount", "initiatedAt"],
-    sortBy,
-    sortOrder,
-    onSortChange: ({ sortBy, sortOrder }) =>
-      queryParams({
-        set: {
-          ...(sortBy && { sortBy }),
-          ...(sortOrder && { sortOrder }),
-        },
-        del: "page",
-      }),
     onRowClick: (row, e) => {
       const url = `/${workspaceSlug}/program/payouts/${row.original.id}`;
       if (e.metaKey || e.ctrlKey) window.open(url, "_blank");
@@ -299,100 +367,76 @@ export function PayoutTable() {
         router.prefetch(`/${workspaceSlug}/program/payouts/${row.original.id}`),
     }),
     getRowId: (row) => row.id,
-    selectionControls: (table) => {
-      const selectedPayouts = table
-        .getSelectedRowModel()
-        .rows.map((r) => r.original);
-
-      const eligibilityCtx = {
-        minPayoutAmount,
-        programPayoutMode: program?.payoutMode ?? "internal",
-      };
-
-      const hasIneligibleAmongSelection =
-        selectedPayouts.length > 0 &&
-        selectedPayouts.some(
-          (payout) => !isPayoutEligibleForBatchConfirm(payout, eligibilityCtx),
-        );
-
-      return (
-        <Button
-          variant="primary"
-          text="Confirm selected"
-          className="h-7 w-fit rounded-lg px-2.5"
-          disabled={hasIneligibleAmongSelection}
-          disabledTooltip={
-            hasIneligibleAmongSelection ? (
-              <div className="max-w-xs space-y-2 px-4 py-3 text-left text-sm">
-                <p>
-                  Your selection includes payouts that are ineligible for
-                  payment:
-                </p>
-                <ul className="list-disc space-y-1 pl-4 marker:text-neutral-500">
-                  <li>
-                    Below the{" "}
-                    <a
-                      href="https://dub.co/help/article/partner-payouts#minimum-payout-amount"
-                      target="_blank"
-                      className="cursor-help underline decoration-dotted underline-offset-2"
-                    >
-                      minimum payout amount
-                    </a>
-                  </li>
-                  <li>Partner has not connected payouts</li>
-                  <li>
-                    Not within the gift card payout amount range of{" "}
-                    {MIN_GIFT_CARD_PAYOUT_AMOUNT} –{" "}
-                    {MAX_GIFT_CARD_PAYOUT_AMOUNT}
-                  </li>
-                </ul>
-              </div>
-            ) : undefined
-          }
-          onClick={() => {
-            const current = table
-              .getSelectedRowModel()
-              .rows.map((r) => r.original);
-            const pendingEligible = current.filter((p) =>
-              isPayoutEligibleForBatchConfirm(p, eligibilityCtx),
-            );
-
-            if (pendingEligible.length === 0) {
-              toast.error("Select at least one eligible pending payout.");
-              return;
-            }
-
-            queryParams({
-              set: {
-                confirmPayouts: "true",
-                selectedPayoutIds: pendingEligible.map((p) => p.id).join(","),
-              },
-              del: ["selectedPayoutId", "excludedPayoutIds"],
-            });
-          }}
-        />
-      );
-    },
-    columnPinning: { left: ["select"], right: ["menu"] },
-    thClassName: "border-l-0",
-    tdClassName: "border-l-0",
+    ...(isPendingTab && {
+      selectedRows,
+      onRowSelectionChange: (rows) => {
+        const selected = rows
+          .map((r) => r.original)
+          .filter((p) => isPayoutEligibleForBatchConfirm(p, eligibilityCtx));
+        onSelectionChange({
+          ids: selected.map((p) => p.id),
+          amount: selected.reduce((acc, p) => acc + p.amount, 0),
+          // untouched selection over several pages means "everything"
+          all:
+            rowCount > PAYOUTS_MAX_PAGE_SIZE &&
+            selected.map((p) => p.id).join(",") === eligibleIds,
+        });
+      },
+    }),
+    thClassName: "border-l-0 bg-neutral-50 text-neutral-500 font-normal",
+    tdClassName: "border-l-0 py-3.5",
     resourceName: (p) => `payout${p ? "s" : ""}`,
-    rowCount: payoutsCount?.[0]?.count ?? 0,
+    rowCount,
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <PayoutFilters />
+    <div className="flex flex-col gap-5">
+      <div className="flex w-fit gap-1 rounded-xl bg-neutral-100 p-1">
+        {PAYOUT_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() =>
+              queryParams({
+                set: {
+                  status: tab.id,
+                  ...(tab.id === "completed" && { includeSent: "true" }),
+                },
+                del: [
+                  "page",
+                  "partnerId",
+                  "invoiceId",
+                  ...(tab.id === "completed" ? [] : ["includeSent"]),
+                ],
+              })
+            }
+            className={cn(
+              "rounded-lg px-4 py-1.5 text-sm transition-colors",
+              status === tab.id
+                ? "bg-white font-semibold text-neutral-900 shadow-sm"
+                : "text-neutral-500 hover:text-neutral-900",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {!isPendingTab && status && (
+        <PayoutSummary status={status} payouts={payouts} />
+      )}
       {payouts?.length !== 0 ? (
-        <Table {...tableProps} table={table} />
+        <Table
+          {...tableProps}
+          table={table}
+          pagination={rowCount > PAYOUTS_MAX_PAGE_SIZE ? pagination : undefined}
+          rowCount={rowCount}
+          hideSelectionToolbar
+          scrollWrapperClassName="min-h-0"
+        />
       ) : (
         <AnimatedEmptyState
           title="No payouts found"
-          description={
-            isFiltered
-              ? "No payouts found for the selected filters."
-              : "No payouts have been initiated for this program yet."
-          }
+          description={`You have no ${status ?? ""} payouts.`}
           cardContent={() => (
             <>
               <MoneyBill2 className="size-4 text-neutral-700" />
@@ -405,45 +449,92 @@ export function PayoutTable() {
   );
 }
 
-function PayoutFilters() {
-  const {
-    filters,
-    activeFilters,
-    onSelect,
-    onRemove,
-    onRemoveAll,
-    setSearch,
-    setSelectedFilter,
-  } = usePayoutFilters();
+function PayoutSummary({
+  status,
+  payouts,
+}: {
+  status: string;
+  payouts?: PayoutResponse[];
+}) {
+  const isCompleted = status === "completed";
+  const { payoutsCount } = usePayoutsCount({
+    groupBy: "status",
+    ignoreParams: true,
+    ...(isCompleted && {
+      initiatedAfter: new Date(new Date().getFullYear(), 0, 1),
+    }),
+  });
+
+  const statuses = PAYOUT_TABS.find((tab) => tab.id === status)?.statuses ?? [];
+  const totals = payoutsCount
+    ?.filter((p) => statuses.includes(p.status))
+    .reduce(
+      (acc, p) => ({
+        count: acc.count + p.count,
+        amount: acc.amount + (p.amount ?? 0),
+      }),
+      { count: 0, amount: 0 },
+    );
+
+  // payouts arrive sorted so the first one is the date each card needs
+  const first = payouts?.[0];
+  const [amountLabel, dateLabel, date] =
+    status === "processing"
+      ? [
+          "In processing",
+          "Expected by",
+          first?.initiatedAt && addBusinessDays(first.initiatedAt, 3),
+        ]
+      : status === "completed"
+        ? ["Paid this year", "Last payout", first?.paidAt]
+        : ["Failed amount", "Oldest failure", first?.initiatedAt];
+
+  const cards = [
+    [amountLabel, totals && currencyFormatter(totals.amount)],
+    ["Payouts", totals && nFormatter(totals.count, { full: true })],
+    [dateLabel, payouts && shortDate(date)],
+  ];
 
   return (
-    <div>
-      <Filter.Select
-        className="w-full md:w-fit"
-        filters={filters}
-        activeFilters={activeFilters}
-        onSelect={onSelect}
-        onRemove={onRemove}
-        onSearchChange={setSearch}
-        onSelectedFilterChange={setSelectedFilter}
-      />
-      <AnimatedSizeContainer height>
-        <div>
-          {activeFilters.length > 0 && (
-            <div className="pt-3">
-              <Filter.List
-                filters={filters}
-                activeFilters={activeFilters}
-                onSelect={onSelect}
-                onRemove={onRemove}
-                onRemoveAll={onRemoveAll}
-              />
-            </div>
-          )}
-        </div>
-      </AnimatedSizeContainer>
-    </div>
+    <>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {cards.map(([label, value]) => (
+          <div
+            key={label}
+            className="border-border-subtle rounded-xl border bg-white px-5 py-4"
+          >
+            <p className="text-sm text-neutral-500">{label}</p>
+            <p className="text-2xl font-semibold text-neutral-900">
+              {value ?? "-"}
+            </p>
+          </div>
+        ))}
+      </div>
+      {status === "processing" && (
+        <p className="flex items-center gap-3 rounded-xl bg-blue-50 px-5 py-3.5 text-sm text-blue-800">
+          <Clock className="size-4 shrink-0" />
+          Payouts in processing usually arrive within 1–3 business days. Bank
+          transfers can take up to 5.
+        </p>
+      )}
+      {status === "failed" && !!totals?.count && (
+        <p className="flex items-center gap-3 rounded-xl bg-red-50 px-5 py-3.5 text-sm text-red-700">
+          <CircleAlert className="size-4 shrink-0" />
+          {totals.count} {pluralize("payout", totals.count)} failed. Ask the
+          partners to update their payout details, then retry.
+        </p>
+      )}
+    </>
   );
+}
+
+function addBusinessDays(date: Date | string, days: number) {
+  const result = new Date(date);
+  while (days > 0) {
+    result.setDate(result.getDate() + 1);
+    if (result.getDay() % 6 !== 0) days--;
+  }
+  return result;
 }
 
 function AmountRowItem({

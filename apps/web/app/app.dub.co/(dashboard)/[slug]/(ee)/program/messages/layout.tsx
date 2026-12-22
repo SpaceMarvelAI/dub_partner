@@ -1,6 +1,5 @@
 "use client";
 
-import { clientAccessCheck } from "@/lib/client-access-check";
 import { usePartnerMessages } from "@/lib/messages/hooks/use-partner-messages";
 import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import useProgram from "@/lib/swr/use-program";
@@ -9,10 +8,8 @@ import LayoutLoader from "@/ui/layout/layout-loader";
 import { NavButton } from "@/ui/layout/page-content/nav-button";
 import { MessagesContext, MessagesPanel } from "@/ui/messages/messages-context";
 import { MessagesList } from "@/ui/messages/messages-list";
-import { PartnerSelector } from "@/ui/partners/partner-selector";
-import { Button, InfoTooltip } from "@dub/ui";
-import { Msgs, Pen2 } from "@dub/ui/icons";
-import { useParams, useRouter } from "next/navigation";
+import { Msgs } from "@dub/ui/icons";
+import { useParams } from "next/navigation";
 import { CSSProperties, ReactNode, useState } from "react";
 import { MessagesUpsell } from "./messages-upsell";
 
@@ -29,18 +26,8 @@ export default function MessagesLayout({ children }: { children: ReactNode }) {
 }
 
 function CapableLayout({ children }: { children: ReactNode }) {
-  const { slug: workspaceSlug, role } = useWorkspace();
+  const { slug: workspaceSlug } = useWorkspace();
   const { partnerId } = useParams() as { partnerId?: string };
-  const { program } = useProgram();
-
-  const permissionsError = clientAccessCheck({
-    action: "messages.write",
-    role,
-    customPermissionDescription: "message partners",
-  }).error;
-
-  const router = useRouter();
-
   const { partnerMessages, isLoading, error } = usePartnerMessages({
     query: { messagesLimit: 1 },
   });
@@ -51,7 +38,7 @@ function CapableLayout({ children }: { children: ReactNode }) {
 
   return (
     <MessagesContext.Provider value={{ currentPanel, setCurrentPanel }}>
-      <div className="@container/page h-[calc(100dvh-var(--page-top-margin)-var(--page-bottom-margin)-1px)] w-full overflow-hidden rounded-t-[inherit] bg-white">
+      <div className="@container/page h-[calc(100dvh-var(--page-top-margin)-var(--page-bottom-margin)-1px)] w-full overflow-hidden rounded-t-[inherit] bg-[#fafaf8]">
         <div
           className="@[800px]/page:grid-cols-[min-content_minmax(340px,1fr)] @[800px]/page:translate-x-0 grid h-full translate-x-[calc(var(--current-panel)*-100%)] grid-cols-[100%_100%]"
           style={
@@ -65,47 +52,15 @@ function CapableLayout({ children }: { children: ReactNode }) {
             <div className="border-border-subtle flex h-12 shrink-0 items-center justify-between gap-4 border-b px-4 sm:h-16 sm:px-6">
               <div className="flex min-w-0 items-center gap-4">
                 <NavButton />
-                <div className="flex items-center gap-2">
-                  <h1 className="text-content-emphasis text-lg font-semibold leading-7">
-                    Messages
-                  </h1>
-                  <InfoTooltip
-                    content={
-                      "Chat with your partners in real time, with email notifications & read statuses built in. [Learn more](https://dub.co/help/article/messaging-partners)"
-                    }
-                  />
-                </div>
+                <h1 className="text-content-emphasis text-xl font-bold leading-7">
+                  Messages
+                </h1>
               </div>
-              {permissionsError ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  icon={<Pen2 className="size-4" />}
-                  className="size-8 rounded-lg p-0"
-                  disabledTooltip={permissionsError}
-                />
-              ) : (
-                <PartnerSelector
-                  selectedPartnerId={partnerId ?? null}
-                  setSelectedPartnerId={(id) =>
-                    router.push(`/${workspaceSlug}/program/messages/${id}`)
-                  }
-                  trigger={
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      icon={<Pen2 className="size-4" />}
-                      className="size-8 rounded-lg p-0"
-                    />
-                  }
-                  matchTriggerWidth={false}
-                  optionClassName="sm:max-w-[320px]"
-                />
-              )}
             </div>
             <div className="scrollbar-hide grow overflow-y-auto">
               {partnerMessages?.length || isLoading ? (
                 <MessagesList
+                  minimal
                   groupedMessages={partnerMessages?.map(
                     ({ partner, messages }) => ({
                       ...partner,

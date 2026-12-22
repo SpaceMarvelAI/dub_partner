@@ -32,10 +32,10 @@ function buildPayoutWhere({
   programId: string;
   filters: Pick<
     PayoutsQueryFilters,
-    "status" | "partnerId" | "invoiceId" | "groupId"
+    "status" | "includeSent" | "partnerId" | "invoiceId" | "groupId"
   >;
 }): Prisma.PayoutWhereInput {
-  const { status, partnerId, invoiceId, groupId } = filters;
+  const { status, includeSent, partnerId, invoiceId, groupId } = filters;
 
   const programEnrollment = buildProgramEnrollmentFilter({
     groupId,
@@ -43,7 +43,12 @@ function buildPayoutWhere({
 
   return {
     programId,
-    ...(status && { status }),
+    ...(status && {
+      status:
+        status === "completed" && includeSent === "true"
+          ? { in: ["processed", "sent", "completed"] }
+          : status,
+    }),
     ...(partnerId && { partnerId }),
     ...(invoiceId && { invoiceId }),
     ...(programEnrollment && { programEnrollment }),
@@ -100,6 +105,7 @@ export async function getPayouts({
     partnerId,
     tenantId,
     status,
+    includeSent,
     sortBy,
     sortOrder,
     page = 1,
@@ -122,6 +128,7 @@ export async function getPayouts({
       programId,
       filters: {
         status,
+        includeSent,
         partnerId,
         invoiceId,
         groupId,
@@ -168,7 +175,8 @@ export async function getPayoutsCount({
   programId: string;
   filters: PayoutsCountQueryFilters;
 }) {
-  let { tenantId, partnerId, invoiceId, groupId, status } = filters;
+  let { tenantId, partnerId, invoiceId, groupId, status, includeSent } =
+    filters;
 
   partnerId = await resolvePartnerId({
     programId,
@@ -181,6 +189,7 @@ export async function getPayoutsCount({
       programId,
       filters: {
         status,
+        includeSent,
         partnerId,
         invoiceId,
         groupId,

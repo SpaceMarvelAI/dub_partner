@@ -3,9 +3,8 @@
 import useCustomers from "@/lib/swr/use-customers";
 import usePartner from "@/lib/swr/use-partner";
 import useWorkspace from "@/lib/swr/use-workspace";
-import { EnrolledPartnerProps } from "@/lib/types";
-import { CustomerRowItem } from "@/ui/customers/customer-row-item";
-import { CountryFlag } from "@/ui/shared/country-flag";
+import { CustomerEnriched, EnrolledPartnerProps } from "@/lib/types";
+import { CUSTOMERS_MAX_PAGE_SIZE } from "@/lib/zod/schemas/customers";
 import {
   LoadingSpinner,
   Table,
@@ -13,7 +12,13 @@ import {
   buttonVariants,
   useTable,
 } from "@dub/ui";
-import { COUNTRIES, cn, currencyFormatter, formatDate } from "@dub/utils";
+import {
+  COUNTRIES,
+  cn,
+  currencyFormatter,
+  formatDate,
+  getPrettyUrl,
+} from "@dub/utils";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
@@ -41,53 +46,78 @@ function PartnerCustomers({ partner }: { partner: EnrolledPartnerProps }) {
   const { slug } = useWorkspace();
 
   const {
-    customers,
+    customers: data,
     error: customersError,
     loading,
   } = useCustomers({
     query: {
       partnerId: partner.id,
-      pageSize: 10,
+      includeExpandedFields: true,
+      // ponytail: single page of 100, "View all" covers the rest
+      pageSize: CUSTOMERS_MAX_PAGE_SIZE,
       sortBy: "createdAt",
       sortOrder: "desc",
     },
   });
+  const customers = data as
+    | (CustomerEnriched & { earnings?: number })[]
+    | undefined;
 
-  const table = useTable({
+  const { table, ...tableProps } = useTable<
+    CustomerEnriched & { earnings?: number }
+  >({
     data: customers || [],
     loading: loading,
     error: customersError ? "Failed to load customers" : undefined,
     columns: [
       {
+        id: "customer",
         header: "Customer",
-        cell: ({ row }) => <CustomerRowItem customer={row.original} />,
-      },
-      {
-        header: "Country",
         cell: ({ row }) => {
-          const country = row.original.country;
+          const { name, email } = row.original;
           return (
-            <div className="flex items-center gap-2">
-              {country && <CountryFlag countryCode={country} />}
-              <span className="min-w-0 truncate">
-                {(country ? COUNTRIES[country] : null) ?? "-"}
-              </span>
+            <div className="leading-5">
+              <p className="truncate text-neutral-900">{name || email}</p>
+              {email && email !== name && (
+                <p className="truncate text-xs text-neutral-500">{email}</p>
+              )}
             </div>
           );
         },
       },
       {
-        header: "Lifetime value",
-        accessorKey: "saleAmount",
-        cell: ({ getValue }) => (
-          <div className="flex items-center gap-2">
-            <span>
-              {currencyFormatter(getValue(), {
-                trailingZeroDisplay: "stripIfInteger",
-              })}
-            </span>
-            <span className="text-neutral-400">USD</span>
-          </div>
+        id: "country",
+        header: "Country",
+        cell: ({ row }) => {
+          const country = row.original.country;
+          return (country && COUNTRIES[country]) || "-";
+        },
+      },
+      {
+        id: "link",
+        header: "Link",
+        cell: ({ row }) => (
+          <span className="text-neutral-500">
+            {row.original.link
+              ? getPrettyUrl(row.original.link.shortLink)
+              : "-"}
+          </span>
+        ),
+      },
+      {
+        id: "revenue",
+        header: "Revenue",
+        cell: ({ row }) => currencyFormatter(row.original.saleAmount ?? 0),
+      },
+      {
+        id: "earnings",
+        header: "Earnings",
+        cell: ({ row }) => (
+          <span className="font-semibold text-neutral-900">
+            {row.original.earnings === undefined
+              ? "-"
+              : currencyFormatter(row.original.earnings)}
+          </span>
         ),
       },
       {
@@ -100,7 +130,7 @@ function PartnerCustomers({ partner }: { partner: EnrolledPartnerProps }) {
             side="left"
             delayDuration={150}
           >
-            <span>
+            <span className="text-neutral-500">
               {formatDate(row.original.createdAt, { month: "short" })}
             </span>
           </TimestampTooltip>
@@ -119,50 +149,41 @@ function PartnerCustomers({ partner }: { partner: EnrolledPartnerProps }) {
         router.prefetch(`/${slug}/program/customers/${row.original.id}`),
     }),
     resourceName: (p) => `customer${p ? "s" : ""}`,
-    sortBy: "createdAt",
-    sortOrder: "desc",
-    sortableColumns: ["saleAmount", "createdAt"],
-    onSortChange: ({ sortBy, sortOrder }) =>
-      window.open(
-        `/${slug}/program/customers?partnerId=${partner.id}&sortBy=${sortBy}&sortOrder=${sortOrder}`,
-        "_blank",
-      ),
     thClassName: (id) =>
-      cn(id === "total" && "[&>div]:justify-end", "border-l-0"),
-    tdClassName: (id) => cn(id === "total" && "text-right", "border-l-0"),
-    className: "[&_tr:last-child>td]:border-b-transparent",
-    scrollWrapperClassName: "min-h-[40px]",
+      cn(
+        "border-l-0 bg-neutral-50 font-normal text-neutral-500",
+        id === "customer" && "w-[28%]",
+        id === "country" && "w-[14%]",
+        id === "link" && "w-[20%]",
+      ),
+    tdClassName: "border-l-0 py-3",
+    scrollWrapperClassName: "min-h-0",
     emptyState: "No customers yet",
-  } as any);
+  });
+
+  if (!customers && !customersError) {
+    return (
+      <div className="flex justify-center py-16">
+        <LoadingSpinner />
+      </div>
+    );
+  }
 
   return (
     <>
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-content-emphasis text-lg font-semibold">
-          Customers
-        </h2>
-        {Boolean(customers?.length) && (
-          <Link
-            href={`/${slug}/program/customers?partnerId=${partner.id}`}
-            target="_blank"
-            className={cn(
-              buttonVariants({ variant: "secondary" }),
-              "flex h-7 items-center rounded-lg border px-2 text-sm",
-            )}
-          >
-            View all
-          </Link>
-        )}
-      </div>
-      <div className="mt-4">
-        {customers || customersError ? (
-          <Table {...table} />
-        ) : (
-          <div className="flex justify-center py-16">
-            <LoadingSpinner />
-          </div>
-        )}
-      </div>
+      <Table {...tableProps} table={table} />
+      {customers?.length === CUSTOMERS_MAX_PAGE_SIZE && (
+        <Link
+          href={`/${slug}/program/customers?partnerId=${partner.id}`}
+          target="_blank"
+          className={cn(
+            buttonVariants({ variant: "secondary" }),
+            "mx-auto mt-4 flex h-8 w-fit items-center rounded-lg border px-3 text-sm",
+          )}
+        >
+          View all
+        </Link>
+      )}
     </>
   );
 }

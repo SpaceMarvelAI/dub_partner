@@ -8,12 +8,13 @@ import { getUserAvatarUrl } from "@/ui/users/user-avatar";
 import { BlurImage, Popover, ScrollContainer, StatusBadge } from "@dub/ui";
 import { Check2, Gear, Plus, UserPlus } from "@dub/ui/icons";
 import { cn, isLegacyBusinessPlan, pluralize } from "@dub/utils";
+import { ChevronsUpDown } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-export function WorkspaceDropdown() {
+export function WorkspaceDropdown({ expanded }: { expanded?: boolean }) {
   const { workspaces } = useWorkspaces();
   const { data: session, status } = useSession();
   const { slug: currentSlug, key } = useParams() as {
@@ -79,7 +80,7 @@ export function WorkspaceDropdown() {
             setOpenPopover={setOpenPopover}
           />
         }
-        side="right"
+        side={expanded ? "bottom" : "right"}
         align="start"
         openPopover={openPopover}
         setOpenPopover={setOpenPopover}
@@ -87,7 +88,8 @@ export function WorkspaceDropdown() {
         <button
           onClick={() => setOpenPopover(!openPopover)}
           className={cn(
-            "flex size-11 items-center justify-center rounded-lg p-1.5 text-left text-sm transition-all duration-75",
+            "flex items-center rounded-lg p-1.5 text-left text-sm transition-all duration-75",
+            expanded ? "w-full gap-2.5" : "size-11 justify-center",
             "hover:bg-bg-inverted/5 active:bg-bg-inverted/10 data-[state=open]:bg-bg-inverted/10",
             "outline-none focus-visible:ring-2 focus-visible:ring-black/50",
           )}
@@ -98,9 +100,25 @@ export function WorkspaceDropdown() {
             width={28}
             height={28}
             alt={selected.id || selected.name}
-            className="size-7 flex-none shrink-0 overflow-hidden rounded-full"
+            className={cn(
+              "size-7 flex-none shrink-0 overflow-hidden rounded-full",
+              expanded && "rounded-lg",
+            )}
             draggable={false}
           />
+          {expanded && (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold leading-4 text-neutral-900">
+                  {selected.name}
+                </p>
+                <p className="truncate text-xs text-neutral-500">
+                  <span className="capitalize">{selected.plan}</span> plan
+                </p>
+              </div>
+              <ChevronsUpDown className="size-4 shrink-0 text-neutral-500" />
+            </>
+          )}
         </button>
       </Popover>
     </div>

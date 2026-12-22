@@ -1,10 +1,10 @@
 import {
-  DUB_WORDMARK,
-  getPrettyUrl,
   ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
   BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+  getPrettyUrl,
 } from "@dub/utils";
 import {
   Body,
@@ -139,6 +139,7 @@ export default function ProgramInvite({
   subject,
   title,
   body,
+  message,
 }: {
   email: string;
   name?: string | null;
@@ -153,6 +154,7 @@ export default function ProgramInvite({
   subject?: string;
   title?: string;
   body?: string;
+  message?: string;
 }) {
   const emailTitle = title || "You've been invited";
   const emailSubject =
@@ -181,7 +183,8 @@ export default function ProgramInvite({
               <>
                 <Text className="text-sm leading-6 text-neutral-600">
                   {name && !name.includes("@") && <>Hi {name}, </>}
-                  {program.name} invited you to join their program on {BRAND_NAME}
+                  {program.name} invited you to join their program on{" "}
+                  {BRAND_NAME}
                   Partners.
                 </Text>
 
@@ -198,6 +201,12 @@ export default function ProgramInvite({
                   people like you!
                 </Text>
               </>
+            )}
+
+            {message && (
+              <Text className="whitespace-pre-line text-sm leading-6 text-neutral-600">
+                {message}
+              </Text>
             )}
 
             <>

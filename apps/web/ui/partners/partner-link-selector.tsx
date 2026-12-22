@@ -31,7 +31,9 @@ export function PartnerLinkSelector({
   error,
   optional = false,
   disabledTooltip,
+  hideIcon,
 }: {
+  hideIcon?: boolean;
   selectedLinkId: string | null;
   setSelectedLinkId: (id: string) => void;
   partnerId?: string | null;
@@ -82,8 +84,9 @@ export function PartnerLinkSelector({
 
   const selectedOption = useMemo(() => {
     if (!selectedLink) return null;
-    return getLinkOption(selectedLink);
-  }, [selectedLink]);
+    const option = getLinkOption(selectedLink);
+    return hideIcon ? { ...option, icon: undefined } : option;
+  }, [selectedLink, hideIcon]);
 
   const showLoadingPlaceholder =
     (selectedLinkId && !selectedLink) ||

@@ -14,6 +14,8 @@ type CustomerSelectorProps = {
   setSelectedCustomerId: (customerId: string) => void;
   disabled?: boolean;
   variant?: "default" | "header";
+  // selected value reads "Name · email", without the avatar
+  showEmail?: boolean;
 } & Partial<ComboboxProps<false, any>>;
 
 export function CustomerSelector({
@@ -21,6 +23,7 @@ export function CustomerSelector({
   setSelectedCustomerId,
   disabled,
   variant = "default",
+  showEmail,
   ...rest
 }: CustomerSelectorProps) {
   const [search, setSearch] = useState("");
@@ -68,14 +71,17 @@ export function CustomerSelector({
 
     return {
       value: customer.email || customer.id,
-      label: customer.name || customer.email || customer.externalId,
-      icon: (
+      label:
+        showEmail && customer.name && customer.email
+          ? `${customer.name} · ${customer.email}`
+          : customer.name || customer.email || customer.externalId,
+      icon: showEmail ? undefined : (
         <span className="shrink-0 text-neutral-600">
           <CustomerAvatar customer={customer} className="size-4" />
         </span>
       ),
     };
-  }, [customers, selectedCustomers, selectedCustomerId]);
+  }, [customers, selectedCustomers, selectedCustomerId, showEmail]);
 
   return (
     <>

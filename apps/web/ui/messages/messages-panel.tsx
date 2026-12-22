@@ -41,7 +41,10 @@ export function MessagesPanel({
   onAddFiles,
   onRemoveAttachment,
   allowedFileTypes,
+  minimal,
 }: {
+  /** Workspace design: bare bubbles and a one-line composer. */
+  minimal?: boolean;
   messages?: (Message & { delivered?: boolean })[];
   currentUserType: "partner" | "user";
   currentUserId: string;
@@ -129,7 +132,12 @@ export function MessagesPanel({
             ref={scrollRef}
             className="scrollbar-hide flex grow flex-col-reverse overflow-y-auto"
           >
-            <div className="flex flex-col items-stretch gap-2 p-6">
+            <div
+              className={cn(
+                "flex flex-col items-stretch gap-2 p-6",
+                minimal && "gap-3",
+              )}
+            >
               {messages?.map((message, idx) => {
                 const isNewDate =
                   idx === 0 || isMessageNewDate(message, messages[idx - 1]);
@@ -172,7 +180,7 @@ export function MessagesPanel({
                   <Fragment
                     key={`${new Date(message.createdAt).getTime()}-${message.senderUserId}-${message.senderPartnerId}`}
                   >
-                    {isNewTime && (
+                    {isNewTime && !minimal && (
                       <div
                         className={cn(
                           "text-content-subtle text-center text-xs font-medium",
@@ -215,11 +223,11 @@ export function MessagesPanel({
                             ? "origin-bottom-right flex-row-reverse"
                             : "origin-bottom-left",
                           isNew && "animate-scale-in-fade",
-                          isGroupedWithPrevious && "-mt-1.5",
+                          isGroupedWithPrevious && !minimal && "-mt-1.5",
                         )}
                       >
                         {/* Avatar */}
-                        {showAvatar ? (
+                        {minimal ? null : showAvatar ? (
                           <MessageAvatar
                             sender={sender}
                             program={program}
@@ -236,16 +244,18 @@ export function MessagesPanel({
                           )}
                         >
                           {/* Name / timestamp */}
-                          <MessageHeader
-                            isMySide={isMySide}
-                            isMe={isMe}
-                            sender={sender}
-                            message={message}
-                            isNewTime={isNewTime}
-                            isFirstFromSender={isFirstFromSender}
-                            showStatusIndicator={showStatusIndicator}
-                            program={program}
-                          />
+                          {!minimal && (
+                            <MessageHeader
+                              isMySide={isMySide}
+                              isMe={isMe}
+                              sender={sender}
+                              message={message}
+                              isNewTime={isNewTime}
+                              isFirstFromSender={isFirstFromSender}
+                              showStatusIndicator={showStatusIndicator}
+                              program={program}
+                            />
+                          )}
                           {/* Message bubble — text only */}
                           {message.text && (
                             <div
@@ -254,6 +264,12 @@ export function MessagesPanel({
                                 isMySide
                                   ? "rounded-br bg-neutral-700"
                                   : "rounded-bl bg-neutral-100",
+                                minimal && [
+                                  "rounded-xl",
+                                  isMySide
+                                    ? "bg-neutral-900"
+                                    : "border-border-subtle border bg-white",
+                                ],
                               )}
                             >
                               <MessageMarkdown invert={isMySide}>
@@ -284,6 +300,7 @@ export function MessagesPanel({
           ) : (
             <div className="border-border-subtle border-t p-3 sm:p-6">
               <MessageInput
+                compact={minimal}
                 placeholder={personalizedPlaceholder}
                 onSendMessage={sendMessage}
                 autoFocus={!isMobile}

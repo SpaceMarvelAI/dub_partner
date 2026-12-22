@@ -30,6 +30,12 @@ export const payoutsQuerySchema = z
       .enum(PayoutStatus)
       .optional()
       .describe("Filter the list of payouts by their corresponding status."),
+    includeSent: z
+      .enum(["true", "false"])
+      .optional()
+      .describe(
+        "With `status=completed`, also return `processed` and `sent` payouts.",
+      ),
     partnerId: z
       .string()
       .optional()
@@ -70,6 +76,7 @@ export const payoutsQuerySchema = z
 export const payoutsCountQuerySchema = payoutsQuerySchema
   .pick({
     status: true,
+    includeSent: true,
     partnerId: true,
     invoiceId: true,
     groupId: true,
@@ -78,6 +85,7 @@ export const payoutsCountQuerySchema = payoutsQuerySchema
   .extend({
     programId: z.string().optional(),
     groupBy: z.enum(["status"]).optional(),
+    initiatedAfter: z.coerce.date().optional(),
     eligibility: z.enum(["eligible", "ineligible"]).optional(),
   });
 

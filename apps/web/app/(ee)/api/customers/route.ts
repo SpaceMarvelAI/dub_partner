@@ -18,6 +18,7 @@ import { DiscountSchemaWithDeprecatedFields } from "@/lib/zod/schemas/discount";
 import { nanoid, R2_URL } from "@dub/utils";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
+import * as z from "zod/v4";
 
 // GET /api/customers – Get all customers
 export const GET = withWorkspace(
@@ -39,12 +40,35 @@ export const GET = withWorkspace(
     const responseSchema = includeExpandedFields
       ? CustomerEnrichedSchema.extend({
           discount: DiscountSchemaWithDeprecatedFields,
+          earnings: z.number().optional(), // only set when filtering by partnerId
         })
       : CustomerSchema;
 
-    const response = responseSchema
-      .array()
-      .parse(customers.map(transformCustomer));
+    // per-customer partner earnings, for the partner's Customers tab
+    const earnings =
+      partnerId && includeExpandedFields && customers.length > 0
+        ? await prisma.commission.groupBy({
+            by: ["customerId"],
+            where: {
+              programId,
+              partnerId,
+              customerId: { in: customers.map((c) => c.id) },
+              status: { in: ["pending", "processed", "paid"] },
+            },
+            _sum: { earnings: true },
+          })
+        : null;
+
+    const earningsMap = new Map(
+      earnings?.map((e) => [e.customerId, e._sum.earnings ?? 0]),
+    );
+
+    const response = responseSchema.array().parse(
+      customers.map((customer) => ({
+        ...transformCustomer(customer),
+        ...(earnings && { earnings: earningsMap.get(customer.id) ?? 0 }),
+      })),
+    );
 
     return NextResponse.json(response);
   },

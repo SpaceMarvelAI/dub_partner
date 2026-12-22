@@ -19,6 +19,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <UpgradeBanner />
         <MainNav
           sidebar={AppSidebarNav}
+          flat
           toolContent={
             <>
               <ReferButton />

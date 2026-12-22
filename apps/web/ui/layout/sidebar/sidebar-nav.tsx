@@ -46,6 +46,7 @@ export type NavItemType = NavItemCommon & {
 
 export type NavGroupType = {
   name: string;
+  shortName?: string;
   icon: Icon;
   href: string;
   active: boolean;
@@ -92,7 +93,13 @@ export function SidebarNav<T extends Record<any, any>>({
   toolContent,
   bottomContent,
   newsContent,
+  tabbed,
 }: {
+  // single column with product tabs, instead of the icon rail
+  tabbed?: {
+    switcher: ReactNode;
+    footerAction?: ReactNode;
+  };
   groups: SidebarNavGroups<T>;
   areas: SidebarNavAreas<T>;
   currentArea: string | null;
@@ -102,6 +109,43 @@ export function SidebarNav<T extends Record<any, any>>({
   bottomContent?: ReactNode;
   newsContent?: ReactNode;
 }) {
+  if (tabbed && currentArea !== null) {
+    const area = areas[currentArea](data);
+
+    return (
+      <div className="h-full w-[248px]">
+        <ClientOnly className="size-full">
+          <nav className="flex size-full flex-col border-r border-neutral-200 bg-[#f4f3f0]">
+            <div className="border-b border-neutral-200 p-2.5">
+              {tabbed.switcher}
+            </div>
+            {(currentArea === "program" || currentArea === "links") && (
+              <div className="grid grid-cols-2 gap-1 px-3 pt-3">
+                {groups(data).map((group) => (
+                  <NavTab key={group.name} group={group} />
+                ))}
+              </div>
+            )}
+            <div className="min-h-0 flex-1">
+              <SidebarAreasPanel
+                areas={areas}
+                data={data}
+                currentArea={currentArea}
+                newsContent={newsContent}
+                bottomContent={bottomContent}
+                flat
+              />
+            </div>
+            <div className="flex items-center gap-1 border-t border-neutral-200 p-2">
+              <UserDropdown expanded />
+              {!area.backHref && tabbed.footerAction}
+            </div>
+          </nav>
+        </ClientOnly>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -170,7 +214,9 @@ function SidebarAreasPanel<T extends Record<any, any>>({
   currentArea,
   newsContent,
   bottomContent,
+  flat,
 }: {
+  flat?: boolean;
   areas: SidebarNavAreas<T>;
   data: T;
   currentArea: string | null;
@@ -181,7 +227,14 @@ function SidebarAreasPanel<T extends Record<any, any>>({
   const { scrollProgress, updateScrollProgress } = useScrollProgress(scrollRef);
 
   return (
-    <div className="flex h-full w-[calc(var(--sidebar-areas-width)-0.5rem)] flex-col rounded-xl bg-neutral-100">
+    <div
+      className={cn(
+        "flex h-full flex-col",
+        flat
+          ? "w-full [&_a[data-active=true]]:bg-white [&_a[data-active=true]]:font-semibold [&_a[data-active=true]]:text-neutral-900 [&_a[data-active=true]_svg]:text-neutral-900 [&_a[data-active=true]_.bg-blue-600]:bg-blue-100 [&_a[data-active=true]_.bg-blue-600]:text-blue-600"
+          : "w-[calc(var(--sidebar-areas-width)-0.5rem)] rounded-xl bg-neutral-100",
+      )}
+    >
       {/* Scrollable content with gradient overlay */}
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
@@ -204,6 +257,8 @@ function SidebarAreasPanel<T extends Record<any, any>>({
                     direction={direction ?? "right"}
                   >
                     {title &&
+                      // the tabs already name the product areas
+                      !(flat && !backHref && typeof title === "string") &&
                       (typeof title === "string" ? (
                         <TitleContainer
                           href={backHref ?? "#"}
@@ -229,7 +284,12 @@ function SidebarAreasPanel<T extends Record<any, any>>({
                     {isValidElement(content) ? (
                       content
                     ) : Array.isArray(content) ? (
-                      <div className="flex flex-col gap-8">
+                      <div
+                        className={cn(
+                          "flex flex-col",
+                          flat ? "gap-4" : "gap-8",
+                        )}
+                      >
                         {content.map(({ name, items }, idx) => (
                           <div key={idx} className="flex flex-col gap-0.5">
                             {name && (
@@ -252,7 +312,10 @@ function SidebarAreasPanel<T extends Record<any, any>>({
         </div>
         {/* Bottom scroll fade - shows when content overflows */}
         <div
-          className="pointer-events-none absolute bottom-0 left-0 z-10 h-16 w-full rounded-b-lg bg-gradient-to-t from-neutral-100 to-transparent"
+          className={cn(
+            "pointer-events-none absolute bottom-0 left-0 z-10 h-16 w-full rounded-b-lg bg-gradient-to-t to-transparent",
+            flat ? "from-[#f4f3f0]" : "from-neutral-100",
+          )}
           style={{ opacity: 1 - Math.pow(scrollProgress, 2) }}
         />
       </div>
@@ -266,6 +329,35 @@ function SidebarAreasPanel<T extends Record<any, any>>({
         {newsContent}
       </AnimatedSizeContainer>
     </div>
+  );
+}
+
+function NavTab({
+  group: { name, shortName, href, active, onClick, popup: Popup },
+}: {
+  group: NavGroupType;
+}) {
+  const [element, setElement] = useState<HTMLAnchorElement | null>(null);
+
+  return (
+    <>
+      <Link
+        ref={Popup ? setElement : undefined}
+        href={href}
+        onClick={onClick}
+        aria-label={name}
+        className={cn(
+          "flex h-8 items-center justify-center rounded-lg border text-sm transition-colors",
+          "outline-none focus-visible:ring-2 focus-visible:ring-black/50",
+          active
+            ? "border-neutral-200 bg-white font-medium text-neutral-900"
+            : "hover:bg-bg-inverted/5 border-transparent text-neutral-600",
+        )}
+      >
+        {shortName ?? name}
+      </Link>
+      {Popup && element && <Popup referenceElement={element} />}
+    </>
   );
 }
 

@@ -916,6 +916,8 @@ export const invitePartnerSchema = z.object({
   name: z.string().max(100).optional(),
   email: z.email().trim().min(1).max(100),
   username: z.string().max(100).optional(),
+  message: z.string().trim().max(1000).optional(),
+  sendInviteEmail: z.boolean().optional(), // defaults to true
 });
 
 export const bulkInvitePartnersSchema = z.object({
