@@ -1,3 +1,4 @@
+import { BRAND_PARTNERS_URL } from "@dub/utils";
 // User-level notification preferences for email communications
 export const NOTIFICATION_PREFERENCE_TYPES = [
   "dubLinks", // SpaceMarvel Links product updates on app.dub.co
@@ -49,6 +50,6 @@ export const NOTIFICATION_PREFERENCE_LABELS: Record<
     title: "Partner Account",
     description:
       "New program launches, feature updates, and tutorials on how to succeed as a partner",
-    link: "https://partners.dub.co",
+    link: `${BRAND_PARTNERS_URL}`,
   },
 };

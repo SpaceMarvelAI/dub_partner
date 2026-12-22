@@ -1,6 +1,5 @@
 import {
   ASSETS_BASE_URL,
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
   DUB_WORDMARK,
@@ -65,7 +64,7 @@ export default function ConnectPlatformsReminder({
 
             <Section className="mb-8 text-center">
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
+                href={`${BRAND_PARTNERS_URL}/profile`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -95,7 +94,7 @@ export default function ConnectPlatformsReminder({
 
             <Section className="mb-8 text-center">
               <Link
-                href={`https://ship.${BRAND_DOMAIN}/partner-profile`}
+                href={`${BRAND_PARTNERS_URL}/profile`}
                 className="box-border inline-block rounded-lg bg-neutral-900 px-6 py-3 text-center text-sm font-medium text-white no-underline"
                 style={{
                   backgroundColor: "#171717",

@@ -11,7 +11,7 @@ import {
 import { SignUpForm } from "@/ui/auth/register/signup-form";
 import { VerifyEmailForm } from "@/ui/auth/register/verify-email-form";
 import { AuthLayout } from "@/ui/layout/auth-layout";
-import { truncate } from "@dub/utils";
+import { BRAND_APP_URL, truncate } from "@dub/utils";
 import { Program } from "@prisma/client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -70,7 +70,7 @@ function SignUp({ program }: { program?: PartialProgram }) {
               <AuthAlternativeBanner
                 text="Looking for your SpaceMarvel workspace account?"
                 cta="Sign up at app.dub.co"
-                href="https://app.dub.co/register"
+                href={`${BRAND_APP_URL}/register`}
               />
             </div>
           )}

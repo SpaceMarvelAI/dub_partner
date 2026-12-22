@@ -28,7 +28,7 @@ import { sendWorkspaceWebhook } from "@/lib/webhook/publish";
 import { partnerApplicationWebhookSchema } from "@/lib/zod/schemas/program-application";
 import { programApplicationFormWebsiteAndSocialsFieldWithValueSchema } from "@/lib/zod/schemas/program-application-form";
 import { createProgramApplicationSchema } from "@/lib/zod/schemas/programs";
-import { APP_DOMAIN_WITH_NGROK } from "@dub/utils";
+import { APP_DOMAIN_WITH_NGROK, BRAND_PARTNERS_URL } from "@dub/utils";
 import {
   Partner,
   PartnerGroup,
@@ -204,7 +204,7 @@ export const createProgramApplicationAction = actionClient
 
         if (!isComplete) {
           throw new Error(
-            "Please complete your partner profile to submit your application: https://partners.dub.co/profile",
+            `Please complete your partner profile to submit your application: ${BRAND_PARTNERS_URL}/profile`,
           );
         }
 

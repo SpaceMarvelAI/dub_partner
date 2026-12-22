@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,7 +22,7 @@ import { Footer } from "../../components/footer";
 
 export default function DubProductUpdateMar26({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://partners.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_PARTNERS_URL}/account/settings`,
 }: {
   email: string;
   unsubscribeUrl: string;
@@ -65,7 +70,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/FDpw3Ar"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -95,7 +100,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/FDpw3Ar"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -118,7 +123,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/ekrtx8B"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -145,7 +150,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/ekrtx8B"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -168,7 +173,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/GPtn2rL"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -198,7 +203,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/GPtn2rL"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -221,7 +226,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/WWvS3DW"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -249,7 +254,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/WWvS3DW"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -272,7 +277,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/iDS6QV6"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -300,7 +305,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/iDS6QV6"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -323,7 +328,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/hHzqgo1"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -351,7 +356,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/hHzqgo1"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -374,7 +379,7 @@ export default function DubProductUpdateMar26({
 
             <Section className="mb-8">
               <Link
-                href="https://ship.dub.co/Htt5kOP"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -406,7 +411,7 @@ export default function DubProductUpdateMar26({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/Htt5kOP"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",

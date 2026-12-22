@@ -1,4 +1,9 @@
-import { currencyFormatter, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
+  currencyFormatter,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -60,7 +65,7 @@ export default function PayoutAutoWithdrawals({
             <Section className="mb-8 mt-6">
               <Link
                 className="rounded-lg bg-neutral-900 px-4 py-3 text-[12px] font-semibold text-white no-underline"
-                href="https://partners.dub.co/payouts?status=processed"
+                href={`${BRAND_PARTNERS_URL}/payouts?status=processed`}
               >
                 View your payouts
               </Link>
@@ -69,7 +74,7 @@ export default function PayoutAutoWithdrawals({
             <Text className="text-sm leading-6 text-neutral-600">
               If you'd like to receive your payout right away, please{" "}
               <Link
-                href="https://partners.dub.co/payouts?status=processed"
+                href={`${BRAND_PARTNERS_URL}/payouts?status=processed`}
                 target="_blank"
                 className="font-medium text-black underline decoration-dotted underline-offset-2"
               >
@@ -86,7 +91,7 @@ export default function PayoutAutoWithdrawals({
               </code>{" "}
               payouts total is below the{" "}
               <a
-                href="https://dub.co/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work"
+                href={`${BRAND_SITE_URL}/help/article/receiving-payouts#what-is-the-minimum-withdrawal-amount-and-how-does-it-work`}
                 target="_blank"
                 className="font-medium text-black underline decoration-dotted underline-offset-2"
               >

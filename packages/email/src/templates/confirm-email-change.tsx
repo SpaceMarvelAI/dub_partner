@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
+import { BRAND_NAME, BRAND_SITE_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,7 +17,7 @@ import { Footer } from "../components/footer";
 export default function ConfirmEmailChange({
   email = "panic@thedis.co",
   newEmail = "panic+1@thedis.co",
-  confirmUrl = `https://${BRAND_DOMAIN}/auth/confirm-email-change/d03324452e1ac9352954315f3ffc`,
+  confirmUrl = `${BRAND_SITE_URL}/auth/confirm-email-change/d03324452e1ac9352954315f3ffc`,
 }: {
   email: string;
   newEmail: string;

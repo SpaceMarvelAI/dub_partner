@@ -1,10 +1,10 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
   capitalize,
   nFormatter,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -57,8 +57,8 @@ export default function WorkspaceDisabled({
     <Html>
       <Head />
       <Preview>
-        Your {BRAND_NAME} workspace, {name} has used {percentage}% of its events limit
-        and has been disabled.
+        Your {BRAND_NAME} workspace, {name} has used {percentage}% of its events
+        limit and has been disabled.
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
@@ -81,7 +81,7 @@ export default function WorkspaceDisabled({
               included in the {capitalize(plan)} plan, which is in violation of
               our{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/legal/terms`}
+                href={`${BRAND_SITE_URL}/legal/terms`}
                 className="font-semibold text-black underline"
               >
                 fair use policy

@@ -1,8 +1,8 @@
 import {
   ASSETS_BASE_URL,
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
   getPrettyUrl,
 } from "@dub/utils";
@@ -191,7 +191,7 @@ export default function ProgramInvite({
                 <Text className="text-sm leading-6 text-neutral-600">
                   {program.name} uses{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/partners`}
+                    href={`${BRAND_SITE_URL}/partners`}
                     target="_blank"
                     className="font-semibold text-neutral-800 underline underline-offset-2"
                   >

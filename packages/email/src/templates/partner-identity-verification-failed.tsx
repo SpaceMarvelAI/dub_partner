@@ -1,7 +1,7 @@
 import {
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
   DUPLICATE_IDENTITY_DECLINE_REASON,
 } from "@dub/utils";
@@ -104,14 +104,14 @@ export default function PartnerIdentityVerificationFailed({
                     <>
                       Please{" "}
                       <Link
-                        href={`https://${BRAND_DOMAIN}/help/article/merging-partner-accounts`}
+                        href={`${BRAND_SITE_URL}/help/article/merging-partner-accounts`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         merge your accounts
                       </Link>{" "}
                       or{" "}
                       <Link
-                        href={`https://${BRAND_DOMAIN}/support`}
+                        href={`${BRAND_SITE_URL}/support`}
                         className="font-semibold text-neutral-700 underline underline-offset-2"
                       >
                         contact support

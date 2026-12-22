@@ -3,7 +3,12 @@ import {
   getMarketplaceAllHref,
   getMarketplaceCategoryHref,
 } from "@/ui/program-marketplace/utils/urls";
-import { isAppHostname, PARTNERS_HOSTNAMES, SHORT_DOMAIN } from "@dub/utils";
+import {
+  BRAND_PARTNERS_URL,
+  isAppHostname,
+  PARTNERS_HOSTNAMES,
+  SHORT_DOMAIN,
+} from "@dub/utils";
 import { Category, Prisma } from "@prisma/client";
 import { MetadataRoute } from "next";
 import { headers } from "next/headers";
@@ -38,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     return programs.map((program) => ({
-      url: `https://partners.dub.co/${program.slug}`,
+      url: `${BRAND_PARTNERS_URL}/${program.slug}`,
       lastModified: new Date(),
     }));
   }

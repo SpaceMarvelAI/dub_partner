@@ -18,6 +18,8 @@ on:
       - "docs/upstream-both-sides.txt"
       - "scripts/upstream-drift.sh"
       - "deploy/**"
+      - "apps/web/**"
+      - "packages/**"
   workflow_dispatch:
 
 jobs:

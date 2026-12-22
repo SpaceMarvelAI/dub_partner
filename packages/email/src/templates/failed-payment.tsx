@@ -1,10 +1,10 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   currencyFormatter,
   DUB_WORDMARK,
   PLANS,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -99,7 +99,7 @@ export default function FailedPayment({
             <Text className="text-sm leading-6 text-black">
               Please{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/how-to-change-billing-information`}
+                href={`${BRAND_SITE_URL}/help/article/how-to-change-billing-information`}
                 className="font-medium text-blue-600 no-underline"
               >
                 update your payment method

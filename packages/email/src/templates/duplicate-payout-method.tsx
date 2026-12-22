@@ -1,7 +1,7 @@
 import {
-  BRAND_DOMAIN,
   BRAND_NAME,
   BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   DUB_WORDMARK,
 } from "@dub/utils";
 import {
@@ -61,7 +61,7 @@ export default function DuplicatePayoutMethod({
               <strong>
                 which is against our{" "}
                 <Link
-                  href={`https://${BRAND_DOMAIN}/legal/partners`}
+                  href={`${BRAND_SITE_URL}/legal/partners`}
                   className="font-semibold text-black underline"
                 >
                   terms of service
@@ -146,7 +146,7 @@ export default function DuplicatePayoutMethod({
                 multiple partner accounts and need to consolidate them, we
                 recommend{" "}
                 <Link
-                  href={`https://${BRAND_DOMAIN}/help/article/merging-partner-accounts`}
+                  href={`${BRAND_SITE_URL}/help/article/merging-partner-accounts`}
                   className="font-semibold text-black underline"
                 >
                   merging them in your Profile Settings

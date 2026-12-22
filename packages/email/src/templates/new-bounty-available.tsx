@@ -1,11 +1,11 @@
 import {
+  ASSETS_BASE_URL,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   currencyFormatter,
   DUB_WORDMARK,
   formatDate,
-  ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -40,8 +40,7 @@ export default function NewBountyAvailable({
     type: "performance",
     endsAt: new Date(),
     rewardAmount: 10000,
-    description:
-      `How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](https://${BRAND_DOMAIN}). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.`,
+    description: `How **does** it work?\n\nGet a group _together_ of at least 15 other people interested in trying out [Acme](${BRAND_SITE_URL}). Then, during the event, take a photo of the group using Acme. When submitting, provide any links to the event or photos. Once confirmed, we'll create a one-time commission for you.`,
   },
   program = {
     name: "Acme",

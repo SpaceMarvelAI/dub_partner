@@ -1,9 +1,9 @@
 import {
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  BRAND_SITE_URL,
   currencyFormatter,
   DUB_WORDMARK,
-  BRAND_PARTNERS_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -77,7 +77,7 @@ export default function PartnerPayoutWithdrawalInitiated({
               </span>
               . If there are any delays, please{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/contact/support`}
+                href={`${BRAND_SITE_URL}/contact/support`}
                 className="font-medium text-black underline"
               >
                 reach out to us

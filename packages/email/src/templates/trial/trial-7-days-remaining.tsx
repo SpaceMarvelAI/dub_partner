@@ -1,7 +1,7 @@
 import {
   BRAND_APP_URL,
-  BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_SITE_URL,
   capitalize,
 } from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
@@ -36,11 +36,11 @@ export default function Trial7DaysRemainingEmail({
 
         <Text style={pStyle}>
           If you haven't already, please check out our{" "}
-          <Link href={`https://${BRAND_DOMAIN}/help`} style={linkStyle}>
+          <Link href={`${BRAND_SITE_URL}/help`} style={linkStyle}>
             help center
           </Link>{" "}
           and{" "}
-          <Link href={`https://${BRAND_DOMAIN}/docs`} style={linkStyle}>
+          <Link href={`${BRAND_SITE_URL}/docs`} style={linkStyle}>
             documentation
           </Link>{" "}
           to learn more about {BRAND_NAME} and our various use cases.
@@ -55,7 +55,7 @@ export default function Trial7DaysRemainingEmail({
           Best,
           <br />
           The team at{" "}
-          <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
+          <Link href={`${BRAND_SITE_URL}`} style={linkStyle}>
             {BRAND_NAME}
           </Link>
         </Text>

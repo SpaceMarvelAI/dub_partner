@@ -6,7 +6,7 @@ import {
   intercomHealthCheckWebhookSchema,
 } from "@/lib/integrations/intercom/schema";
 import { prisma } from "@/lib/prisma";
-import { INTERCOM_INTEGRATION_ID } from "@dub/utils";
+import { BRAND_APP_URL, INTERCOM_INTEGRATION_ID } from "@dub/utils";
 import { NextResponse } from "next/server";
 import { verifyIntercomWebhookSignature } from "../verify-webhook-signature";
 
@@ -40,7 +40,7 @@ export const POST = withAxiom(async (req) => {
           "You need to re-install with SpaceMarvel to continue using the app.",
         cta_type: "URL_CTA",
         cta_label: "Finish setup",
-        cta_url: "https://app.dub.co/settings/integrations/intercom",
+        cta_url: `${BRAND_APP_URL}/settings/integrations/intercom`,
       });
     }
 
@@ -55,7 +55,7 @@ export const POST = withAxiom(async (req) => {
           "You need to re-install with SpaceMarvel to continue using the app.",
         cta_type: "URL_CTA",
         cta_label: "Finish setup",
-        cta_url: "https://app.dub.co/settings/integrations/intercom",
+        cta_url: `${BRAND_APP_URL}/settings/integrations/intercom`,
       });
     }
 

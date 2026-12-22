@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
   BRAND_APP_URL,
-  BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -56,7 +56,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/email-campaigns`}
+                href={`${BRAND_SITE_URL}/help/article/email-campaigns`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Email campaigns
@@ -66,7 +66,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/messaging-partners`}
+                href={`${BRAND_SITE_URL}/help/article/messaging-partners`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Messaging center
@@ -76,7 +76,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/partner-rewards`}
+                href={`${BRAND_SITE_URL}/help/article/partner-rewards`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Advanced reward conditions
@@ -86,7 +86,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               •{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/risk-monitoring`}
+                href={`${BRAND_SITE_URL}/help/article/risk-monitoring`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Risk events
@@ -96,7 +96,7 @@ export default function AdvancedPlanDowngradeNotice({
             <Text className="text-sm leading-6 text-black">
               • If you've set up the{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/docs/partners/embedded-referrals`}
+                href={`${BRAND_SITE_URL}/docs/partners/embedded-referrals`}
                 className="font-medium text-black underline underline-offset-2"
               >
                 Embedded Referral Dashboard

@@ -1,9 +1,9 @@
 import {
-  currencyFormatter,
-  DUB_WORDMARK,
   ASSETS_BASE_URL,
   BRAND_APP_URL,
-  BRAND_DOMAIN,
+  BRAND_SITE_URL,
+  currencyFormatter,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -211,7 +211,7 @@ export default function NewSaleAlertProgramOwner({
                 </strong>
                 , as per this partner group's{" "}
                 <Link
-                  href={`https://${BRAND_DOMAIN}/help/article/partner-payouts#payout-holding-period`}
+                  href={`${BRAND_SITE_URL}/help/article/partner-payouts#payout-holding-period`}
                   className="font-semibold text-black underline"
                 >
                   holding period

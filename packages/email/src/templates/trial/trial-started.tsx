@@ -1,12 +1,12 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   capitalize,
   DUB_LOGO,
   DUB_TRIAL_PERIOD_DAYS,
   DUB_WORDMARK,
   getPrettyUrl,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -55,8 +55,8 @@ export default function TrialStartedEmail({
     <Html>
       <Head />
       <Preview>
-        {String(DUB_TRIAL_PERIOD_DAYS)} days of {BRAND_NAME} — domains, tracking,
-        partners, and API. Here are your first steps.
+        {String(DUB_TRIAL_PERIOD_DAYS)} days of {BRAND_NAME} — domains,
+        tracking, partners, and API. Here are your first steps.
       </Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
@@ -116,7 +116,7 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/help/article/how-to-set-up-bank-account`}
+                    href={`${BRAND_SITE_URL}/help/article/how-to-set-up-bank-account`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     Set up a bank account
@@ -166,7 +166,7 @@ export default function TrialStartedEmail({
                   </Link>{" "}
                   to your program, or{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/docs/partners/embedded-referrals`}
+                    href={`${BRAND_SITE_URL}/docs/partners/embedded-referrals`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     enroll them automatically.
@@ -197,7 +197,7 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/help/article/how-to-add-custom-domain`}
+                    href={`${BRAND_SITE_URL}/help/article/how-to-add-custom-domain`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     Add a custom domain
@@ -212,7 +212,7 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/help/article/custom-link-previews`}
+                    href={`${BRAND_SITE_URL}/help/article/custom-link-previews`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     Control the title, image, and description
@@ -227,7 +227,7 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/help/article/dub-analytics`}
+                    href={`${BRAND_SITE_URL}/help/article/dub-analytics`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     View the performance
@@ -243,7 +243,7 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/help/article/how-to-invite-teammates`}
+                    href={`${BRAND_SITE_URL}/help/article/how-to-invite-teammates`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     Learn how to invite teammates
@@ -258,12 +258,13 @@ export default function TrialStartedEmail({
                   </span>
                   :{" "}
                   <Link
-                    href={`https://${BRAND_DOMAIN}/docs/api-reference/links/create`}
+                    href={`${BRAND_SITE_URL}/docs/api-reference/links/create`}
                     className="font-medium text-neutral-500 underline underline-offset-2"
                   >
                     Check out our docs
                   </Link>{" "}
-                  to learn how to programmatically manage your {BRAND_NAME} links.
+                  to learn how to programmatically manage your {BRAND_NAME}{" "}
+                  links.
                 </Text>
               </>
             )}
@@ -280,7 +281,7 @@ export default function TrialStartedEmail({
               </Link>{" "}
               during your trial, with{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/free-trial#trial-limits`}
+                href={`${BRAND_SITE_URL}/help/article/free-trial#trial-limits`}
                 className="font-medium text-neutral-500 underline underline-offset-2"
               >
                 trial usage limits

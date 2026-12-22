@@ -8,6 +8,7 @@ import { DubApiError } from "@/lib/api/errors";
 import { parseRequestBody } from "@/lib/api/utils";
 import { withPublishableKey } from "@/lib/auth/publishable-key";
 import { trackSaleRequestSchema } from "@/lib/zod/schemas/sales";
+import { BRAND_APP_URL } from "@dub/utils";
 import { NextResponse } from "next/server";
 
 // POST /api/track/sale/client – Track a sale conversion event on the client side
@@ -23,7 +24,7 @@ export const POST = withPublishableKey(
     if (!allowRequest) {
       throw new DubApiError({
         code: "forbidden",
-        message: `Request origin '${getHostnameFromRequest(req)}' is not included in the allowed hostnames for this workspace. Update your allowed hostnames here: https://app.dub.co/settings/tracking`,
+        message: `Request origin '${getHostnameFromRequest(req)}' is not included in the allowed hostnames for this workspace. Update your allowed hostnames here: ${BRAND_APP_URL}/settings/tracking`,
       });
     }
 

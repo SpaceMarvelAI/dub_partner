@@ -8,7 +8,7 @@ import {
 } from "@/ui/auth/register/context";
 import { SignUpForm } from "@/ui/auth/register/signup-form";
 import { VerifyEmailForm } from "@/ui/auth/register/verify-email-form";
-import { truncate } from "@dub/utils";
+import { BRAND_PARTNERS_URL, truncate } from "@dub/utils";
 import Link from "next/link";
 
 export default function RegisterPageClient({
@@ -46,8 +46,8 @@ function SignUp({ spaceMarvelHref }: { spaceMarvelHref?: string }) {
         <div className="mt-12 w-full">
           <AuthAlternativeBanner
             text="Looking for your SpaceMarvel partner account?"
-            cta="Sign up at partners.dub.co"
-            href="https://partners.dub.co/register"
+            cta="Sign up as a partner"
+            href={`${BRAND_PARTNERS_URL}/register`}
           />
         </div>
       </div>

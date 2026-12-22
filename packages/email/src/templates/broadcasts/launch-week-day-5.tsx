@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,7 +22,7 @@ import { Footer } from "../../components/footer";
 
 export default function DubLaunchWeekDay5({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://app.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_APP_URL}/account/settings`,
 }: {
   email: string;
   unsubscribeUrl: string;
@@ -76,7 +81,7 @@ export default function DubLaunchWeekDay5({
 
             <Section className="mb-8 text-center">
               <Link
-                href="https://ship.dub.co/network-referral"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -110,7 +115,7 @@ export default function DubLaunchWeekDay5({
               up to 12 months.
             </Text>
             <Link
-              href="https://ship.dub.co/network-referral"
+              href={`${BRAND_SITE_URL}`}
               className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
               style={{
                 backgroundColor: "#171717",

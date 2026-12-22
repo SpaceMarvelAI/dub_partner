@@ -1,7 +1,7 @@
 import {
   BRAND_APP_URL,
-  BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_SITE_URL,
   capitalize,
 } from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
@@ -49,7 +49,7 @@ export default function UpgradeEmail({
           Best,
           <br />
           The team at{" "}
-          <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
+          <Link href={`${BRAND_SITE_URL}`} style={linkStyle}>
             {BRAND_NAME}
           </Link>
         </Text>

@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import {
+  ASSETS_BASE_URL,
+  BRAND_APP_URL,
+  BRAND_SITE_URL,
+  DUB_WORDMARK,
+} from "@dub/utils";
 import {
   Body,
   Container,
@@ -17,7 +22,7 @@ import { Footer } from "../../components/footer";
 
 export default function DubStartupProgramAnnouncement({
   email = "panic@thedis.co",
-  unsubscribeUrl = "https://app.dub.co/account/settings",
+  unsubscribeUrl = `${BRAND_APP_URL}/account/settings`,
 }: {
   email: string;
   unsubscribeUrl: string;
@@ -65,7 +70,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/startups"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -96,7 +101,7 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-1 mt-0 pl-4 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/embedded-referrals"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Embedded referral dashboard
@@ -105,14 +110,14 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-1 mt-0 pl-4 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/partner-rewards"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Advanced reward structures
                 </Link>{" "}
                 +{" "}
                 <Link
-                  href="https://ship.dub.co/group-move-rules"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Group move rules
@@ -121,7 +126,7 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-1 mt-0 pl-4 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/partner-referral-rewards"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Partner referrals
@@ -130,7 +135,7 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-1 mt-0 pl-4 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/risk-monitoring"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Risk monitoring
@@ -139,14 +144,14 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-4 mt-0 pl-4 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/email-campaigns"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Email campaigns
                 </Link>{" "}
                 +{" "}
                 <Link
-                  href="https://ship.dub.co/messaging-partners"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Messaging center
@@ -155,7 +160,7 @@ export default function DubStartupProgramAnnouncement({
 
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/startups"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -178,7 +183,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/bounties-campaigns-improvements"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -212,7 +217,7 @@ export default function DubStartupProgramAnnouncement({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/bounties-campaigns-improvements"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -235,7 +240,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/reward-metadata-conditions"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -264,7 +269,7 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-2 mt-0 text-sm leading-6 text-neutral-600">
                 We also added an{" "}
                 <Link
-                  href="https://ship.dub.co/ai-reward-builder"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   AI reward builder
@@ -274,7 +279,7 @@ export default function DubStartupProgramAnnouncement({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/reward-metadata-conditions"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -297,7 +302,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/retainer-rewards"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -327,7 +332,7 @@ export default function DubStartupProgramAnnouncement({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/retainer-rewards"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -350,7 +355,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-6">
               <Link
-                href="https://ship.dub.co/improved-yearly-pricing"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -382,7 +387,7 @@ export default function DubStartupProgramAnnouncement({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/improved-yearly-pricing"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",
@@ -405,7 +410,7 @@ export default function DubStartupProgramAnnouncement({
 
             <Section className="mb-8">
               <Link
-                href="https://ship.dub.co/domain-connect"
+                href={`${BRAND_SITE_URL}`}
                 style={{ textDecoration: "none" }}
               >
                 <Img
@@ -428,7 +433,7 @@ export default function DubStartupProgramAnnouncement({
               <Text className="mx-0 mb-2 mt-0 text-sm leading-6 text-neutral-600">
                 •{" "}
                 <Link
-                  href="https://ship.dub.co/domain-connect"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   One-click DNS setup with Domain Connect
@@ -436,7 +441,7 @@ export default function DubStartupProgramAnnouncement({
                 for domains hosted on Vercel or Cloudflare
                 <br />•{" "}
                 <Link
-                  href="https://ship.dub.co/improve-link-clicked-webhook"
+                  href={`${BRAND_SITE_URL}`}
                   className="font-medium text-black underline"
                 >
                   Improved <code>link.clicked</code> webhooks
@@ -445,7 +450,7 @@ export default function DubStartupProgramAnnouncement({
               </Text>
               <Section className="mt-4 text-center">
                 <Link
-                  href="https://ship.dub.co/domain-connect"
+                  href={`${BRAND_SITE_URL}`}
                   className="block w-full rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white no-underline"
                   style={{
                     backgroundColor: "#171717",

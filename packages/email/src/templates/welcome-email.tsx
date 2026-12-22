@@ -1,10 +1,10 @@
 import {
+  BRAND_APP_URL,
+  BRAND_NAME,
+  BRAND_SITE_URL,
   DUB_THUMBNAIL,
   DUB_WORDMARK,
   getPrettyUrl,
-  BRAND_APP_URL,
-  BRAND_DOMAIN,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -55,8 +55,8 @@ export default function WelcomeEmail({
               Welcome to {BRAND_NAME}!
             </Heading>
             <Text className="mb-8 text-sm leading-6 text-neutral-600">
-              Thank you for signing up for {BRAND_NAME}! You can now start creating and
-              managing short links and track their performance.
+              Thank you for signing up for {BRAND_NAME}! You can now start
+              creating and managing short links and track their performance.
             </Text>
 
             {workspace ? (
@@ -100,20 +100,21 @@ export default function WelcomeEmail({
             </Heading>
 
             <Text className="mb-6 mt-0 text-sm leading-6 text-neutral-600">
-              Get familiar with {BRAND_NAME} by exploring the platform and features.
+              Get familiar with {BRAND_NAME} by exploring the platform and
+              features.
             </Text>
 
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               1. Set up your domain:{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/how-to-add-custom-domain`}
+                href={`${BRAND_SITE_URL}/help/article/how-to-add-custom-domain`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 Add a custom domain
               </Link>{" "}
               or{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/free-dot-link-domain`}
+                href={`${BRAND_SITE_URL}/help/article/free-dot-link-domain`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 claim a free .link domain
@@ -135,7 +136,7 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               3. Create a program:{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/setting-up-your-program`}
+                href={`${BRAND_SITE_URL}/help/article/setting-up-your-program`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 Set up your {BRAND_NAME} partner program
@@ -147,7 +148,7 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               4. Explore analytics:{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/help/article/dub-analytics`}
+                href={`${BRAND_SITE_URL}/help/article/dub-analytics`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 View the performance
@@ -158,13 +159,13 @@ export default function WelcomeEmail({
             <Text className="mb-4 text-sm leading-6 text-neutral-600">
               5. Explore the API:{" "}
               <Link
-                href={`https://${BRAND_DOMAIN}/docs`}
+                href={`${BRAND_SITE_URL}/docs`}
                 className="text-neutral-600 underline underline-offset-2"
               >
                 Check out our docs
               </Link>{" "}
-              to learn how to programmatically manage your {BRAND_NAME} links and
-              partners.
+              to learn how to programmatically manage your {BRAND_NAME} links
+              and partners.
             </Text>
 
             <Section className="my-8">

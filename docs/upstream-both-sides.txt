@@ -39,8 +39,12 @@ apps/web/app/(ee)/api/stripe/webhook/checkout-session-completed.ts
 apps/web/app/(ee)/api/stripe/webhook/invoice-payment-failed.tsx
 apps/web/app/(ee)/api/stripe/webhook/utils/process-payout-invoice-failure.ts
 apps/web/app/(ee)/api/stripe/webhook/utils/update-workspace-plan.ts
+apps/web/app/(ee)/api/track/click/route.ts
 apps/web/app/(ee)/api/workflows/create-partner-commission/route.ts
 apps/web/app/(ee)/api/workflows/merge-partner-accounts/route.ts
+apps/web/app/(ee)/app.dub.co/embed/referrals/earnings-summary.tsx
+apps/web/app/(ee)/app.dub.co/embed/referrals/quickstart.tsx
+apps/web/app/(ee)/app.dub.co/embed/referrals/settings.tsx
 apps/web/app/(ee)/app.dub.co/invoices/[invoiceId]/partner-payout-invoice.tsx
 apps/web/app/(ee)/partners.dub.co/(apply)/[programSlug]/(default)/apply/success/cta-buttons.tsx
 apps/web/app/(ee)/partners.dub.co/(apply)/[programSlug]/(default)/apply/success/page.tsx
@@ -51,10 +55,12 @@ apps/web/app/(ee)/partners.dub.co/(auth-login-register)/partner-banner.tsx
 apps/web/app/(ee)/partners.dub.co/(auth-login-register)/program-logos.tsx
 apps/web/app/(ee)/partners.dub.co/(auth-login-register)/side-panel.tsx
 apps/web/app/(ee)/partners.dub.co/(auth-other)/invite/page.tsx
+apps/web/app/(ee)/partners.dub.co/(dashboard)/auth.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/messages/[programSlug]/page.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/payouts/partner-payout-details-sheet.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/profile/network-approval-guide.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/profile/profile-details-form.tsx
+apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/earnings/earnings-table.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/page.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/share-earnings-modal.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/apply/program-sidebar.tsx
@@ -163,7 +169,9 @@ apps/web/app/app.dub.co/(onboarding)/onboarding/(steps)/success/page-client.tsx
 apps/web/app/app.dub.co/(onboarding)/onboarding/welcome/page.tsx
 apps/web/app/app.dub.co/marketplace/[[...segments]]/page.tsx
 apps/web/app/layout.tsx
+apps/web/app/sitemap.ts
 apps/web/lib/actions/partners/bulk-invite-partners.ts
+apps/web/lib/actions/partners/create-program-application.ts
 apps/web/lib/actions/partners/create-program.ts
 apps/web/lib/actions/partners/invite-partner.ts
 apps/web/lib/actions/partners/merge-partner-accounts.ts
@@ -249,6 +257,7 @@ apps/web/middleware.ts
 apps/web/next.config.js
 apps/web/package.json
 apps/web/playwright/api/campaigns/send-campaign-workflow-helpers.ts
+apps/web/playwright/api/commissions/commissions-create.spec.ts
 apps/web/prisma/schema/domain.prisma
 apps/web/prisma/schema/link.prisma
 apps/web/prisma/schema/program.prisma
@@ -295,6 +304,7 @@ apps/web/ui/modals/import-tapfiliate-modal.tsx
 apps/web/ui/modals/import-tolt-modal.tsx
 apps/web/ui/modals/invite-referral-modal.tsx
 apps/web/ui/modals/link-builder/index.tsx
+apps/web/ui/modals/plan-change-confirmation-modal.tsx
 apps/web/ui/modals/social-verification-by-code-modal.tsx
 apps/web/ui/oauth-apps/add-edit-app-form.tsx
 apps/web/ui/oauth-apps/add-edit-integration-form.tsx
@@ -313,6 +323,7 @@ apps/web/ui/partners/partner-link-selector.tsx
 apps/web/ui/partners/partner-network/conversion-score-tooltip.tsx
 apps/web/ui/partners/partner-network/network-status-badges.ts
 apps/web/ui/partners/partner-network/partner-network-status-badge.tsx
+apps/web/ui/partners/payouts/bank-account-requirements-modal.tsx
 apps/web/ui/partners/payouts/stablecoin-payout-modal.tsx
 apps/web/ui/partners/program-link-configuration.tsx
 apps/web/ui/partners/rewind/constants.ts
@@ -330,6 +341,7 @@ apps/web/ui/program-marketplace/program-marketplace-card.tsx
 apps/web/ui/program-marketplace/program-marketplace-logos.tsx
 apps/web/ui/program-marketplace/utils/default-exports.ts
 apps/web/ui/shared/message-input.tsx
+apps/web/ui/shared/partner-email-notification-tooltip-helper.tsx
 apps/web/ui/submitted-leads/partner-profile-submitted-leads-empty-state.tsx
 apps/web/ui/support/chat-interface.tsx
 apps/web/ui/support/starter-questions.tsx
@@ -423,6 +435,7 @@ packages/ui/src/nav/content/product-content.tsx
 packages/ui/src/nav/content/program-marketplace.tsx
 packages/ui/src/nav/content/resources-content.tsx
 packages/ui/src/nav/nav-mobile.tsx
+packages/ui/src/nav/nav.tsx
 packages/ui/src/table/table.tsx
 packages/ui/src/table/types.ts
 packages/utils/src/constants/index.ts

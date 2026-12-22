@@ -4,13 +4,13 @@ import { getProgram } from "@/lib/fetchers/get-program";
 import { AuthAlternativeBanner } from "@/ui/auth/auth-alternative-banner";
 import LoginForm from "@/ui/auth/login/login-form";
 import { AuthLayout } from "@/ui/layout/auth-layout";
-import { cn, constructMetadata } from "@dub/utils";
+import { BRAND_APP_URL, cn, constructMetadata } from "@dub/utils";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SSOLoginButton } from "./sso-login-button";
 
 export const metadata = constructMetadata({
-  fullTitle: "Login to partners.dub.co",
+  fullTitle: "Log in to SpaceMarvel Partners",
 });
 
 export default async function LoginPage(props: {
@@ -98,7 +98,7 @@ export default async function LoginPage(props: {
               <AuthAlternativeBanner
                 text="Looking for your SpaceMarvel workspace account?"
                 cta="Log in at app.dub.co"
-                href="https://app.dub.co/login"
+                href={`${BRAND_APP_URL}/login`}
               />
             </div>
           )}

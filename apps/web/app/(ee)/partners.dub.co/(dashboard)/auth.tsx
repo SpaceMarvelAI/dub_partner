@@ -3,13 +3,13 @@
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import useRefreshSession from "@/lib/swr/use-refresh-session";
 import LayoutLoader from "@/ui/layout/layout-loader";
+import { BRAND_PARTNERS_URL } from "@dub/utils";
 import { redirect, useSearchParams } from "next/navigation";
 import { ReactNode, useEffect } from "react";
 import { toast } from "sonner";
 
 const ERROR_CODES = {
-  unauthorized:
-    "Unauthorized. You must be logged in https://partners.dub.co to continue.",
+  unauthorized: `Unauthorized. You must be logged in ${BRAND_PARTNERS_URL} to continue.`,
   partner_not_found: "Partner profile not found.",
   invalid_state:
     "Invalid or expired state. Please try again from the beginning.",

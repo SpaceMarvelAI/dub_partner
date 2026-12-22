@@ -17,6 +17,7 @@ import {
 import { Areas, TimeSeriesChart, XAxis, YAxis } from "@dub/ui/charts";
 import { GridIcon, Shop } from "@dub/ui/icons";
 import {
+  BRAND_PARTNERS_URL,
   cn,
   currencyFormatter,
   DUB_FOUNDING_DATE,
@@ -235,7 +236,7 @@ function CommissionsPageClient() {
                 }
               >
                 <a
-                  href={`https://partners.dub.co/marketplace/${row.original.slug}`}
+                  href={`${BRAND_PARTNERS_URL}/marketplace/${row.original.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(

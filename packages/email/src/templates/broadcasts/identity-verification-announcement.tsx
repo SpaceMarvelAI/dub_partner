@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, BRAND_SITE_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -81,7 +81,7 @@ export default function IdentityVerificationAnnouncement({
             <Section className="mb-10 text-center">
               <Link
                 className="rounded-lg bg-neutral-900 px-6 py-3 text-[13px] font-medium text-white no-underline"
-                href="https://ship.dub.co/verify"
+                href={`${BRAND_SITE_URL}`}
               >
                 Start verification
               </Link>

@@ -15,7 +15,12 @@ import { CreatePartnerCommissionProps } from "@/lib/types";
 import { createManualCommissionBodySchema } from "@/lib/zod/schemas/commissions";
 import { leadEventSchemaTB } from "@/lib/zod/schemas/leads";
 import { saleEventSchemaTB } from "@/lib/zod/schemas/sales";
-import { COUNTRIES_TO_CONTINENTS, nanoid, R2_URL } from "@dub/utils";
+import {
+  BRAND_APP_URL,
+  COUNTRIES_TO_CONTINENTS,
+  nanoid,
+  R2_URL,
+} from "@dub/utils";
 import {
   CommissionType,
   Customer,
@@ -120,14 +125,14 @@ export async function createManualCommissions(args: CreateCommissionsArgs) {
       if (!workspace.stripeConnectId) {
         throw new DubApiError({
           code: "bad_request",
-          message: `Your workspace isn't connected to Stripe yet. Please install the Stripe integration to continue: https://app.dub.co/${workspace.slug}/settings/integrations/stripe`,
+          message: `Your workspace isn't connected to Stripe yet. Please install the Stripe integration to continue: ${BRAND_APP_URL}/${workspace.slug}/settings/integrations/stripe`,
         });
       }
 
       if (targetCustomer && !targetCustomer.stripeCustomerId) {
         throw new DubApiError({
           code: "bad_request",
-          message: `Customer ${targetCustomer.id} does not have a Stripe Customer ID configured. Please update the customer record at https://app.dub.co/${workspace.slug}/program/customers/${targetCustomer.id}`,
+          message: `Customer ${targetCustomer.id} does not have a Stripe Customer ID configured. Please update the customer record at ${BRAND_APP_URL}/${workspace.slug}/program/customers/${targetCustomer.id}`,
         });
       }
     }

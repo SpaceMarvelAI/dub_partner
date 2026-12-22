@@ -12,8 +12,14 @@ export const BRAND_DOMAIN = process.env.NEXT_PUBLIC_BRAND_DOMAIN || "dub.co";
 export const BRAND_SHORT_DOMAIN =
   process.env.NEXT_PUBLIC_SHORT_DOMAIN || "dub.sh";
 
+const CONTACT_EMAIL = "hello@spacemarvel.ai";
+
+// marketing / help site origin used in links people click
+export const BRAND_SITE_URL =
+  process.env.NEXT_PUBLIC_BRAND_SITE_URL || "https://spacemarvel.ai";
+
 export const SUPPORT_EMAIL =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || `support@${BRAND_DOMAIN}`;
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || CONTACT_EMAIL;
 
 export const BRAND_TWITTER =
   process.env.NEXT_PUBLIC_BRAND_TWITTER || "@dubdotco";
@@ -50,21 +56,22 @@ export const BRAND_FAVICON_URL =
 
 // app origin used in emails / unsubscribe links
 export const BRAND_APP_URL =
-  process.env.NEXT_PUBLIC_BRAND_APP_URL || `https://app.${BRAND_DOMAIN}`;
+  process.env.NEXT_PUBLIC_BRAND_APP_URL ||
+  process.env.NEXT_PUBLIC_APP_DOMAIN ||
+  "http://localhost:8888";
 
 // Email senders (full RFC "Name <addr>" strings)
 const EMAIL_FROM_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || "SpaceMarvel";
 export const EMAIL_FROM_PRIMARY =
-  process.env.EMAIL_FROM_PRIMARY ||
-  `${EMAIL_FROM_NAME} <system@${BRAND_DOMAIN}>`;
+  process.env.EMAIL_FROM_PRIMARY || `${EMAIL_FROM_NAME} <${CONTACT_EMAIL}>`;
 export const EMAIL_FROM_NOTIFICATIONS =
   process.env.EMAIL_FROM_NOTIFICATIONS ||
-  `${EMAIL_FROM_NAME} <notifications@mail.${BRAND_DOMAIN}>`;
+  `${EMAIL_FROM_NAME} <${CONTACT_EMAIL}>`;
 export const EMAIL_FROM_MARKETING =
-  process.env.EMAIL_FROM_MARKETING ||
-  `${EMAIL_FROM_NAME} <steven@ship.${BRAND_DOMAIN}>`;
+  process.env.EMAIL_FROM_MARKETING || `${EMAIL_FROM_NAME} <${CONTACT_EMAIL}>`;
 
 // partner portal origin used in partner-facing emails
 export const BRAND_PARTNERS_URL =
   process.env.NEXT_PUBLIC_BRAND_PARTNERS_URL ||
-  `https://partners.${BRAND_DOMAIN}`;
+  process.env.NEXT_PUBLIC_PARTNERS_DOMAIN ||
+  "http://partners.localhost:8888";

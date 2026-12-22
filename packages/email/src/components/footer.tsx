@@ -1,4 +1,4 @@
-import { BRAND_APP_URL, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
+import { BRAND_APP_URL, BRAND_NAME, BRAND_SITE_URL } from "@dub/utils";
 import { Hr, Link, Tailwind, Text } from "@react-email/components";
 
 // Same vars as apps/web/lib/legal/config.ts. Unset shows just the brand name.
@@ -25,7 +25,7 @@ export function Footer({
         are concerned about your account's safety, please{" "}
         <Link
           className="text-neutral-700 underline"
-          href={`https://${BRAND_DOMAIN}/support`}
+          href={`${BRAND_SITE_URL}/support`}
         >
           reach out to let us know
         </Link>

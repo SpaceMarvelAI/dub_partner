@@ -341,3 +341,9 @@ backlog work. They are listed in `upstream-both-sides.txt`.
 **Disposition: ours wins.** Keep our version. Never `git merge upstream/main`. They were recorded as a
 group and not reviewed one by one, so when cherry-picking a security or correctness fix from upstream that
 touches one of them, merge that change into our version by hand.
+
+## Disposition added with the Dub link removal (2026-12-22)
+
+13 more files are now changed on both sides because Dub links were replaced with this deployment's own
+addresses. **Disposition: ours wins** for the links. They are one-line changes, so take upstream's other
+changes and re-apply the replacement.
