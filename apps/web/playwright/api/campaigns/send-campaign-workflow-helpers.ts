@@ -4,6 +4,8 @@ import type { EnrolledPartnerProps } from "@/lib/types";
 import { nanoid } from "@dub/utils";
 import { expect } from "@playwright/test";
 import { subHours } from "date-fns";
+import { SignJWT } from "jose";
+import { createHash } from "node:crypto";
 import { randomName, randomPartnerEmail } from "../../utils";
 import { PLAYWRIGHT_API_BASE } from "../constants";
 import type { ApiClient } from "../fixtures";
@@ -52,12 +54,27 @@ export async function getCampaignWorkflow(campaignId: string) {
   });
 }
 
+// cron routes reject unsigned POSTs, so sign the body the way QStash does
+function signAsQstash(body: string) {
+  return new SignJWT({
+    body: createHash("sha256").update(body).digest("base64url"),
+  })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuer("Upstash")
+    .setNotBefore("-1m")
+    .setExpirationTime("5m")
+    .sign(new TextEncoder().encode(process.env.QSTASH_CURRENT_SIGNING_KEY));
+}
+
 export async function runScheduledCampaignWorkflow(workflowId: string) {
   const response = await fetch(
     `${PLAYWRIGHT_API_BASE}/api/cron/workflows/${workflowId}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Upstash-Signature": await signAsQstash("{}"),
+      },
       body: "{}",
     },
   );
@@ -282,10 +299,9 @@ export async function expectCampaignEmailCount({
 }) {
   if (count === 0) {
     const emails = await campaignEmails(campaignId, partnerId);
-    expect(
-      emails,
-      "did not expect a campaign NotificationEmail",
-    ).toHaveLength(0);
+    expect(emails, "did not expect a campaign NotificationEmail").toHaveLength(
+      0,
+    );
     return emails;
   }
 
@@ -479,6 +495,4 @@ export function createCampaignSession(
 }
 
 export type CampaignSession = ReturnType<typeof createCampaignSession>;
-export type ScheduledCampaign = Awaited<
-  ReturnType<CampaignSession["setup"]>
->;
+export type ScheduledCampaign = Awaited<ReturnType<CampaignSession["setup"]>>;
