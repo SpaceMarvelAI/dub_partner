@@ -57,7 +57,7 @@ export default function BannedPage() {
           )}
         >
           <ButtonLink variant="primary" href="https://app.dub.co/register">
-            Try Dub today
+            Try SpaceMarvel today
           </ButtonLink>
           <LearnMoreButton utmParams={UTM_PARAMS} />
         </div>

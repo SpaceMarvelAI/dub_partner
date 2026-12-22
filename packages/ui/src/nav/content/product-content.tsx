@@ -1,4 +1,4 @@
-import { cn, createHref, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, createHref } from "@dub/utils";
 import { Link as NavigationMenuLink } from "@radix-ui/react-navigation-menu";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +17,7 @@ const products = [
         <DubPartnersIcon className="size-2.5 text-violet-900" />
       </div>
     ),
-    title: "Dub Partners",
+    title: "SpaceMarvel Partners",
     description: "Grow your revenue on auto-pilot with partnerships.",
     href: "/partners",
     color: "#818cf8",
@@ -30,7 +30,7 @@ const products = [
         <DubAnalyticsIcon className="size-2.5 text-green-900" />
       </div>
     ),
-    title: "Dub Analytics",
+    title: "SpaceMarvel Analytics",
     description: "Powerful analytics delivered instantly.",
     href: "/analytics",
     color: "#36D78F",
@@ -45,7 +45,7 @@ const products = [
         <DubLinksIcon className="size-2.5 text-orange-900" />
       </div>
     ),
-    title: "Dub Links",
+    title: "SpaceMarvel Links",
     description: "Short links with superpowers for modern marketing teams.",
     href: "/links",
     color: "#f4950c",
@@ -56,8 +56,8 @@ const products = [
 
 const largeLinks = [
   {
-    title: "Dub Integrations",
-    description: "Connect Dub with your favorite tools",
+    title: "SpaceMarvel Integrations",
+    description: "Connect SpaceMarvel with your favorite tools",
     href: "/integrations",
     graphic: (
       <div className="absolute -right-6 top-1/2 h-[180px] w-[240px] -translate-y-1/2 [mask-image:linear-gradient(90deg,black_50%,transparent_95%)] dark:opacity-80">
@@ -70,8 +70,8 @@ const largeLinks = [
     ),
   },
   {
-    title: "Dub API & MCP",
-    description: "Connect your agent to Dub",
+    title: "SpaceMarvel API & MCP",
+    description: "Connect your agent to SpaceMarvel",
     href: "/docs/api-reference/introduction",
     graphic: (
       <div className="absolute -right-4 top-2.5 h-[180px] w-[240px] [mask-image:linear-gradient(90deg,black_50%,transparent_95%)] dark:opacity-60">

@@ -1,8 +1,8 @@
 import {
-  capitalize,
   BRAND_APP_URL,
   BRAND_DOMAIN,
   BRAND_NAME,
+  capitalize,
 } from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
 import { type TrialMarketingEmailProps } from "../../types";
@@ -30,9 +30,9 @@ export default function Trial3DaysRemainingEmail({
         <Text style={pStyle}>Hi {name ? name.split(" ")[0] : "there"},</Text>
 
         <Text style={pStyle}>
-          How are things going on your end? You have 3 days left in your {BRAND_NAME}{" "}
-          {capitalize(plan)} trial, so I wanted to reach out before your trial
-          ends to make sure you have everything you need.
+          How are things going on your end? You have 3 days left in your{" "}
+          {BRAND_NAME} {capitalize(plan)} trial, so I wanted to reach out before
+          your trial ends to make sure you have everything you need.
         </Text>
 
         <Text style={pStyle}>
@@ -41,8 +41,8 @@ export default function Trial3DaysRemainingEmail({
         </Text>
 
         <Text style={pStyle}>
-          If {BRAND_NAME} is indeed a perfect fit (and I really hope it is!), please
-          double-check your{" "}
+          If {BRAND_NAME} is indeed a perfect fit (and I really hope it is!),
+          please double-check your{" "}
           <Link
             href={`${dashboardUrlPrefix}/settings/billing#payment-methods`}
             style={linkStyle}
@@ -60,7 +60,7 @@ export default function Trial3DaysRemainingEmail({
         <Text style={{ ...pStyle, marginBottom: 0 }}>
           Best,
           <br />
-          Steven – Founder,{" "}
+          The team at{" "}
           <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
             {BRAND_NAME}
           </Link>

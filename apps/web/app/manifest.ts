@@ -1,4 +1,4 @@
-import { ASSETS_BASE_URL, BRAND_NAME, BRAND_TAGLINE } from "@dub/utils";
+import { BRAND_NAME, BRAND_TAGLINE } from "@dub/utils";
 import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -12,13 +12,13 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#ffffff",
     icons: [
       {
-        src: `${ASSETS_BASE_URL}/favicons/android-chrome-192x192.png`,
-        sizes: "192x192",
+        src: "/_brand/logo.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
       },
       {
-        src: `${ASSETS_BASE_URL}/favicons/android-chrome-512x512.png`,
+        src: "/_brand/logo.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

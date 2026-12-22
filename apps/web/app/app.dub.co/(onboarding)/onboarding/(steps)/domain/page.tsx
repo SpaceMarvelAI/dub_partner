@@ -25,7 +25,8 @@ export default async function Domain({
             >
               dedicated domain
             </a>{" "}
-            is required for Dub Partner programs, and can be changed at anytime.
+            is required for SpaceMarvel Partner programs, and can be changed at
+            anytime.
           </>
         ) : (
           <>

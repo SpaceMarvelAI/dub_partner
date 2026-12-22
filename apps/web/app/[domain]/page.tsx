@@ -14,8 +14,8 @@ export async function generateMetadata(props: {
   params: Promise<{ domain: string }>;
 }) {
   const params = await props.params;
-  const title = `${params.domain.toUpperCase()} - A Dub Custom Domain`;
-  const description = `${params.domain.toUpperCase()} is a custom domain on Dub - the modern link attribution platform for short links, conversion tracking, and affiliate programs.`;
+  const title = `${params.domain.toUpperCase()} - A SpaceMarvel Custom Domain`;
+  const description = `${params.domain.toUpperCase()} is a custom domain on SpaceMarvel - the modern link attribution platform for short links, conversion tracking, and affiliate programs.`;
 
   return constructMetadata({
     title,
@@ -49,7 +49,7 @@ export default function CustomDomainPage() {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:20px] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            Welcome to Dub
+            Welcome to SpaceMarvel
           </h1>
           <p
             className={cn(
@@ -57,8 +57,8 @@ export default function CustomDomainPage() {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:10px] [animation-delay:200ms] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            This custom domain is powered by Dub &ndash; the link management
-            platform designed for modern marketing teams.
+            This custom domain is powered by SpaceMarvel &ndash; the link
+            management platform designed for modern marketing teams.
           </p>
         </div>
 
@@ -69,7 +69,7 @@ export default function CustomDomainPage() {
           )}
         >
           <ButtonLink variant="primary" href="https://app.dub.co/register">
-            Try Dub today
+            Try SpaceMarvel today
           </ButtonLink>
           <LearnMoreButton utmParams={UTM_PARAMS} />
         </div>

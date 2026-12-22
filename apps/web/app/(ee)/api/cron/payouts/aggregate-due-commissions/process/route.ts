@@ -255,7 +255,7 @@ async function aggregateDueCommissionsForPartner({
         periodStart,
         periodEnd,
         amount: 0,
-        description: `Dub Partners payout (${program.name})`,
+        description: `SpaceMarvel Partners payout (${program.name})`,
       },
       select: {
         id: true,

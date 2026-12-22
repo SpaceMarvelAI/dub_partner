@@ -416,18 +416,18 @@ export const PartnerProfileDetailsSchema = z.object({
 
 export const PartnerSchema = z
   .object({
-    id: z.string().describe("The partner's unique ID on Dub."),
+    id: z.string().describe("The partner's unique ID on SpaceMarvel."),
     name: z.string().max(190).describe("The partner's full legal name."),
     username: z
       .string()
       .nullable()
-      .describe("The partner's unique username on Dub."),
+      .describe("The partner's unique username on SpaceMarvel."),
     email: z
       .string()
       .max(190)
       .nullable()
       .describe(
-        "The partner's email address. Should be a unique value across Dub.",
+        "The partner's email address. Should be a unique value across SpaceMarvel.",
       ),
     image: z.string().nullable().describe("The partner's avatar image."),
     description: z
@@ -448,10 +448,10 @@ export const PartnerSchema = z
       ),
     profileType: z
       .enum(PartnerProfileType)
-      .describe("The partner's profile type on Dub."),
+      .describe("The partner's profile type on SpaceMarvel."),
     networkStatus: z
       .enum(PartnerNetworkStatus)
-      .describe("The partner's network status on Dub."),
+      .describe("The partner's network status on SpaceMarvel."),
     defaultPayoutMethod: z
       .enum(PartnerPayoutMethod)
       .nullable()
@@ -489,7 +489,7 @@ export const PartnerSchema = z
       .describe("The partner's invoice settings."),
     createdAt: z
       .date()
-      .describe("The date when the partner was created on Dub."),
+      .describe("The date when the partner was created on SpaceMarvel."),
     identityVerificationStatus: z
       .enum(IdentityVerificationStatus)
       .nullable()
@@ -709,7 +709,7 @@ export const createPartnerSchema = z.object({
       },
     )
     .describe(
-      "The partner's unique username in your system (max 100 characters). This will be used to create a short link for the partner using your program's default domain. If not provided, Dub will try to generate a username from the partner's name or email.",
+      "The partner's unique username in your system (max 100 characters). This will be used to create a short link for the partner using your program's default domain. If not provided, SpaceMarvel will try to generate a username from the partner's name or email.",
     ),
   image: z
     .string()
@@ -984,7 +984,7 @@ export const rejectPartnerSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "Whether to flag the partner for fraud review by the Dub team. Cannot be combined with `reapplicationTimeframe: instant`.",
+      "Whether to flag the partner for fraud review by the SpaceMarvel team. Cannot be combined with `reapplicationTimeframe: instant`.",
     ),
   flagForFraudReason: z
     .string()
@@ -1114,7 +1114,7 @@ export const partnerSharedPlatformSchema = z.object({
 });
 
 const partnerMergedAccountSchema = z.object({
-  id: z.string().describe("The partner's unique ID on Dub."),
+  id: z.string().describe("The partner's unique ID on SpaceMarvel."),
   tenantId: z
     .string()
     .nullable()

@@ -1,8 +1,8 @@
 import {
-  capitalize,
   BRAND_APP_URL,
   BRAND_DOMAIN,
   BRAND_NAME,
+  capitalize,
 } from "@dub/utils";
 import { Body, Head, Html, Link, Preview, Text } from "@react-email/components";
 import { type TrialMarketingEmailProps } from "../../types";
@@ -22,15 +22,16 @@ export default function Trial7DaysRemainingEmail({
     <Html>
       <Head />
       <Preview>
-        Here are some resources to help you get the most out of your {BRAND_NAME} trial.
+        Here are some resources to help you get the most out of your{" "}
+        {BRAND_NAME} trial.
       </Preview>
       <Body style={bodyStyle}>
         <Text style={pStyle}>Hi {name ? name.split(" ")[0] : "there"},</Text>
 
         <Text style={pStyle}>
-          We're officially halfway through your {BRAND_NAME} {capitalize(plan)} trial, so
-          I wanted to check in here and see if you need any help – do you have
-          any questions or blockers?
+          We're officially halfway through your {BRAND_NAME} {capitalize(plan)}{" "}
+          trial, so I wanted to check in here and see if you need any help – do
+          you have any questions or blockers?
         </Text>
 
         <Text style={pStyle}>
@@ -46,14 +47,14 @@ export default function Trial7DaysRemainingEmail({
         </Text>
 
         <Text style={pStyle}>
-          Excited to see how you plan to use {BRAND_NAME}! Thank you for giving us a
-          chance 🙏
+          Excited to see how you plan to use {BRAND_NAME}! Thank you for giving
+          us a chance 🙏
         </Text>
 
         <Text style={{ ...pStyle, marginBottom: 0 }}>
           Best,
           <br />
-          Steven – Founder,{" "}
+          The team at{" "}
           <Link href={`https://${BRAND_DOMAIN}`} style={linkStyle}>
             {BRAND_NAME}
           </Link>

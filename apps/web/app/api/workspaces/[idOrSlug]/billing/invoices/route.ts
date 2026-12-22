@@ -56,7 +56,7 @@ const getSubscriptionInvoices = async (
       total: invoice.total ?? invoice.amount_due,
       stripeStatus: invoice.status,
       createdAt: new Date(invoice.created * 1000),
-      description: "Dub subscription",
+      description: "SpaceMarvel subscription",
       pdfUrl: invoice.invoice_pdf,
     }));
   } catch (error) {
@@ -96,7 +96,9 @@ const getOtherInvoices = async ({
     return {
       ...invoice,
       description:
-        type === "partnerPayout" ? "Dub Partner payout" : "Dub Domain renewal",
+        type === "partnerPayout"
+          ? "SpaceMarvel Partner payout"
+          : "SpaceMarvel Domain renewal",
       pdfUrl: `${APP_DOMAIN}/invoices/${invoice.id}`,
     };
   });

@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
   ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
   BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -43,7 +43,6 @@ export default function DubPartnerRewind({
             <Section className="mt-2 text-center">
               <Img
                 src={DUB_WORDMARK}
-                width="65"
                 height="32"
                 alt={BRAND_NAME}
                 style={{
@@ -83,8 +82,8 @@ export default function DubPartnerRewind({
             </Heading>
 
             <Text className="mx-auto mb-8 mt-0 max-w-[400px] text-center text-sm leading-6 text-neutral-600">
-              Thank you for all your hard work as a {BRAND_NAME} partner. We can&rsquo;t
-              wait to see what you&rsquo;ll do in 2026!
+              Thank you for all your hard work as a {BRAND_NAME} partner. We
+              can&rsquo;t wait to see what you&rsquo;ll do in 2026!
             </Text>
 
             <Section className="mb-8 text-center">

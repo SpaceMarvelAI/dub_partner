@@ -92,11 +92,8 @@ export async function DomainRenewalInvoice({
     {
       title: "From",
       address: {
-        name: "Dub Technologies, Inc.",
-        line1: "2261 Market Street STE 5906",
-        city: "San Francisco",
-        state: "CA",
-        postalCode: "94114",
+        name: process.env.NEXT_PUBLIC_LEGAL_COMPANY_NAME || "SpaceMarvel",
+        line1: process.env.NEXT_PUBLIC_LEGAL_COMPANY_ADDRESS,
       },
     },
     {
@@ -119,7 +116,7 @@ export async function DomainRenewalInvoice({
     <Document>
       <Page size="A4" style={tw("p-20 bg-white")}>
         <View style={tw("flex-row justify-between items-center mb-10")}>
-          <Image src={DUB_WORDMARK} style={tw("w-20 h-10")} />
+          <Image src={DUB_WORDMARK} style={tw("w-[136px] h-7")} />
         </View>
 
         <View style={tw("flex-col gap-2 text-sm font-medium mb-10")}>

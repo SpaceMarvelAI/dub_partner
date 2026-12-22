@@ -5,7 +5,7 @@ import useProgramEnrollments from "@/lib/swr/use-program-enrollments";
 import { useChat } from "@ai-sdk/react";
 import { Combobox } from "@dub/ui";
 import { OfficeBuilding, PaperPlane, Users2, Xmark } from "@dub/ui/icons";
-import { cn, fetcher, OG_AVATAR_URL, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, fetcher, OG_AVATAR_URL } from "@dub/utils";
 import { DefaultChatTransport, isFileUIPart, UIMessage } from "ai";
 import { Paperclip } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -472,16 +472,16 @@ export function ChatInterface({
       >
         <img
           src={`${ASSETS_BASE_URL}/misc/dub-avatar.svg`}
-          alt="Dub Support"
+          alt="SpaceMarvel Support"
           className="size-12 rounded-full"
           draggable={false}
         />
         <div>
           <p className="text-sm font-medium text-neutral-800">
-            Please log in to chat with Dub support
+            Please log in to chat with SpaceMarvel support
           </p>
           <p className="mt-1 text-xs text-neutral-500">
-            You need a Dub account to access support.
+            You need a SpaceMarvel account to access support.
           </p>
         </div>
         <a
@@ -490,7 +490,7 @@ export function ChatInterface({
           rel="noopener noreferrer"
           className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700"
         >
-          Log in to Dub ↗
+          Log in to SpaceMarvel ↗
         </a>
       </div>
     );
@@ -507,8 +507,8 @@ export function ChatInterface({
       >
         <SupportMessage avatar={assistantAvatar} animate={false}>
           <p className="text-sm text-neutral-700">
-            Hi there! I'm Dub's AI support assistant. Which account would you
-            like help with today?
+            Hi there! I'm SpaceMarvel's AI support assistant. Which account
+            would you like help with today?
           </p>
           <div className="mt-3 w-full max-w-72">
             <Combobox

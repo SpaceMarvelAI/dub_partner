@@ -1,8 +1,8 @@
 "use client";
 
-import { ASSETS_BASE_URL } from "@dub/utils";
 import { Tooltip } from "@dub/ui";
 import { Msgs, Xmark } from "@dub/ui/icons";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
@@ -47,12 +47,12 @@ export function SupportChatBubble() {
               <div className="flex items-center gap-2.5">
                 <img
                   src={`${ASSETS_BASE_URL}/misc/dub-avatar.svg`}
-                  alt="Dub Support"
+                  alt="SpaceMarvel Support"
                   className="size-7 rounded-full"
                   draggable={false}
                 />
                 <p className="text-sm font-semibold leading-none text-white">
-                  Dub Support
+                  SpaceMarvel Support
                 </p>
               </div>
 

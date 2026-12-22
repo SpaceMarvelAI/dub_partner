@@ -7,7 +7,7 @@ export function SpecialNewsContent() {
       articles={[
         {
           href: "https://dub.co/startups",
-          title: "Dub Startup Program 🚀",
+          title: "SpaceMarvel Startup Program 🚀",
           summary:
             "50% off our yearly Advanced plan – our biggest discount ever.",
           image: `${ASSETS_BASE_URL}/og/startups.jpg`,

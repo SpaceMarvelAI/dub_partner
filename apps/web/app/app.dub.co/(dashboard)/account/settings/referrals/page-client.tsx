@@ -26,7 +26,7 @@ export function ReferralsPageClient() {
       <div className="p-10">
         <AnimatedEmptyState
           title="Refer a friend"
-          description="Activate your referral link to share the word about Dub and earn cash rewards"
+          description="Activate your referral link to share the word about SpaceMarvel and earn cash rewards"
           className="border-none"
           cardContent={
             <>

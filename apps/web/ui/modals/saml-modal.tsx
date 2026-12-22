@@ -45,7 +45,7 @@ function SAMLModal({
         </div>
         <h3 className="text-lg font-medium">Configure SAML</h3>
         <p className="text-center text-sm text-neutral-500">
-          Select a provider to configure SAML for your Dub workspace.
+          Select a provider to configure SAML for your SpaceMarvel workspace.
         </p>
       </div>
 

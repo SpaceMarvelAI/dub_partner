@@ -69,7 +69,7 @@ export function ProgramSidebar({
   const { setShowConfirmModal, confirmModal } = useConfirmModal({
     title: "Submit application",
     description:
-      "Are you sure you want to submit your Dub Network application for review? You won't be able to make changes to your application after submitting it.",
+      "Are you sure you want to submit your SpaceMarvel Network application for review? You won't be able to make changes to your application after submitting it.",
     confirmText: "Confirm submission",
     onConfirm: async () => {
       await submitNetworkProfile();
@@ -115,8 +115,8 @@ export function ProgramSidebar({
     ) : programEnrollment ? undefined : !isComplete ? (
       <div className="max-w-xs p-3 text-center">
         <div className="text-content-default text-pretty text-sm leading-5">
-          Complete your profile to join the Dub Partner Network. Once approved,
-          you can then apply to this program.
+          Complete your profile to join the SpaceMarvel Partner Network. Once
+          approved, you can then apply to this program.
         </div>
         <Link
           href="/profile"

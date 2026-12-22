@@ -1,5 +1,5 @@
 import { Logo } from "@dub/ui";
-import { cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 import Image from "next/image";
 
 export function ModalHero() {
@@ -8,7 +8,7 @@ export function ModalHero() {
       <BackgroundGradient className="opacity-15" />
       <Image
         src={`${ASSETS_BASE_URL}/misc/welcome-modal-background.svg`}
-        alt="Welcome to Dub"
+        alt="Welcome to SpaceMarvel"
         fill
         className="object-cover object-top"
       />

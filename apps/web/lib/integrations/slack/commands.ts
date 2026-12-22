@@ -101,7 +101,7 @@ export const handleSlashCommand = async (req: Request) => {
           type: "section",
           text: {
             type: "plain_text",
-            text: "Unable to find Dub account matching your Slack account. Only Dub users can use this command.",
+            text: "Unable to find SpaceMarvel account matching your Slack account. Only SpaceMarvel users can use this command.",
           },
         },
       ],
@@ -245,7 +245,7 @@ const createShortLink = async ({
         elements: [
           {
             type: "mrkdwn",
-            text: `*Created by* ${user.name} | ${createdAtDate} | <${APP_DOMAIN}/${workspace.slug}/links/${link.domain}/${link.key} | View on Dub>`,
+            text: `*Created by* ${user.name} | ${createdAtDate} | <${APP_DOMAIN}/${workspace.slug}/links/${link.domain}/${link.key} | View on SpaceMarvel>`,
           },
         ],
       },

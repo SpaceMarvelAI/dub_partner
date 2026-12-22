@@ -1,7 +1,7 @@
 "use client";
 
 import { Grid } from "@dub/ui";
-import { cn, createHref, UTMTags, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, createHref, UTMTags } from "@dub/utils";
 import { Star, StarHalf } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ReactNode } from "react";
@@ -32,7 +32,7 @@ const RATINGS = [
 export function CTA({
   utmParams,
   title = "Supercharge your marketing efforts",
-  subtitle = "See why Dub is the link management platform of choice for modern marketing teams.",
+  subtitle = "See why SpaceMarvel is the link management platform of choice for modern marketing teams.",
   className,
 }: {
   utmParams?: Partial<Record<(typeof UTMTags)[number], string>>;

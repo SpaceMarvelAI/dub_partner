@@ -55,7 +55,7 @@ export const POST = withCron(async ({ rawBody }) => {
       const sentEmail = await sendEmail({
         variant: "notifications",
         subject:
-          "[Action Required]: Your recent auto-withdrawal from Dub failed",
+          "[Action Required]: Your recent auto-withdrawal from SpaceMarvel failed",
         to: partner.email,
         react: PartnerPayoutWithdrawalFailed({
           email: partner.email,

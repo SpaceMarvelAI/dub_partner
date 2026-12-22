@@ -170,7 +170,7 @@ export const { POST } = serve<Input>(
           {
             variant: "notifications",
             to: sourceEmail,
-            subject: "Your Dub partner accounts are now merged",
+            subject: "Your SpaceMarvel partner accounts are now merged",
             react: PartnerAccountMerged({
               email: sourceEmail,
               sourceEmail,
@@ -180,7 +180,7 @@ export const { POST } = serve<Input>(
           {
             variant: "notifications",
             to: targetEmail,
-            subject: "Your Dub partner accounts are now merged",
+            subject: "Your SpaceMarvel partner accounts are now merged",
             react: PartnerAccountMerged({
               email: targetEmail,
               sourceEmail,

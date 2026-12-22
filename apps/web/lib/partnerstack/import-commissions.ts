@@ -197,7 +197,7 @@ export async function createCommissionFromPS({
       await logImportError({
         ...commonImportLogInputs,
         code: "PARTNER_NOT_FOUND",
-        message: `Program enrollment for partner ${commission.partnership.email} not found in Dub.`,
+        message: `Program enrollment for partner ${commission.partnership.email} not found in SpaceMarvel.`,
       });
 
       return;
@@ -300,7 +300,7 @@ export async function createCommissionFromPS({
 
   if (trackedCommission) {
     console.log(
-      `Commission ${trackedCommission.id} was already recorded on Dub, skipping...`,
+      `Commission ${trackedCommission.id} was already recorded on SpaceMarvel, skipping...`,
     );
     return;
   }

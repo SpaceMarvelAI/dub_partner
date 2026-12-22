@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_PARTNERS_URL, BRAND_NAME } from "@dub/utils";
+import { BRAND_NAME, BRAND_PARTNERS_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -29,7 +29,7 @@ export default function NetworkPartnerApplicationSubmitted({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-8 max-w-[600px] px-8 py-8">
             <Section className="mt-2">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt={BRAND_NAME} />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-8 mt-10 p-0 text-xl font-semibold text-neutral-900">
@@ -43,8 +43,7 @@ export default function NetworkPartnerApplicationSubmitted({
 
             <Text className="text-sm leading-6 text-neutral-600">
               Your application is now under review, and you are one step closer
-              to partnering with world-class companies like Framer, Superhuman,
-              Beehiiv, and many more.
+              to partnering with companies on the network.
             </Text>
 
             <Text className="text-sm leading-6 text-neutral-600">

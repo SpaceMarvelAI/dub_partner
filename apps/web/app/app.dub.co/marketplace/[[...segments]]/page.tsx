@@ -2,7 +2,7 @@ import { getNetworkProgram } from "@/lib/fetchers/get-network-program";
 import { PROGRAM_CATEGORIES_MAP } from "@/lib/network/program-categories";
 import { MarketplaceExternalRouter } from "@/ui/program-marketplace/external/marketplace-external-router";
 import { Analytics as DubAnalytics } from "@dub/analytics/react";
-import { APP_DOMAIN, constructMetadata, ASSETS_BASE_URL } from "@dub/utils";
+import { APP_DOMAIN, ASSETS_BASE_URL, constructMetadata } from "@dub/utils";
 import { Category } from "@prisma/client";
 import { Metadata } from "next";
 
@@ -20,7 +20,7 @@ export async function generateMetadata(props: {
   const currentYear = new Date().getFullYear();
 
   let title = `Best SaaS affiliate programs in ${currentYear}`;
-  let description = `Browse and apply to the best SaaS affiliate programs on Dub's Partner Network.`;
+  let description = `Browse and apply to the best SaaS affiliate programs on SpaceMarvel's Partner Network.`;
   let image = `${ASSETS_BASE_URL}/og/marketplace.jpg`;
 
   if (segments.length === 1 && segments[0] === "all") {
@@ -36,7 +36,7 @@ export async function generateMetadata(props: {
       title = `${program.name} Affiliate Program`;
       description =
         program.description ||
-        `Join the ${program.name} affiliate program on Dub's Program Marketplace.`;
+        `Join the ${program.name} affiliate program on SpaceMarvel's Program Marketplace.`;
       image =
         program.marketplaceHeaderImage ||
         `${APP_DOMAIN}/api/og/program?slug=${program.slug}`;
@@ -53,7 +53,7 @@ export async function generateMetadata(props: {
       title = `Best ${label} SaaS Affiliate Programs in ${currentYear}`;
       description =
         categoryMeta?.listPageDescription ??
-        `Browse the best ${label} affiliate programs on Dub's Program Marketplace.`;
+        `Browse the best ${label} affiliate programs on SpaceMarvel's Program Marketplace.`;
       image = `${APP_DOMAIN}/api/og/program/categories?categorySlug=${category.toLowerCase()}`;
     }
   }

@@ -1,4 +1,4 @@
-import { ASSETS_BASE_URL, BRAND_DOMAIN, BRAND_SHORT_DOMAIN } from "./brand";
+import { BRAND_ASSETS_URL, BRAND_DOMAIN, BRAND_SHORT_DOMAIN } from "./brand";
 
 // Self-hosted deployments serve the app, admin console, partner portal and API
 // from their own domains instead of Dub's. Each NEXT_PUBLIC_* var below holds a
@@ -102,11 +102,11 @@ export const isAppHostname = (hostname: string) => {
   ).has(hostname);
 };
 
-export const DUB_LOGO = `${ASSETS_BASE_URL}/logo.png`;
-export const DUB_LOGO_SQUARE = `${ASSETS_BASE_URL}/logo-square.png`;
-export const DUB_QR_LOGO = `${ASSETS_BASE_URL}/logo.png`;
-export const DUB_WORDMARK = `${ASSETS_BASE_URL}/wordmark.png`;
-export const DUB_THUMBNAIL = `${ASSETS_BASE_URL}/thumbnail.jpg`;
+export const DUB_LOGO = `${BRAND_ASSETS_URL}/logo.png`;
+export const DUB_LOGO_SQUARE = `${BRAND_ASSETS_URL}/logo-square.png`;
+export const DUB_QR_LOGO = `${BRAND_ASSETS_URL}/logo.png`;
+export const DUB_WORDMARK = `${BRAND_ASSETS_URL}/wordmark.png`;
+export const DUB_THUMBNAIL = `${BRAND_ASSETS_URL}/thumbnail.jpg`;
 
 // Membership of this workspace is what grants admin access, in both
 // lib/middleware/admin.ts and lib/auth/admin.ts. The upstream default is

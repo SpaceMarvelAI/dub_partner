@@ -3,7 +3,7 @@
 import { testIds } from "@/lib/e2e/test-ids";
 import { MarkdownDescription } from "@/ui/shared/markdown-description";
 import { Button, DubProductIcon } from "@dub/ui";
-import { capitalize, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, capitalize } from "@dub/utils";
 import { usePlausible } from "next-plausible";
 import Image from "next/image";
 import { ReactNode } from "react";
@@ -12,14 +12,14 @@ import { useOnboardingProgress } from "../../use-onboarding-progress";
 const products = {
   partners: {
     image: `${ASSETS_BASE_URL}/icons/trophy.webp`,
-    title: "Dub Partners",
+    title: "SpaceMarvel Partners",
     href: "https://dub.co/partners",
     description:
       "Modern [affiliate programs](https://dub.co/partners) with [global payouts](https://dub.co/help/article/partner-payouts) and [accurate attribution](https://dub.co/help/article/program-analytics).",
   },
   links: {
     image: `${ASSETS_BASE_URL}/icons/link.webp`,
-    title: "Dub Links",
+    title: "SpaceMarvel Links",
     href: "https://dub.co/links",
     description:
       "[Short links](https://dub.co/help/category/link-management), [QR codes](https://dub.co/help/article/custom-qr-codes), [real-time analytics](https://dub.co/help/article/dub-analytics), and [conversion tracking](https://dub.co/docs/conversions/quickstart).",

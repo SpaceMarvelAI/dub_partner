@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import RegisterPageClient from "./page-client";
 
 export const metadata = constructMetadata({
-  title: "Create your Dub account",
+  title: "Create your SpaceMarvel account",
   canonicalUrl: `${APP_DOMAIN}/register`,
 });
 

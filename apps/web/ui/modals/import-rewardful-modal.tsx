@@ -17,7 +17,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { cn, currencyFormatter, fetcher, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, currencyFormatter, fetcher } from "@dub/utils";
 import { Command } from "cmdk";
 import { ArrowRight, ServerOff, Users } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
@@ -173,7 +173,8 @@ function ImportRewardfulModal({
           <MarkdownDescription className="text-center text-sm text-neutral-500">
             [Migrate your existing Rewardful
             campaigns](https://dub.co/help/article/migrating-from-rewardful),
-            partners, and historical stats into Dub in just a few clicks.
+            partners, and historical stats into SpaceMarvel in just a few
+            clicks.
           </MarkdownDescription>
         </div>
 

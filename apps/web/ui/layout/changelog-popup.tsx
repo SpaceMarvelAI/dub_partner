@@ -1,7 +1,7 @@
 "use client";
 
-import { ASSETS_BASE_URL } from "@dub/utils";
 import { BlurImage, Popup, PopupContext } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { useContext } from "react";
 
 const CHANGELOG_URL = "https://dub.link/builder";
 const CHANGELOG_IMAGE_URL = `${ASSETS_BASE_URL}/blog/new-link-builder.jpg`;
-const CHANGELOG_TITLE = "Introducing the new Dub Link Builder";
+const CHANGELOG_TITLE = "Introducing the new SpaceMarvel Link Builder";
 const CHANGELOG_DESCRIPTION =
   "Today, we're launching our new Link Builder to help you manage your links better.";
 const CHANGELOG_ID = "hideChangelogPopup10032024";

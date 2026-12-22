@@ -6,7 +6,7 @@ import {
   ToggleGroup,
   useRouterStuff,
 } from "@dub/ui";
-import { cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { useContext, useMemo } from "react";
@@ -172,7 +172,7 @@ function ConversionTrackingPaywall() {
         </h2>
         <p className="mt-4 max-w-sm text-center text-sm text-neutral-500">
           Want to see how your clicks are converting to revenue? Upgrade to our
-          Business Plan and start tracking conversion events with Dub.{" "}
+          Business Plan and start tracking conversion events with SpaceMarvel.{" "}
           <Link
             href="https://d.to/conversions"
             target="_blank"

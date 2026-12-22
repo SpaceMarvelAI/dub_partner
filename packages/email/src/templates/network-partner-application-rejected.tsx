@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
-  BRAND_PARTNERS_URL,
   BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -34,7 +34,7 @@ export default function NetworkPartnerApplicationRejected({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-8 max-w-[600px] px-8 py-8">
             <Section className="mt-2">
-              <Img src={DUB_WORDMARK} width="61" height="32" alt={BRAND_NAME} />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 mb-8 mt-10 p-0 text-xl font-semibold text-neutral-900">
@@ -44,7 +44,10 @@ export default function NetworkPartnerApplicationRejected({
             <Text className="text-sm leading-6 text-neutral-600">
               {name ? `Hi ${name}, t` : "T"}hanks for your interest in joining
               the{" "}
-              <strong className="text-neutral-800">{BRAND_NAME} Partner Network</strong>.
+              <strong className="text-neutral-800">
+                {BRAND_NAME} Partner Network
+              </strong>
+              .
             </Text>
 
             <Text className="text-sm leading-6 text-neutral-600">
@@ -53,8 +56,8 @@ export default function NetworkPartnerApplicationRejected({
             </Text>
 
             <Text className="text-sm font-semibold leading-6 text-neutral-800">
-              Please note that this {BRAND_NAME} Partner Network rejection only affects
-              your access to the{" "}
+              Please note that this {BRAND_NAME} Partner Network rejection only
+              affects your access to the{" "}
               <Link
                 className="text-neutral-800 underline"
                 href={`https://${BRAND_DOMAIN}/help/article/program-marketplace`}

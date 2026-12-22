@@ -1,4 +1,4 @@
-import { DUB_WORDMARK, BRAND_PARTNERS_URL, BRAND_NAME } from "@dub/utils";
+import { BRAND_NAME, BRAND_PARTNERS_URL, DUB_WORDMARK } from "@dub/utils";
 import {
   Body,
   Container,
@@ -38,7 +38,7 @@ export default function ProgramApplicationReminder({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="65" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">
@@ -47,9 +47,9 @@ export default function ProgramApplicationReminder({
 
             <Text className="text-sm leading-6 text-neutral-600">
               Your application to <b>{program.name}'s Program</b> has been
-              saved, but you still need to create your {BRAND_NAME} Partners account
-              using your <strong className="underline">{email}</strong> email to
-              complete your application.
+              saved, but you still need to create your {BRAND_NAME} Partners
+              account using your <strong className="underline">{email}</strong>{" "}
+              email to complete your application.
               <br />
               <br />
               Once that's done, your application will be submitted to{" "}

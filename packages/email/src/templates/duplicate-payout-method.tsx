@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
-  BRAND_PARTNERS_URL,
   BRAND_DOMAIN,
   BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -48,7 +48,7 @@ export default function DuplicatePayoutMethod({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="65" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">
@@ -126,8 +126,8 @@ export default function DuplicatePayoutMethod({
               </Text>
               <Text className="text-sm leading-6 text-blue-700">
                 For security reasons, each payout method can only be connected
-                to one {BRAND_NAME} partner account at a time. This helps us prevent
-                fraud and ensure payments reach the correct recipient.
+                to one {BRAND_NAME} partner account at a time. This helps us
+                prevent fraud and ensure payments reach the correct recipient.
               </Text>
             </Section>
 
@@ -138,8 +138,8 @@ export default function DuplicatePayoutMethod({
               </Text>
               <Text className="mb-3 text-sm leading-6 text-neutral-600">
                 <strong>1. Check your other accounts:</strong> This payout
-                method might already be connected to another {BRAND_NAME} partner account
-                using a different email address.
+                method might already be connected to another {BRAND_NAME}{" "}
+                partner account using a different email address.
               </Text>
               <Text className="mb-3 text-sm leading-6 text-neutral-600">
                 <strong>2. Merge your partner accounts:</strong> If you have

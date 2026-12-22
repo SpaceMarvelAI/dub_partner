@@ -1,7 +1,7 @@
 import { BRAND_APP_URL, BRAND_DOMAIN, BRAND_NAME } from "@dub/utils";
 import { Hr, Link, Tailwind, Text } from "@react-email/components";
 
-// Same vars as apps/web/lib/legal/config.ts. Unset keeps the upstream footer.
+// Same vars as apps/web/lib/legal/config.ts. Unset shows just the brand name.
 const LEGAL_COMPANY_NAME = process.env.NEXT_PUBLIC_LEGAL_COMPANY_NAME;
 const LEGAL_COMPANY_ADDRESS = process.env.NEXT_PUBLIC_LEGAL_COMPANY_ADDRESS;
 
@@ -46,23 +46,11 @@ export function Footer({
         </Text>
       )}
       <Text className="text-[12px] text-neutral-500">
-        {LEGAL_COMPANY_NAME ? (
+        {LEGAL_COMPANY_NAME || BRAND_NAME}
+        {LEGAL_COMPANY_ADDRESS && (
           <>
-            {LEGAL_COMPANY_NAME}
-            {LEGAL_COMPANY_ADDRESS && (
-              <>
-                <br />
-                {LEGAL_COMPANY_ADDRESS}
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {BRAND_NAME} Technologies, Inc.
             <br />
-            2261 Market Street STE 5906
-            <br />
-            San Francisco, CA 941114
+            {LEGAL_COMPANY_ADDRESS}
           </>
         )}
       </Text>

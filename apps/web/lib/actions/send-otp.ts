@@ -1,10 +1,13 @@
 "use server";
 
 import { getIP } from "@/lib/api/utils/get-ip";
+import {
+  SIGNUP_CLOSED_MESSAGE,
+  isEmailAllowedToSignup,
+} from "@/lib/auth/signup-gating";
+import { assertSignupRateLimit } from "@/lib/auth/signup-rate-limit";
 import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-flags";
 import { prisma } from "@/lib/prisma";
-import { assertSignupRateLimit } from "@/lib/auth/signup-rate-limit";
-import { SIGNUP_CLOSED_MESSAGE, isEmailAllowedToSignup } from "@/lib/auth/signup-gating";
 import { assertRateLimit } from "@/lib/upstash/assert-rate-limit";
 import { RATELIMIT_POLICIES } from "@/lib/upstash/ratelimit-policies";
 import { sendEmail } from "@dub/email";
@@ -102,7 +105,7 @@ export const sendOtpAction = actionClient
       }),
 
       sendEmail({
-        subject: "Dub: OTP to verify your account",
+        subject: "SpaceMarvel: OTP to verify your account",
         to: email,
         react: VerifyEmail({
           email,

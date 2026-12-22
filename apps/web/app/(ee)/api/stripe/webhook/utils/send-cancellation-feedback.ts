@@ -2,6 +2,7 @@ import { isBlacklistedEmail } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
 import { STRIPE_CANCELLATION_FEEDBACK_EMAIL_COPY } from "@/lib/stripe/cancellation-feedback";
 import { sendEmail } from "@dub/email";
+import { EMAIL_FROM_PRIMARY, SUPPORT_EMAIL } from "@dub/utils";
 import Stripe from "stripe";
 
 export const CANCELLATION_FEEDBACK_EMAIL_TYPE = "cancellationFeedbackEmail";
@@ -61,10 +62,10 @@ export async function sendCancellationFeedback({
         owner.email &&
         sendEmail({
           to: owner.email,
-          from: "Steven Tey <steven@dub.co>",
-          replyTo: "steven.tey@dub.co",
-          subject: "Feedback for Dub.co?",
-          text: `Hey ${owner.name ? owner.name.split(" ")[0] : "there"}!\n\nSaw you canceled your Dub subscription${reasonText ? ` and mentioned that ${reasonText}` : ""} – do you mind sharing if there's anything we could've done better on our side?\n\nWe're always looking to improve our product offering so any feedback would be greatly appreciated!\n\nThank you so much in advance!\n\nBest,\nSteven Tey\nFounder, Dub.co`,
+          from: EMAIL_FROM_PRIMARY,
+          replyTo: SUPPORT_EMAIL,
+          subject: "Feedback for SpaceMarvel?",
+          text: `Hey ${owner.name ? owner.name.split(" ")[0] : "there"}!\n\nSaw you canceled your SpaceMarvel subscription${reasonText ? ` and mentioned that ${reasonText}` : ""} – do you mind sharing if there's anything we could've done better on our side?\n\nWe're always looking to improve our product offering so any feedback would be greatly appreciated!\n\nThank you so much in advance!\n\nBest,\nThe SpaceMarvel team`,
           headers: {
             "Idempotency-Key": `cancellation-feedback-${owner.email}`,
           },

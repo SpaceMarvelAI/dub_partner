@@ -10,5 +10,5 @@ export function generateExportFilename(exportType: string): string {
     .replace("T", "-")
     .replace(/\.\d{3}Z$/, "");
 
-  return `Dub ${capitalize(exportType)} Export - ${sanitizedTimestamp}.csv`;
+  return `SpaceMarvel ${capitalize(exportType)} Export - ${sanitizedTimestamp}.csv`;
 }

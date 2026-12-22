@@ -13,7 +13,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { fetcher, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, fetcher, nFormatter } from "@dub/utils";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -112,8 +112,8 @@ function ImportRebrandlyModal({
         </div>
         <h3 className="text-lg font-medium">Import Your Rebrandly Links</h3>
         <p className="text-center text-sm text-neutral-500">
-          Easily import all your existing Rebrandly links into Dub with just a
-          few clicks.
+          Easily import all your existing Rebrandly links into SpaceMarvel with
+          just a few clicks.
         </p>
       </div>
 

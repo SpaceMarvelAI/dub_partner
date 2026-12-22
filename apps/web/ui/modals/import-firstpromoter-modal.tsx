@@ -1,8 +1,8 @@
-import { ASSETS_BASE_URL } from "@dub/utils";
 import { startFirstPromoterImportAction } from "@/lib/actions/partners/start-firstpromoter-import";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { X } from "@/ui/shared/icons";
 import { Button, Logo, Modal, useMediaQuery, useRouterStuff } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { ArrowRight } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
@@ -59,7 +59,7 @@ function ImportFirstPromoterModal({
         <MarkdownDescription className="text-center text-sm text-neutral-500">
           [Migrate your existing FirstPromoter
           campaign](https://dub.co/help/article/migrating-from-firstpromoter),
-          partners, and historical stats into Dub.
+          partners, and historical stats into SpaceMarvel.
         </MarkdownDescription>
       </div>
 

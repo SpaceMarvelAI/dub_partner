@@ -18,24 +18,24 @@ export function constructMetadata({
   icons = BRAND_FAVICON_URL
     ? [{ rel: "icon", url: BRAND_FAVICON_URL }]
     : [
-    {
-      rel: "apple-touch-icon",
-      sizes: "32x32",
-      url: `${ASSETS_BASE_URL}/favicons/apple-touch-icon.png`,
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "32x32",
-      url: `${ASSETS_BASE_URL}/favicons/favicon-32x32.png`,
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "16x16",
-      url: `${ASSETS_BASE_URL}/favicons/favicon-16x16.png`,
-    },
-  ],
+        {
+          rel: "apple-touch-icon",
+          sizes: "32x32",
+          url: "/_brand/logo.png",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "32x32",
+          url: "/_brand/logo.png",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "16x16",
+          url: "/_brand/logo.png",
+        },
+      ],
   url,
   canonicalUrl,
   noIndex = false,

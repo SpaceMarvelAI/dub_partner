@@ -11,7 +11,7 @@ import {
   Tooltip,
   useRouterStuff,
 } from "@dub/ui";
-import { fetcher, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, fetcher } from "@dub/utils";
 import { ArrowRight, ServerOff } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
@@ -124,8 +124,8 @@ function ImportBitlyModal({
         </div>
         <h3 className="text-lg font-medium">Import Your Bitly Links</h3>
         <p className="text-center text-sm text-neutral-500">
-          Easily import all your existing Bitly links into Dub with just a few
-          clicks.
+          Easily import all your existing Bitly links into SpaceMarvel with just
+          a few clicks.
         </p>
       </div>
 

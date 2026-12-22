@@ -1,9 +1,9 @@
 import {
-  DUB_WORDMARK,
   ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
-  BRAND_NAME,
   BRAND_DOMAIN,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -45,7 +45,6 @@ export default function ConnectPlatformsReminder({
             <Section className="mt-2 text-center">
               <Img
                 src={DUB_WORDMARK}
-                width="65"
                 height="32"
                 alt={BRAND_NAME}
                 style={{
@@ -60,8 +59,8 @@ export default function ConnectPlatformsReminder({
             </Heading>
 
             <Text className="mx-auto mb-8 mt-0 max-w-[420px] text-center text-base leading-6 text-neutral-600">
-              Improve your reputation score in the {BRAND_NAME} partner network by
-              verifying your social platforms.
+              Improve your reputation score in the {BRAND_NAME} partner network
+              by verifying your social platforms.
             </Text>
 
             <Section className="mb-8 text-center">

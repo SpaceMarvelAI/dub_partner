@@ -21,11 +21,11 @@ export default function Welcome() {
             className="animate-slide-up-fade mt-14 text-xl font-semibold text-neutral-900 [--offset:10px] [animation-delay:250ms] [animation-duration:1s] [animation-fill-mode:both]"
             data-testid={testIds.onboarding.stepWelcome}
           >
-            Welcome to Dub
+            Welcome to SpaceMarvel
           </h1>
           <p className="animate-slide-up-fade mt-2 text-balance text-base text-neutral-500 [--offset:10px] [animation-delay:500ms] [animation-duration:1s] [animation-fill-mode:both]">
-            Dub gives you superpowers to track how your marketing efforts
-            convert to revenue.
+            SpaceMarvel gives you superpowers to track how your marketing
+            efforts convert to revenue.
           </p>
           <div className="animate-slide-up-fade mt-8 w-full [--offset:10px] [animation-delay:750ms] [animation-duration:1s] [animation-fill-mode:both]">
             <NextButton

@@ -1,8 +1,8 @@
 import {
-  DUB_WORDMARK,
   ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
   BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
 } from "@dub/utils";
 import {
   Body,
@@ -38,7 +38,6 @@ export default function NetworkPartnerApplicationApproved({
             <Section className="mt-2 text-center">
               <Img
                 src={DUB_WORDMARK}
-                width="65"
                 height="32"
                 alt={BRAND_NAME}
                 style={{
@@ -68,9 +67,9 @@ export default function NetworkPartnerApplicationApproved({
             </Heading>
 
             <Text className="mx-auto mb-4 mt-0 max-w-[420px] text-center text-base leading-7 text-neutral-600">
-              Your application to join the <strong>{BRAND_NAME} Network</strong> has been
-              approved. You can now apply to more programs on the marketplace,
-              and get discovered by brands.
+              Your application to join the <strong>{BRAND_NAME} Network</strong>{" "}
+              has been approved. You can now apply to more programs on the
+              marketplace, and get discovered by brands.
             </Text>
 
             <Section className="mb-8 text-center">

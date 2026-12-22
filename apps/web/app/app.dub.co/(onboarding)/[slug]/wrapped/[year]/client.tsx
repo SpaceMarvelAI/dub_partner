@@ -3,7 +3,7 @@
 import useWorkspace from "@/lib/swr/use-workspace";
 import { CountryFlag } from "@/ui/shared/country-flag";
 import { BlurImage, ExpandingArrow, STAGGER_CHILD_VARIANTS } from "@dub/ui";
-import { cn, OG_AVATAR_URL, smartTruncate, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, OG_AVATAR_URL, smartTruncate } from "@dub/utils";
 import { COUNTRIES } from "@dub/utils/src/constants/countries";
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
@@ -107,7 +107,7 @@ export default function WrappedPageClient() {
       >
         <Image
           src={`${ASSETS_BASE_URL}/blog/2024.jpg`}
-          alt="Dub logo with confetti"
+          alt="SpaceMarvel logo with confetti"
           width={1838}
           height={1172}
           className="w-1/3 rounded-md"
@@ -115,7 +115,7 @@ export default function WrappedPageClient() {
         />
         <div className="flex flex-col gap-2">
           <h3 className="font-display font-semibold text-black">
-            Dub {year} Year in Review 🎊
+            SpaceMarvel {year} Year in Review 🎊
           </h3>
           <p className="text-sm text-neutral-500 group-hover:underline">
             A full recap of some of the top features we shipped this year – and

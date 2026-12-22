@@ -258,7 +258,7 @@ async function createCommission({
 
   if (trackedCommission) {
     console.log(
-      `Commission ${trackedCommission.id} with sale amount ${saleAmount} was already recorded on Dub. Skipping...`,
+      `Commission ${trackedCommission.id} with sale amount ${saleAmount} was already recorded on SpaceMarvel. Skipping...`,
     );
 
     return;

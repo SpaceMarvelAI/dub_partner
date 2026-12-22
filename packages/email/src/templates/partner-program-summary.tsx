@@ -1,11 +1,11 @@
 import {
+  ASSETS_BASE_URL,
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
   currencyFormatter,
   DUB_LOGO,
   DUB_WORDMARK,
   nFormatter,
-  ASSETS_BASE_URL,
-  BRAND_PARTNERS_URL,
-  BRAND_NAME,
 } from "@dub/utils";
 import {
   Body,
@@ -128,7 +128,7 @@ const SAMPLE_PROGRAMS: ProgramSummary[] = [
   "Firecrawl",
   "Wispr Flow",
   "Superhuman",
-  "Dub",
+  "SpaceMarvel",
   "Tella",
 ].map((name, index) => ({
   id: `prog_${index + 1}`,
@@ -177,8 +177,8 @@ export default function PartnerProgramSummary({
             </Heading>
 
             <Text className="m-0 text-sm leading-5 text-neutral-600">
-              See how you performed across your top {BRAND_NAME} programs, compared with
-              the previous month.
+              See how you performed across your top {BRAND_NAME} programs,
+              compared with the previous month.
             </Text>
 
             {programCards.map((program) => (

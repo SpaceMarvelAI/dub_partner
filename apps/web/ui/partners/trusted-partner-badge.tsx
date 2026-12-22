@@ -1,5 +1,5 @@
 import { Tooltip } from "@dub/ui";
-import { cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 
 const TRUSTED_BADGE_SRC = `${ASSETS_BASE_URL}/icons/trusted-badge.svg`;
 
@@ -32,8 +32,8 @@ export function TrustedPartnerBadge({
               Trusted Partner
             </span>
             <span className="text-sm font-normal text-neutral-600">
-              This partner is a top-performer and trusted on the Dub Partner
-              Network.
+              This partner is a top-performer and trusted on the SpaceMarvel
+              Partner Network.
             </span>
           </div>
         </div>

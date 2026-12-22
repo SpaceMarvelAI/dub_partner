@@ -4,7 +4,7 @@ import usePartnerRewind from "@/lib/swr/use-partner-rewind";
 import { ProgramMarketplaceBanner } from "@/ui/program-marketplace/program-marketplace-banner";
 import { X } from "@/ui/shared/icons";
 import { Button, Grid, buttonVariants } from "@dub/ui";
-import { cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePartnerRewindStatus } from "./use-partner-rewind-status";
@@ -61,13 +61,13 @@ export function PartnerRewindBanner() {
 
                 <p
                   className="text-content-subtle sm:@[1000px]/page:text-base flex min-w-0 flex-col px-3 text-base sm:block sm:truncate sm:px-0 sm:text-sm"
-                  title="Your Dub Partner Rewind &rsquo;25 is ready. See how you performed this year on Dub Partners!"
+                  title="Your SpaceMarvel Partner Rewind &rsquo;25 is ready. See how you performed this year on SpaceMarvel Partners!"
                 >
                   <span className="text-content-emphasis font-semibold">
-                    Your Dub Partner Rewind &rsquo;25 is ready.
+                    Your SpaceMarvel Partner Rewind &rsquo;25 is ready.
                   </span>{" "}
                   <span className="font-medium">
-                    See how you performed this year on Dub Partners!
+                    See how you performed this year on SpaceMarvel Partners!
                   </span>
                 </p>
               </div>

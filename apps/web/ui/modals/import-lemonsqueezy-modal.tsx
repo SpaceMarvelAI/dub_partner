@@ -12,7 +12,7 @@ import {
   useMediaQuery,
   useRouterStuff,
 } from "@dub/ui";
-import { cn, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, nFormatter } from "@dub/utils";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAction } from "next-safe-action/hooks";
@@ -87,7 +87,7 @@ function ImportLemonSqueezyModal({
         <MarkdownDescription className="text-center text-sm text-neutral-500">
           [Migrate your existing Lemon Squeezy
           program](https://dub.co/help/article/migrating-from-lemonsqueezy),
-          partners, and historical stats into Dub in just a few clicks.
+          partners, and historical stats into SpaceMarvel in just a few clicks.
         </MarkdownDescription>
       </div>
 
@@ -150,9 +150,7 @@ function TokenForm({
       }
     },
     onError: ({ error }) => {
-      toast.error(
-        error.serverError ?? "Failed to fetch Lemon Squeezy stores.",
-      );
+      toast.error(error.serverError ?? "Failed to fetch Lemon Squeezy stores.");
     },
   });
 

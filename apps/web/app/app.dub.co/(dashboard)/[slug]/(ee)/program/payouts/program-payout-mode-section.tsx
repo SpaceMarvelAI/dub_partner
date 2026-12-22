@@ -13,15 +13,15 @@ export function ProgramPayoutModeSection() {
   const payoutModeOptions = [
     {
       value: ProgramPayoutMode.hybrid,
-      label: "Dub and external (Hybrid)",
+      label: "SpaceMarvel and external (Hybrid)",
       description:
-        "Partners with connected bank accounts are paid directly by Dub. Those linked by tenant ID receive payouts externally through the webhook.",
+        "Partners with connected bank accounts are paid directly by SpaceMarvel. Those linked by tenant ID receive payouts externally through the webhook.",
     },
     {
       value: ProgramPayoutMode.external,
       label: "External only",
       description:
-        "Every payout is processed externally through your platform's webhook integration. Dub does not handle any direct transfers.",
+        "Every payout is processed externally through your platform's webhook integration. SpaceMarvel does not handle any direct transfers.",
     },
   ];
 

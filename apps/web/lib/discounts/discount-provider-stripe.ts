@@ -23,7 +23,7 @@ async function requireInstalledIntegration(
     throw new DiscountProviderError(
       "stripe",
       "INTEGRATION_NOT_AVAILABLE",
-      "STRIPE_CONNECTION_REQUIRED: Your workspace isn't connected to Stripe yet. Please install the Dub Stripe app in settings to create a discount.",
+      "STRIPE_CONNECTION_REQUIRED: Your workspace isn't connected to Stripe yet. Please install the SpaceMarvel Stripe app in settings to create a discount.",
     );
   }
 
@@ -38,7 +38,7 @@ async function requireInstalledIntegration(
     throw new DiscountProviderError(
       "stripe",
       "INTEGRATION_NOT_AVAILABLE",
-      "STRIPE_CONNECTION_REQUIRED: Your workspace isn't connected to Stripe yet. Please install the Dub Stripe app in settings to create a discount.",
+      "STRIPE_CONNECTION_REQUIRED: Your workspace isn't connected to Stripe yet. Please install the SpaceMarvel Stripe app in settings to create a discount.",
     );
   }
 
@@ -126,7 +126,7 @@ function createStripeDiscountProvider() {
     });
 
     const stripeCouponData = dubDiscountToStripeCoupon({
-      name: `Dub Discount (${truncate(group.name, 25)})`,
+      name: `SpaceMarvel Discount (${truncate(group.name, 25)})`,
       amount: data.amount,
       type: data.type,
       maxDuration: data.maxDuration ?? null,

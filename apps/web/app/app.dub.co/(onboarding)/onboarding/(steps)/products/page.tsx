@@ -6,8 +6,8 @@ export default function Products() {
   return (
     <StepPage
       headingTestId={testIds.onboarding.stepProducts}
-      title="What do you want to do with Dub?"
-      description="Choose how you'll use Dub to grow your business"
+      title="What do you want to do with SpaceMarvel?"
+      description="Choose how you'll use SpaceMarvel to grow your business"
       className="max-w-none"
     >
       <ProductSelector />

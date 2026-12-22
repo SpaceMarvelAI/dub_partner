@@ -6,7 +6,7 @@ import {
   REWIND_PERCENTILES,
   REWIND_STEPS,
 } from "@/ui/partners/rewind/constants";
-import { cn, nFormatter, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn, nFormatter } from "@dub/utils";
 import { ImageResponse } from "next/og";
 import * as z from "zod/v4";
 import { loadGoogleFont } from "../load-google-font";
@@ -118,7 +118,7 @@ export const GET = withPartnerProfile(async ({ partner, searchParams }) => {
               tw="text-neutral-900 max-w-[180px] text-3xl leading-8 font-bold"
               style={{ fontFamily: "Inter" }}
             >
-              Dub Partner Rewind &rsquo;25
+              SpaceMarvel Partner Rewind &rsquo;25
             </span>
 
             <img

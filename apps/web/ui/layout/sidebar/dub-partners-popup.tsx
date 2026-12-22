@@ -1,11 +1,11 @@
 "use client";
 
-import { ASSETS_BASE_URL } from "@dub/utils";
 import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { useWorkspaceStore } from "@/lib/swr/use-workspace-store";
 import { X } from "@/ui/shared/icons";
 import { BlurImage, useMediaQuery } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import {
   arrow,
   autoUpdate,
@@ -131,7 +131,7 @@ function DubPartnersPopupInner({
             </button>
           </div>
           <h2 className="text-content-inverted mt-4 text-sm font-semibold">
-            Dub Partners unlocked
+            SpaceMarvel Partners unlocked
           </h2>
           <p className="mt-1.5 text-xs text-neutral-300">
             Kickstart viral product-led growth with powerful, branded partner

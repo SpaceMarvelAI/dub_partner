@@ -42,7 +42,7 @@ export function createSupportTicketTool(options: CreateSupportTicketOptions) {
               ? `(${imageCount} image${imageCount === 1 ? "" : "s"} attached)`
               : "";
           const body = [text, imageNote].filter(Boolean).join(" ");
-          return `${msg.role === "user" ? "User" : "Dub Support"}: ${body}`;
+          return `${msg.role === "user" ? "User" : "SpaceMarvel Support"}: ${body}`;
         })
         .join("\n\n");
 

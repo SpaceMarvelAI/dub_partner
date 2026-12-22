@@ -1,7 +1,5 @@
 import { DubPartnersLogo } from "@/ui/dub-partners-logo";
 import { Program } from "@prisma/client";
-import Link from "next/link";
-import { ProgramLogos } from "./program-logos";
 
 export function SidePanel({
   program,
@@ -34,37 +32,15 @@ export function SidePanel({
             )}
             <p className="text-content-default max-w-[370px] text-pretty text-xl font-medium [&_strong]:font-semibold">
               <strong>{program.name}</strong> uses{" "}
-              <a
-                href="https://dub.co/partners"
-                target="_blank"
-                className="text-neutral-600 decoration-dotted underline-offset-2 transition-colors hover:underline"
-              >
-                <strong>Dub Partners</strong>
-              </a>{" "}
-              to power their affiliate program
+              <strong>SpaceMarvel Partners</strong> to power their affiliate
+              program
             </p>
           </div>
         </div>
       ) : (
-        <>
-          <div className="flex flex-col gap-6 px-4 lg:px-10">
-            <p className="text-content-default max-w-[370px] text-pretty text-xl font-medium">
-              Join thousands of others who have earned over $10,000,000 on Dub
-              partnering with world-class companies.
-            </p>
-            <Link
-              target="_blank"
-              href="https://dub.co/blog/10m-payouts"
-              className="text-content-emphasis flex h-8 w-fit items-center rounded-lg bg-black/5 px-3 text-sm font-medium transition-[transform,background-color] duration-75 hover:bg-black/10 active:scale-[0.98]"
-            >
-              Read more
-            </Link>
-          </div>
-
-          <div className="w-full grow basis-0">
-            <ProgramLogos />
-          </div>
-        </>
+        <p className="text-content-default max-w-[370px] grow text-pretty px-4 text-xl font-medium lg:px-10">
+          Earn by partnering with companies on SpaceMarvel.
+        </p>
       )}
     </div>
   );

@@ -450,7 +450,7 @@ function PlanIncludedProducts({ plan }: { plan: PlanDetails }) {
             className="size-5"
             iconClassName="size-3"
           />
-          <span>Dub Links</span>
+          <span>SpaceMarvel Links</span>
         </Link>
         {plan.limits.payouts > 0 && (
           <Link
@@ -464,7 +464,7 @@ function PlanIncludedProducts({ plan }: { plan: PlanDetails }) {
               className="size-5"
               iconClassName="size-3"
             />
-            <span>Dub Partners</span>
+            <span>SpaceMarvel Partners</span>
           </Link>
         )}
       </div>

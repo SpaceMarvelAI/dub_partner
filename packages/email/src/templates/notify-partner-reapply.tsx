@@ -1,4 +1,9 @@
-import { DUB_WORDMARK, OG_AVATAR_URL, BRAND_PARTNERS_URL } from "@dub/utils";
+import {
+  BRAND_NAME,
+  BRAND_PARTNERS_URL,
+  DUB_WORDMARK,
+  OG_AVATAR_URL,
+} from "@dub/utils";
 import {
   Body,
   Column,
@@ -28,7 +33,7 @@ export default function NotifyPartnerReapply({
       logo: "https://dubassets.com/programs/prog_CYCu7IMAapjkRpTnr8F1azjN/logo_HPEaC8P",
     },
     {
-      name: "Dub",
+      name: "SpaceMarvel",
       slug: "dub",
       logo: "https://dubassets.com/programs/prog_d8pl69xXCv4AoHNT281pHQdo/logo_TMLMTHs",
     },
@@ -55,7 +60,7 @@ export default function NotifyPartnerReapply({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mb-8 mt-6">
-              <Img src={DUB_WORDMARK} width="65" height="32" alt="dub" />
+              <Img src={DUB_WORDMARK} height="32" alt={BRAND_NAME} />
             </Section>
 
             <Heading className="mx-0 p-0 text-lg font-medium text-neutral-800">

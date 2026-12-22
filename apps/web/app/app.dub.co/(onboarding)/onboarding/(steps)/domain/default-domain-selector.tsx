@@ -13,7 +13,7 @@ import {
   type Icon,
   withFillVariant,
 } from "@dub/ui";
-import { capitalize, cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, capitalize, cn } from "@dub/utils";
 import { usePlausible } from "next-plausible";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -39,7 +39,7 @@ export function DefaultDomainSelector() {
           title="Connect a custom domain"
           description={
             product === "links"
-              ? "Already have a domain? Connect it to your Dub workspace."
+              ? "Already have a domain? Connect it to your SpaceMarvel workspace."
               : undefined
           }
           features={

@@ -61,7 +61,7 @@ export async function inviteUser({
   const url = `${process.env.NEXTAUTH_URL}/api/auth/callback/email?${params}`;
 
   return await sendEmail({
-    subject: "You've been invited to join a workspace on Dub",
+    subject: "You've been invited to join a workspace on SpaceMarvel",
     to: email,
     react: WorkspaceInvite({
       email,

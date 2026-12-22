@@ -14,9 +14,7 @@ const schema = z.object({
 // POST /api/admin/abuse-reports/[reportId] – resolve a report
 export const POST = withAdmin(
   async ({ req, params, session }) => {
-    const { action, disableWorkspace, reason } = schema.parse(
-      await req.json(),
-    );
+    const { action, disableWorkspace, reason } = schema.parse(await req.json());
 
     const report = await prisma.abuseReport.findUnique({
       where: { id: params.reportId },
@@ -27,7 +25,7 @@ export const POST = withAdmin(
 
     if (action === "disable_link") {
       if (!report.linkId) {
-        return new Response("Report is not matched to a Dub link", {
+        return new Response("Report is not matched to a SpaceMarvel link", {
           status: 400,
         });
       }

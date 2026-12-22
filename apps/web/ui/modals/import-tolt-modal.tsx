@@ -1,10 +1,10 @@
-import { ASSETS_BASE_URL } from "@dub/utils";
 import { setToltTokenAction } from "@/lib/actions/partners/set-tolt-token";
 import { startToltImportAction } from "@/lib/actions/partners/start-tolt-import";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { ToltProgram } from "@/lib/tolt/types";
 import { X } from "@/ui/shared/icons";
 import { Button, Logo, Modal, useMediaQuery, useRouterStuff } from "@dub/ui";
+import { ASSETS_BASE_URL } from "@dub/utils";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAction } from "next-safe-action/hooks";
@@ -68,7 +68,7 @@ function ImportToltModal({
         <MarkdownDescription className="text-center text-sm text-neutral-500">
           [Migrate your existing Tolt
           program](https://dub.co/help/article/migrating-from-tolt), partners,
-          and historical stats into Dub in just a few clicks.
+          and historical stats into SpaceMarvel in just a few clicks.
         </MarkdownDescription>
       </div>
 

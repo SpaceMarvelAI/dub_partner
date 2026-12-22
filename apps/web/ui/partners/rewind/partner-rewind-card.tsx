@@ -2,7 +2,7 @@
 
 import usePartnerRewind from "@/lib/swr/use-partner-rewind";
 import { Grid, buttonVariants } from "@dub/ui";
-import { cn, ASSETS_BASE_URL } from "@dub/utils";
+import { ASSETS_BASE_URL, cn } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,10 +47,10 @@ export function PartnerRewindCard() {
 
             <div className="flex flex-col">
               <span className="text-content-emphasis line-clamp-1 text-sm font-semibold">
-                Dub Partner Rewind &rsquo;25
+                SpaceMarvel Partner Rewind &rsquo;25
               </span>
               <p className="text-content-subtle line-clamp-2 text-xs">
-                See how you performed this year on Dub Partners!
+                See how you performed this year on SpaceMarvel Partners!
               </p>
             </div>
 
