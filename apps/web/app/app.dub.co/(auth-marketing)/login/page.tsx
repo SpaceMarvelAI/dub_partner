@@ -6,7 +6,13 @@ import {
   getSpaceMarvelLoginRedirect,
 } from "@/ui/auth/spacemarvel-login";
 import { AuthLayout } from "@/ui/layout/auth-layout";
-import { APP_DOMAIN, BRAND_PARTNERS_URL, constructMetadata } from "@dub/utils";
+import {
+  ADMIN_HOSTNAMES,
+  APP_DOMAIN,
+  BRAND_PARTNERS_URL,
+  constructMetadata,
+} from "@dub/utils";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -30,10 +36,14 @@ export default async function LoginPage({
   const params = await searchParams;
   const returnTo = first(params.next) ?? first(params.callbackUrl);
 
+  // The admin console re-exports this page. SSO always returns to NEXTAUTH_URL
+  // and the session cookie is per host, so it can never sign anyone in there.
+  const isAdminHost = ADMIN_HOSTNAMES.has((await headers()).get("host") ?? "");
+
   // Same provider list NextAuth exposes at /api/auth/providers.
-  const spaceMarvelEnabled = authOptions.providers.some(
-    (provider) => provider.id === "spacemarvel",
-  );
+  const spaceMarvelEnabled =
+    !isAdminHost &&
+    authOptions.providers.some((provider) => provider.id === "spacemarvel");
   const spaceMarvelHref = spaceMarvelEnabled
     ? getSpaceMarvelLoginHref({
         returnTo,
