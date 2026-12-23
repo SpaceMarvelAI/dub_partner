@@ -347,3 +347,8 @@ touches one of them, merge that change into our version by hand.
 13 more files are now changed on both sides because Dub links were replaced with this deployment's own
 addresses. **Disposition: ours wins** for the links. They are one-line changes, so take upstream's other
 changes and re-apply the replacement.
+
+## Disposition added with the portal SpaceMarvel login (2026-12-23)
+
+`apps/web/lib/middleware/partners.ts` now sends the portal's login and register pages to SpaceMarvel SSO.
+**Disposition: keep both.** Take upstream's changes and keep that one redirect block and its import.
