@@ -36,13 +36,15 @@ export default async function LoginPage({
   const params = await searchParams;
   const returnTo = first(params.next) ?? first(params.callbackUrl);
 
-  // The admin console re-exports this page. SSO always returns to NEXTAUTH_URL
-  // and the session cookie is per host, so it can never sign anyone in there.
-  const isAdminHost = ADMIN_HOSTNAMES.has((await headers()).get("host") ?? "");
+  // The admin console re-exports this page. Without AUTH_TRUST_HOST, SSO returns
+  // to NEXTAUTH_URL and the per-host session never reaches the admin host.
+  const ssoCannotReturnHere =
+    !process.env.AUTH_TRUST_HOST &&
+    ADMIN_HOSTNAMES.has((await headers()).get("host") ?? "");
 
   // Same provider list NextAuth exposes at /api/auth/providers.
   const spaceMarvelEnabled =
-    !isAdminHost &&
+    !ssoCannotReturnHere &&
     authOptions.providers.some((provider) => provider.id === "spacemarvel");
   const spaceMarvelHref = spaceMarvelEnabled
     ? getSpaceMarvelLoginHref({

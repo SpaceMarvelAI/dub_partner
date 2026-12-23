@@ -68,6 +68,18 @@ it only updates redirect URIs and never re-prints the secret.
 The redirect URI must be exactly `<app origin>/api/auth/callback/spacemarvel` -
 that is NextAuth's callback path for the provider id `spacemarvel`.
 
+## Admin console
+
+The admin host has its own session cookie, so sign-in has to return there.
+
+1. Register `<admin origin>/api/auth/callback/spacemarvel` on the same client,
+   next to the app one. The register command replaces the list, so pass both.
+2. Set `AUTH_TRUST_HOST=true`. NextAuth then builds its URLs from the request
+   host, which the middleware pins to the admin origin or `NEXTAUTH_URL`, never
+   to anything the client sends.
+
+Without `AUTH_TRUST_HOST` the admin login page keeps the normal login form.
+
 ## Environment variables
 
 | Variable                         | Required | Notes                                                                |
