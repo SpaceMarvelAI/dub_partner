@@ -64,7 +64,9 @@ export async function recordClick({
   const ua = userAgent(req);
 
   // only do bot checks for non deep link requests (link clicks/qr code scans)
-  if (trigger !== "deeplink") {
+  // referral_code: sent by our own server with an API key (POST /api/track/referral),
+  // so its "python-requests" user agent is expected, not a bot
+  if (trigger !== "deeplink" && trigger !== "referral_code") {
     const isBot = detectBot(req);
 
     // don't record clicks from bots
