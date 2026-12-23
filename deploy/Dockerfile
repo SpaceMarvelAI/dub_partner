@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1
-
-FROM node:20-slim AS base
+FROM public.ecr.aws/docker/library/node:20-slim AS base
 # Prisma's query engine needs a real OpenSSL + CA trust store to validate the
 # RDS server certificate over TLS — node:20-slim ships neither by default.
 # Without this, every DB call fails with "self-signed certificate in
@@ -75,7 +73,7 @@ RUN pnpm --filter web build
 RUN rm -rf apps/web/.next/cache
 
 # ---- runtime ----
-FROM node:20-slim AS runner
+FROM public.ecr.aws/docker/library/node:20-slim AS runner
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
