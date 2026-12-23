@@ -69,3 +69,28 @@ export function getSpaceMarvelLoginOnlyRedirect({
 
   return getSpaceMarvelLoginHref({ returnTo, currentUrl });
 }
+
+/**
+ * Partner portal variant: its login and register pages, generic or per program,
+ * go to SSO and come back to `next`, the program, or the portal home.
+ */
+export function getSpaceMarvelPortalLoginHref({
+  pathname,
+  next,
+  currentUrl,
+}: {
+  pathname: string;
+  next?: string | null;
+  currentUrl: string | URL;
+}): string | null {
+  const match = pathname.match(/^(?:\/([^/]+))?\/(login|register)$/);
+
+  if (!match) {
+    return null;
+  }
+
+  return getSpaceMarvelLoginHref({
+    returnTo: next || (match[1] ? `/programs/${match[1]}` : "/"),
+    currentUrl,
+  });
+}

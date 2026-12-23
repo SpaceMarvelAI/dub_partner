@@ -1,3 +1,4 @@
+import { getSpaceMarvelPortalLoginHref } from "@/ui/auth/spacemarvel-login";
 import { NextRequest, NextResponse } from "next/server";
 import { getDefaultPartnerId } from "./utils/get-default-partner";
 import { getUserViaToken } from "./utils/get-user-via-token";
@@ -58,6 +59,23 @@ export async function PartnersMiddleware(req: NextRequest) {
         status: 301,
       },
     );
+  }
+
+  // AUTH_TRUST_HOST too: without it SSO would return to the app, not the portal
+  if (
+    !user &&
+    process.env.SPACEMARVEL_LOGIN_ONLY === "true" &&
+    process.env.AUTH_TRUST_HOST
+  ) {
+    const ssoHref = getSpaceMarvelPortalLoginHref({
+      pathname: path,
+      next: searchParamsObj.next,
+      currentUrl: req.url,
+    });
+
+    if (ssoHref) {
+      return NextResponse.redirect(new URL(ssoHref, req.url));
+    }
   }
 
   if (!user && isAuthenticatedPath) {
