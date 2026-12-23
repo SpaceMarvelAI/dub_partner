@@ -35,10 +35,18 @@ export async function GET(req: NextRequest) {
     process.env.NEXTAUTH_URL_INTERNAL ||
     `http://127.0.0.1:${process.env.PORT || (process.env.NODE_ENV === "production" ? 3000 : 8888)}`;
   const incomingCookie = req.headers.get("cookie") ?? "";
+  // so a sign-in started on the admin host comes back to the admin host
+  const host = req.headers.get("x-forwarded-host");
+  const hostHeader: Record<string, string> = host
+    ? { "x-forwarded-host": host }
+    : {};
 
   // 1. Get the CSRF token (and matching cookie) NextAuth requires for sign-in.
   const csrfRes = await fetch(`${baseUrl}/api/auth/csrf`, {
-    headers: incomingCookie ? { cookie: incomingCookie } : undefined,
+    headers: {
+      ...hostHeader,
+      ...(incomingCookie && { cookie: incomingCookie }),
+    },
     cache: "no-store",
   });
 
@@ -55,6 +63,7 @@ export async function GET(req: NextRequest) {
   const signInRes = await fetch(`${baseUrl}/api/auth/signin/spacemarvel`, {
     method: "POST",
     headers: {
+      ...hostHeader,
       "content-type": "application/x-www-form-urlencoded",
       cookie: mergeCookies(incomingCookie, csrfRes.headers),
     },

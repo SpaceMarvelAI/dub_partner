@@ -8,6 +8,7 @@ import {
 } from "@dub/utils";
 import { isAppHostname, PARTNERS_HOSTNAMES } from "@dub/utils/src/constants";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import { getTrustedAuthOrigin } from "./lib/auth/trusted-auth-origin";
 import { AdminMiddleware } from "./lib/middleware/admin";
 import { ApiMiddleware } from "./lib/middleware/api";
 import { AppMiddleware } from "./lib/middleware/app";
@@ -30,10 +31,27 @@ export const config = {
      * 5. Metadata files: favicon.ico, sitemap.xml, robots.txt, manifest.webmanifest
      */
     "/((?!api/|_next/|_proxy/|_brand/|favicon.ico|sitemap.xml|robots.txt|manifest.webmanifest).*)",
+    // only to pin the host NextAuth sees, see getTrustedAuthOrigin
+    "/api/auth/:path*",
   ],
 };
 
 export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
+  if (req.nextUrl.pathname.startsWith("/api/auth/")) {
+    if (!process.env.AUTH_TRUST_HOST) {
+      return NextResponse.next();
+    }
+
+    const origin = getTrustedAuthOrigin(
+      req.headers.get("x-forwarded-host") ?? req.headers.get("host"),
+    );
+    const headers = new Headers(req.headers);
+    headers.set("x-forwarded-host", origin.host);
+    headers.set("x-forwarded-proto", origin.protocol.slice(0, -1));
+
+    return NextResponse.next({ request: { headers } });
+  }
+
   const { domain, path, key, fullKey } = parse(req);
 
   // Axiom logging
