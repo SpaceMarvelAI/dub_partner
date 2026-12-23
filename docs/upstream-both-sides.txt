@@ -224,6 +224,7 @@ apps/web/lib/jobs/handlers/domain-deleted-job.ts
 apps/web/lib/jobs/handlers/welcome-user-job.ts
 apps/web/lib/middleware/app.ts
 apps/web/lib/middleware/link.ts
+apps/web/lib/middleware/partners.ts
 apps/web/lib/middleware/utils/get-default-partner.ts
 apps/web/lib/middleware/workspaces.ts
 apps/web/lib/network/get-program-network-invite-email-defaults.ts

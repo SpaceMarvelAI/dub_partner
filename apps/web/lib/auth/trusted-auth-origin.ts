@@ -1,14 +1,13 @@
 /**
  * With AUTH_TRUST_HOST, NextAuth builds callback URLs and emailed login links
- * from x-forwarded-host, which any client can set. These are the only two
- * origins it may ever see; everything else is the app.
+ * from x-forwarded-host, which any client can set. Only the app, admin and
+ * partner portal origins may ever be seen; anything else is the app.
  */
 export function getTrustedAuthOrigin(requestedHost: string | null): URL {
-  const admin = process.env.NEXT_PUBLIC_ADMIN_DOMAIN;
+  const origin = [
+    process.env.NEXT_PUBLIC_ADMIN_DOMAIN,
+    process.env.NEXT_PUBLIC_PARTNERS_DOMAIN,
+  ].find((domain) => domain && new URL(domain).host === requestedHost);
 
-  if (admin && new URL(admin).host === requestedHost) {
-    return new URL(admin);
-  }
-
-  return new URL(process.env.NEXTAUTH_URL!);
+  return new URL(origin || process.env.NEXTAUTH_URL!);
 }

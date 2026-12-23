@@ -80,6 +80,14 @@ The admin host has its own session cookie, so sign-in has to return there.
 
 Without `AUTH_TRUST_HOST` the admin login page keeps the normal login form.
 
+## Partner portal
+
+With `SPACEMARVEL_LOGIN_ONLY=true` and `AUTH_TRUST_HOST=true`, the portal's
+login and register pages go to SSO too. Register
+`<portal origin>/api/auth/callback/spacemarvel` on the client **before**
+deploying, or affiliates cannot sign in. Every affiliate then needs a SpaceMarvel
+account with the same email as their partner account.
+
 ## Environment variables
 
 | Variable                         | Required | Notes                                                                |

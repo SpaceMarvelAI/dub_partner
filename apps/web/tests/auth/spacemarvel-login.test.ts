@@ -4,6 +4,7 @@ import {
   getSpaceMarvelLoginHref,
   getSpaceMarvelLoginOnlyRedirect,
   getSpaceMarvelLoginRedirect,
+  getSpaceMarvelPortalLoginHref,
 } from "@/ui/auth/spacemarvel-login";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -145,5 +146,26 @@ describe("SpaceMarvelLoginButton", () => {
     expect(
       renderToStaticMarkup(createElement(SpaceMarvelLoginButton, {})),
     ).toBe("");
+  });
+});
+
+describe("getSpaceMarvelPortalLoginHref", () => {
+  const currentUrl = "https://portal.example.com";
+  const href = (pathname: string, next?: string) =>
+    getSpaceMarvelPortalLoginHref({ pathname, next, currentUrl });
+  const to = (path: string) =>
+    `/api/auth/sso/oidc/login?return_to=${encodeURIComponent(path)}`;
+
+  it("sends login and register pages to SSO", () => {
+    expect(href("/login")).toBe(to("/"));
+    expect(href("/register")).toBe(to("/"));
+    expect(href("/acme/register")).toBe(to("/programs/acme"));
+    expect(href("/login", "/payouts")).toBe(to("/payouts"));
+  });
+
+  it("leaves other pages alone", () => {
+    expect(href("/acme")).toBeNull();
+    expect(href("/acme/apply")).toBeNull();
+    expect(href("/programs/acme/invite")).toBeNull();
   });
 });
