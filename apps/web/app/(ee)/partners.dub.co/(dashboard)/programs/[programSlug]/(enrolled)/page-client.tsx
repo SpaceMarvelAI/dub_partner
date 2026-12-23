@@ -133,6 +133,25 @@ export function PartnerProgramOverviewPageClient() {
           )}
         </AnimatePresence>
       )}
+      {programEnrollment.referralCode && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 p-5">
+          <div>
+            <h2 className="text-base font-semibold text-neutral-900">
+              Your referral code
+            </h2>
+            <p className="text-sm text-neutral-500">
+              People can enter this code when they buy a plan.
+            </p>
+          </div>
+          <CopyText
+            value={programEnrollment.referralCode}
+            successMessage="Copied referral code to clipboard!"
+            className="font-mono text-lg font-semibold text-neutral-900"
+          >
+            {programEnrollment.referralCode}
+          </CopyText>
+        </div>
+      )}
       <ProgramOverviewContext.Provider
         value={{
           start: start ? startOfDay(new Date(start)) : undefined,

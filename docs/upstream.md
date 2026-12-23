@@ -352,3 +352,11 @@ changes and re-apply the replacement.
 
 `apps/web/lib/middleware/partners.ts` now sends the portal's login and register pages to SpaceMarvel SSO.
 **Disposition: keep both.** Take upstream's changes and keep that one redirect block and its import.
+
+## Disposition added with referral code sales (2026-12-23)
+
+- `apps/web/lib/tinybird/record-click.ts` skips the bot filter for `trigger: "referral_code"`.
+- `apps/web/lib/api/conversions/track-sale.ts` takes an optional `commissionDescription` (the plan bought).
+- `apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/page-client.tsx` shows the partner's referral code.
+
+**Disposition: keep both.** Take upstream's changes and keep these additions.

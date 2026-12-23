@@ -1,6 +1,9 @@
 "use client";
 
-import { formatCommissionDescriptionTooltip } from "@/lib/commissions/format-commission-description-tooltip";
+import {
+  formatCommissionDescriptionTooltip,
+  getCommissionDescriptionText,
+} from "@/lib/commissions/format-commission-description-tooltip";
 import usePartnerEarningsCount from "@/lib/swr/use-partner-earnings-count";
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import useProgramEnrollment from "@/lib/swr/use-program-enrollment";
@@ -214,6 +217,20 @@ export function EarningsTablePartner({ limit }: { limit?: number }) {
               },
             },
           ]),
+      // plan bought, sent with referral code sales
+      ...(earnings?.some((e) => e.type === CommissionType.sale && e.description)
+        ? [
+            {
+              id: "details",
+              header: "Details",
+              cell: ({ row }) =>
+                row.original.type === CommissionType.sale &&
+                row.original.description
+                  ? getCommissionDescriptionText(row.original.description)
+                  : "-",
+            },
+          ]
+        : []),
       {
         id: "earnings",
         header: "Earnings",

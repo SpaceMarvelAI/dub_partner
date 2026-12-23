@@ -5,8 +5,8 @@ import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordClick } from "@/lib/tinybird";
-import { COMMISSION_ELIGIBLE_ENROLLMENT_STATUSES } from "@/lib/zod/schemas/partners";
 import { trackLeadRequestSchema } from "@/lib/zod/schemas/leads";
+import { COMMISSION_ELIGIBLE_ENROLLMENT_STATUSES } from "@/lib/zod/schemas/partners";
 import { trackSaleRequestSchema } from "@/lib/zod/schemas/sales";
 import { nanoid } from "@dub/utils";
 import { NextResponse } from "next/server";
@@ -25,6 +25,45 @@ const trackReferralSchema = z.object({
       "Which conversion event to record for this redemption. `click` just attributes the referral without a lead/sale.",
     ),
 });
+
+const findReferrer = ({
+  referralCode,
+  workspaceId,
+}: {
+  referralCode: string;
+  workspaceId: string;
+}) =>
+  prisma.programEnrollment.findFirst({
+    where: {
+      referralCode,
+      program: { workspaceId },
+      status: { in: COMMISSION_ELIGIBLE_ENROLLMENT_STATUSES },
+    },
+    include: {
+      links: {
+        orderBy: { createdAt: "asc" },
+        take: 1,
+      },
+    },
+  });
+
+const planOptions = {
+  requiredPlan: ["business", "advanced", "enterprise"],
+  requiredRoles: ["owner", "member"],
+} satisfies Parameters<typeof withWorkspace>[1];
+
+// GET /api/track/referral?referralCode=... – check a code before checkout,
+// without recording anything.
+export const GET = withWorkspace(async ({ searchParams, workspace }) => {
+  const { referralCode } = trackReferralSchema.parse(searchParams);
+
+  const programEnrollment = await findReferrer({
+    referralCode,
+    workspaceId: workspace.id,
+  });
+
+  return NextResponse.json({ valid: !!programEnrollment?.links.length });
+}, planOptions);
 
 // POST /api/track/referral – Attribute a click, lead, or sale to a partner by
 // their bare referral code (e.g. entered in your own app), without requiring
@@ -50,88 +89,75 @@ const trackReferralSchema = z.object({
 // creates a Commission, which the SpaceMarvel team reviews and pays out
 // manually from Program > Commissions in this app. This endpoint does not
 // move any money itself.
-export const POST = withWorkspace(
-  async ({ req, workspace }) => {
-    const body = await parseRequestBody(req);
-    const { referralCode, event } = trackReferralSchema.parse(body);
+export const POST = withWorkspace(async ({ req, workspace }) => {
+  const body = await parseRequestBody(req);
+  const { referralCode, event } = trackReferralSchema.parse(body);
 
-    const programEnrollment = await prisma.programEnrollment.findFirst({
-      where: {
-        referralCode,
-        program: { workspaceId: workspace.id },
-        status: { in: COMMISSION_ELIGIBLE_ENROLLMENT_STATUSES },
-      },
-      include: {
-        links: {
-          orderBy: { createdAt: "asc" },
-          take: 1,
-        },
-      },
+  const programEnrollment = await findReferrer({
+    referralCode,
+    workspaceId: workspace.id,
+  });
+
+  const link = programEnrollment?.links[0];
+
+  if (!programEnrollment || !link) {
+    throw new DubApiError({
+      code: "not_found",
+      message: `No partner found for referralCode '${referralCode}'.`,
     });
+  }
 
-    const link = programEnrollment?.links[0];
+  // Synthesize a click against the partner's link so the existing
+  // lead/sale attribution pipeline (clickId-based) can be reused as-is.
+  const clickId = nanoid(16);
 
-    if (!programEnrollment || !link) {
-      throw new DubApiError({
-        code: "not_found",
-        message: `No partner found for referralCode '${referralCode}'.`,
-      });
-    }
+  await recordClick({
+    req,
+    clickId,
+    workspaceId: workspace.id,
+    linkId: link.id,
+    domain: link.domain,
+    key: link.key,
+    url: link.url,
+    programId: programEnrollment.programId,
+    partnerId: programEnrollment.partnerId,
+    skipRatelimit: true,
+    trigger: "referral_code",
+    shouldCacheClickId: true,
+  });
 
-    // Synthesize a click against the partner's link so the existing
-    // lead/sale attribution pipeline (clickId-based) can be reused as-is.
-    const clickId = nanoid(16);
-
-    await recordClick({
-      req,
+  if (event === "click") {
+    return NextResponse.json({
       clickId,
-      workspaceId: workspace.id,
-      linkId: link.id,
-      domain: link.domain,
-      key: link.key,
-      url: link.url,
-      programId: programEnrollment.programId,
       partnerId: programEnrollment.partnerId,
-      skipRatelimit: true,
-      trigger: "referral_code",
-      shouldCacheClickId: true,
     });
+  }
 
-    if (event === "click") {
-      return NextResponse.json({
-        clickId,
-        partnerId: programEnrollment.partnerId,
-      });
-    }
-
-    if (event === "lead") {
-      const leadFields = trackLeadRequestSchema
-        .omit({ clickId: true })
-        .parse(body);
-
-      const response = await trackLead({
-        ...leadFields,
-        clickId,
-        workspace,
-      });
-
-      return NextResponse.json(response);
-    }
-
-    const saleFields = trackSaleRequestSchema
+  if (event === "lead") {
+    const leadFields = trackLeadRequestSchema
       .omit({ clickId: true })
       .parse(body);
 
-    const response = await trackSale({
-      ...saleFields,
+    const response = await trackLead({
+      ...leadFields,
       clickId,
       workspace,
     });
 
     return NextResponse.json(response);
-  },
-  {
-    requiredPlan: ["business", "advanced", "enterprise"],
-    requiredRoles: ["owner", "member"],
-  },
-);
+  }
+
+  const saleFields = trackSaleRequestSchema.omit({ clickId: true }).parse(body);
+
+  const response = await trackSale({
+    ...saleFields,
+    clickId,
+    workspace,
+    // shown on the commission, so the partner sees which plan was bought
+    ...(saleFields.eventName !== "Purchase" && {
+      commissionDescription: saleFields.eventName,
+    }),
+  });
+
+  return NextResponse.json(response);
+}, planOptions);

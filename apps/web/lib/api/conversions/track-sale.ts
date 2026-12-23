@@ -37,6 +37,7 @@ import { executeWorkflows } from "../workflows/execute-workflows";
 type TrackSaleParams = z.input<typeof trackSaleRequestSchema> & {
   workspace: Pick<WorkspaceProps, "id" | "stripeConnectId" | "webhookEnabled">;
   source?: CustomerSource; // default is "tracked"
+  commissionDescription?: string;
 };
 
 export const trackSale = async ({
@@ -54,6 +55,7 @@ export const trackSale = async ({
   metadata,
   workspace,
   source = "tracked",
+  commissionDescription,
 }: TrackSaleParams) => {
   let existingCustomer: Customer | null = null;
   let newCustomer: Customer | null = null;
@@ -347,6 +349,7 @@ export const trackSale = async ({
       leadEventData,
       customer,
       source,
+      commissionDescription,
     }),
   ]);
 
@@ -471,6 +474,7 @@ const _trackSale = async ({
   leadEventData,
   customer,
   source,
+  commissionDescription,
 }: Omit<TrackSaleParams, "customerExternalId"> & {
   leadEventData: LeadEventTB | null;
   customer: Customer;
@@ -577,6 +581,9 @@ const _trackSale = async ({
           quantity: 1,
           invoiceId,
           currency,
+          ...(commissionDescription && {
+            description: commissionDescription,
+          }),
           ...(metadata != null && { metadata }),
           context: {
             customer: {
