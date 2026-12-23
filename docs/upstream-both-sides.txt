@@ -61,6 +61,7 @@ apps/web/app/(ee)/partners.dub.co/(dashboard)/payouts/partner-payout-details-she
 apps/web/app/(ee)/partners.dub.co/(dashboard)/profile/network-approval-guide.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/profile/profile-details-form.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/earnings/earnings-table.tsx
+apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/page-client.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/page.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/share-earnings-modal.tsx
 apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/apply/program-sidebar.tsx
@@ -187,6 +188,7 @@ apps/web/lib/ai/generate-lander.ts
 apps/web/lib/ai/generate-partner-network-invite-email.ts
 apps/web/lib/ai/generate-reward.ts
 apps/web/lib/api/commissions/create-manual-commissions.ts
+apps/web/lib/api/conversions/track-sale.ts
 apps/web/lib/api/domains/configure-vercel-nameservers.ts
 apps/web/lib/api/fraud/constants.ts
 apps/web/lib/api/groups/get-groups.ts
@@ -238,6 +240,7 @@ apps/web/lib/stripe/fund-financial-account.ts
 apps/web/lib/stripe/index.ts
 apps/web/lib/swr/use-partner-group-default-links.ts
 apps/web/lib/tapfiliate/schemas.ts
+apps/web/lib/tinybird/record-click.ts
 apps/web/lib/tolt/import-commissions.ts
 apps/web/lib/tremendous/send-tremendous-payouts.ts
 apps/web/lib/types.ts
