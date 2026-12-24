@@ -24,6 +24,12 @@ const trackReferralSchema = z.object({
     .describe(
       "Which conversion event to record for this redemption. `click` just attributes the referral without a lead/sale.",
     ),
+  customerCountry: z
+    .string()
+    .length(2)
+    .toUpperCase()
+    .optional()
+    .describe("The buyer's two-letter country code."),
 });
 
 const findReferrer = ({
@@ -91,7 +97,8 @@ export const GET = withWorkspace(async ({ searchParams, workspace }) => {
 // move any money itself.
 export const POST = withWorkspace(async ({ req, workspace }) => {
   const body = await parseRequestBody(req);
-  const { referralCode, event } = trackReferralSchema.parse(body);
+  const { referralCode, event, customerCountry } =
+    trackReferralSchema.parse(body);
 
   const programEnrollment = await findReferrer({
     referralCode,
@@ -123,6 +130,8 @@ export const POST = withWorkspace(async ({ req, workspace }) => {
     partnerId: programEnrollment.partnerId,
     skipRatelimit: true,
     trigger: "referral_code",
+    // this request comes from the merchant's server, so it can't be geolocated
+    country: customerCountry,
     shouldCacheClickId: true,
   });
 

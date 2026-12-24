@@ -34,6 +34,7 @@ export async function recordClick({
   referrer,
   trigger = "link",
   shouldCacheClickId,
+  country,
 }: {
   req: Request;
   clickId?: string;
@@ -49,6 +50,7 @@ export async function recordClick({
   referrer?: string;
   trigger?: string;
   shouldCacheClickId?: boolean;
+  country?: string;
 }) {
   if (!clickId) {
     return null;
@@ -138,7 +140,7 @@ export async function recordClick({
       // only record IP if it's a valid IP and not from a EU country
       typeof ip === "string" && ip.trim().length > 0 && !isEuCountry ? ip : "",
     continent: continent || "",
-    country: geo.country || "Unknown",
+    country: country || geo.country || "Unknown",
     region: region || "Unknown",
     city: geo.city || "Unknown",
     latitude: geo.latitude || "Unknown",
