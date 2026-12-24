@@ -100,6 +100,7 @@ apps/web/app/app.dub.co/(auth-marketing)/register/page-client.tsx
 apps/web/app/app.dub.co/(auth-marketing)/side-panel.tsx
 apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/analytics/layout.tsx
 apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/auth.tsx
+apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/commissions/commissions-table.tsx
 apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/commissions/create-commission-sheet.tsx
 apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/commissions/page.tsx
 apps/web/app/app.dub.co/(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/group-header.tsx
@@ -195,6 +196,7 @@ apps/web/lib/api/groups/get-groups.ts
 apps/web/lib/api/links/process-link.ts
 apps/web/lib/api/network/calculate-partner-ranking.ts
 apps/web/lib/api/network/partner-network-listing-where.ts
+apps/web/lib/api/partner-profile/get-earnings-for-partner.ts
 apps/web/lib/api/partner-profile/get-partner-for-program.ts
 apps/web/lib/api/partners/create-and-enroll-partner.ts
 apps/web/lib/api/partners/get-group-rewards-and-bounties.ts
@@ -252,6 +254,7 @@ apps/web/lib/zod/schemas/groups.ts
 apps/web/lib/zod/schemas/invoices.ts
 apps/web/lib/zod/schemas/leads.ts
 apps/web/lib/zod/schemas/partner-network.ts
+apps/web/lib/zod/schemas/partner-profile.ts
 apps/web/lib/zod/schemas/partners.ts
 apps/web/lib/zod/schemas/payouts.ts
 apps/web/lib/zod/schemas/programs.ts
