@@ -17,8 +17,9 @@ vi.mock("@/lib/upstash/redis-streams/workspace-click-events", () => ({
 }));
 
 // the SpaceMarvel dashboard reports sales with Python's `requests`
-const click = (trigger: string) =>
+const click = (trigger: string, country?: string) =>
   recordClick({
+    country,
     req: new Request("https://partners.example/api/track/referral", {
       method: "POST",
       headers: { "user-agent": "python-requests/2.32.3" },
@@ -42,5 +43,10 @@ describe("recordClick bot filter", () => {
     set.mockClear();
     await click("link");
     expect(set).not.toHaveBeenCalled();
+  });
+
+  it("uses the buyer's country over the server's", async () => {
+    const data = await click("referral_code", "IN");
+    expect(data?.country).toBe("IN");
   });
 });
