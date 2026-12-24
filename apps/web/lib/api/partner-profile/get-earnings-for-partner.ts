@@ -1,4 +1,5 @@
 import { getStartEndDates } from "@/lib/analytics/utils/get-start-end-dates";
+import { PaidIn } from "@/lib/commissions/paid-in";
 import { generateRandomName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
 import {
@@ -124,6 +125,7 @@ export async function getEarningsForPartner(
 
       return {
         ...e,
+        paidIn: (e.metadata as { paidIn?: PaidIn } | null)?.paidIn,
         customer: e.customer
           ? {
               ...e.customer,
