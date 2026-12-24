@@ -3,6 +3,7 @@ import { isFirstConversion } from "@/lib/analytics/is-first-conversion";
 import { getOrCreateCustomer } from "@/lib/api/customers/get-or-create-customer";
 import { DubApiError } from "@/lib/api/errors";
 import { includeTags } from "@/lib/api/links/include-tags";
+import { withPaidIn } from "@/lib/commissions/paid-in";
 import { queueGoogleAdsConversionUpload } from "@/lib/integrations/google-ads/upload-conversion";
 import { generateRandomName } from "@/lib/names";
 import { queuePartnerCommissionCreation } from "@/lib/partners/queue-partner-commission-creation";
@@ -497,6 +498,7 @@ const _trackSale = async ({
 
   // if currency is not USD, convert it to USD based on the current FX rate
   // TODO: allow custom "defaultCurrency" on workspace table in the future
+  const paid = { currency, amount };
   if (currency !== "usd") {
     const { currency: convertedCurrency, amount: convertedAmount } =
       await convertCurrency({
@@ -584,7 +586,7 @@ const _trackSale = async ({
           ...(commissionDescription && {
             description: commissionDescription,
           }),
-          ...(metadata != null && { metadata }),
+          metadata: withPaidIn(metadata, paid, amount),
           context: {
             customer: {
               country: customer.country,

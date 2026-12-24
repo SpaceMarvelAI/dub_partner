@@ -34,6 +34,7 @@ export const PartnerEarningsSchema = CommissionSchema.omit({
   invoiceId: true,
   metadata: true,
 }).extend({
+  paidIn: z.object({ currency: z.string(), rate: z.number() }).nullish(),
   customer: z
     .object({
       id: z.string(),

@@ -360,3 +360,10 @@ changes and re-apply the replacement.
 - `apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/(enrolled)/page-client.tsx` shows the partner's referral code.
 
 **Disposition: keep both.** Take upstream's changes and keep these additions.
+
+## Disposition added with rupee display (2026-12-24)
+
+Rupee sales are shown in rupees. `track-sale.ts` keeps the paid currency on the commission's metadata;
+`partner-profile.ts`, `get-earnings-for-partner.ts`, the partner `earnings-table.tsx` and the program
+`commissions-table.tsx` show it.
+**Disposition: keep both.** Take upstream's changes and keep the `paidIn` lines.

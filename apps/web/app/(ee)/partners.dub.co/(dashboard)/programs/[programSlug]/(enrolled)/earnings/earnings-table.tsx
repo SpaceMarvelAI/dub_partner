@@ -4,6 +4,7 @@ import {
   formatCommissionDescriptionTooltip,
   getCommissionDescriptionText,
 } from "@/lib/commissions/format-commission-description-tooltip";
+import { formatAsPaid } from "@/lib/commissions/paid-in";
 import usePartnerEarningsCount from "@/lib/swr/use-partner-earnings-count";
 import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import useProgramEnrollment from "@/lib/swr/use-program-enrollment";
@@ -30,7 +31,6 @@ import {
   BRAND_PARTNERS_URL,
   cn,
   COUNTRIES,
-  currencyFormatter,
   fetcher,
   formatDateTimeSmart,
   getApexDomain,
@@ -186,7 +186,7 @@ export function EarningsTablePartner({ limit }: { limit?: number }) {
               accessorKey: "amount",
               cell: ({ row }) =>
                 row.original.amount
-                  ? currencyFormatter(row.original.amount)
+                  ? formatAsPaid(row.original.amount, row.original.paidIn)
                   : "-",
             },
           ]
@@ -238,7 +238,7 @@ export function EarningsTablePartner({ limit }: { limit?: number }) {
         cell: ({ row }) => {
           const commission = row.original;
 
-          const earnings = currencyFormatter(commission.earnings);
+          const earnings = formatAsPaid(commission.earnings, commission.paidIn);
 
           if (commission.description) {
             return (

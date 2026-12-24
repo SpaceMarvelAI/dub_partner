@@ -1,11 +1,12 @@
 "use client";
 
+import { formatCommissionDescriptionTooltip } from "@/lib/commissions/format-commission-description-tooltip";
+import { formatAsPaid } from "@/lib/commissions/paid-in";
 import useCommissionsCount from "@/lib/swr/use-commissions-count";
 import useGroups from "@/lib/swr/use-groups";
 import useProgram from "@/lib/swr/use-program";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { CommissionResponse } from "@/lib/types";
-import { formatCommissionDescriptionTooltip } from "@/lib/commissions/format-commission-description-tooltip";
 import { CustomerRowItem } from "@/ui/customers/customer-row-item";
 import { useBulkEditCommissionsModal } from "@/ui/partners/bulk-edit-commissions-modal";
 import { CommissionRowMenu } from "@/ui/partners/commission-row-menu";
@@ -33,12 +34,7 @@ import {
   useTable,
 } from "@dub/ui";
 import { MoneyBill2, Pen2 } from "@dub/ui/icons";
-import {
-  cn,
-  currencyFormatter,
-  fetcher,
-  formatDateTimeSmart,
-} from "@dub/utils";
+import { cn, fetcher, formatDateTimeSmart } from "@dub/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
@@ -226,7 +222,9 @@ export function CommissionsTable() {
           id: "amount",
           header: "Sale Amount",
           accessorFn: (d) =>
-            d.type === "sale" ? currencyFormatter(d.amount) : "-",
+            d.type === "sale"
+              ? formatAsPaid(d.amount, d.metadata?.paidIn)
+              : "-",
         },
         {
           id: "commission",
@@ -234,7 +232,10 @@ export function CommissionsTable() {
           cell: ({ row }) => {
             const commission = row.original;
 
-            const earnings = currencyFormatter(commission.earnings);
+            const earnings = formatAsPaid(
+              commission.earnings,
+              commission.metadata?.paidIn,
+            );
 
             if (commission.description) {
               return (
