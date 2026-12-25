@@ -41,7 +41,7 @@ export interface SpaceMarvelProfile {
   // Plan / subscription workspace claims come from the same userinfo response.
   plan?: unknown;
   plan_type?: unknown;
-  org_plan?: unknown;
+  subscription_workspace_plan?: unknown;
   user_plan?: unknown;
   business_plan_lapsed?: unknown;
   subscription_workspace_id?: unknown;

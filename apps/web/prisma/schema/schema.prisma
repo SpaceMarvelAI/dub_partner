@@ -45,7 +45,7 @@ model User {
   // SpaceMarvel dashboard billing (Dodo) mirror - never put in the session
   spacemarvelPlan                    String?
   spacemarvelPlanType                String?
-  spacemarvelOrgPlan                 String?
+  spacemarvelSubscriptionWorkspacePlan String?
   spacemarvelUserPlan                String?
   spacemarvelPlanLapsed              Boolean   @default(false)
   spacemarvelSubscriptionWorkspaceId String?
