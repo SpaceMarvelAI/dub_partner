@@ -324,8 +324,8 @@ export async function syncSpaceMarvelPlanClaims(
     const planType = textClaim(claims.plan_type);
     if (planType) data.spacemarvelPlanType = planType;
 
-    const orgPlan = textClaim(claims.org_plan);
-    if (orgPlan) data.spacemarvelOrgPlan = orgPlan;
+    const subscriptionWorkspacePlan = textClaim(claims.subscription_workspace_plan);
+    if (subscriptionWorkspacePlan) data.spacemarvelSubscriptionWorkspacePlan = subscriptionWorkspacePlan;
 
     const userPlan = textClaim(claims.user_plan);
     if (userPlan) data.spacemarvelUserPlan = userPlan;
@@ -395,7 +395,7 @@ export async function syncMappedWorkspacePlan(
   }
 
   const dashboardPlan = (
-    textClaim(claims.org_plan) ?? textClaim(claims.plan)
+    textClaim(claims.subscription_workspace_plan) ?? textClaim(claims.plan)
   )?.toLowerCase();
   const mappedPlan = dashboardPlan ? planMap[dashboardPlan] : undefined;
   const lapsed =

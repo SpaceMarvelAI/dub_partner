@@ -418,7 +418,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
     await profile.syncSpaceMarvelPlanClaims("u1", {
       plan: "business",
       plan_type: "business",
-      org_plan: "business",
+      subscription_workspace_plan: "business",
       user_plan: "pro",
       business_plan_lapsed: true,
       subscription_workspace_id: "ws-1",
@@ -429,7 +429,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
       data: expect.objectContaining({
         spacemarvelPlan: "business",
         spacemarvelPlanType: "business",
-        spacemarvelOrgPlan: "business",
+        spacemarvelSubscriptionWorkspacePlan: "business",
         spacemarvelUserPlan: "pro",
         spacemarvelPlanLapsed: true,
         spacemarvelSubscriptionWorkspaceId: "ws-1",
@@ -447,7 +447,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
 
     const data = prisma.user.update.mock.calls[0][0].data;
     expect(data).toMatchObject({ spacemarvelPlan: "pro" });
-    expect(data).not.toHaveProperty("spacemarvelOrgPlan");
+    expect(data).not.toHaveProperty("spacemarvelSubscriptionWorkspacePlan");
     expect(data).not.toHaveProperty("spacemarvelPlanLapsed");
   });
 
@@ -473,7 +473,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
     prisma.project.updateMany.mockResolvedValue({ count: 2 });
 
     await profile.syncSpaceMarvelPlanClaims("u1", {
-      org_plan: "business",
+      subscription_workspace_plan: "business",
       business_plan_lapsed: true,
       subscription_workspace_id: "team-1",
       role: "Owner",
@@ -507,7 +507,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
     prisma.project.updateMany.mockResolvedValue({ count: 1 });
 
     await profile.syncSpaceMarvelPlanClaims("u1", {
-      org_plan: "free",
+      subscription_workspace_plan: "free",
       business_plan_lapsed: true,
       subscription_workspace_id: "team-1",
       role: "owner",
@@ -529,7 +529,7 @@ describe("syncSpaceMarvelPlanClaims", () => {
     prisma.user.update.mockResolvedValue({});
 
     await profile.syncSpaceMarvelPlanClaims("u1", {
-      org_plan: "business",
+      subscription_workspace_plan: "business",
       subscription_workspace_id: "team-1",
       role: "Member",
     } as never);
@@ -544,13 +544,13 @@ describe("syncSpaceMarvelPlanClaims", () => {
     prisma.user.update.mockResolvedValue({});
 
     await profile.syncSpaceMarvelPlanClaims("u1", {
-      org_plan: "business",
+      subscription_workspace_plan: "business",
       role: "Owner",
     } as never);
     await profile.syncSpaceMarvelPlanClaims(
       "u1",
       {
-        org_plan: "business",
+        subscription_workspace_plan: "business",
         subscription_workspace_id: "team-1",
         role: "Owner",
       } as never,
