@@ -4,7 +4,7 @@ import usePartnerProfile from "@/lib/swr/use-partner-profile";
 import useRefreshSession from "@/lib/swr/use-refresh-session";
 import LayoutLoader from "@/ui/layout/layout-loader";
 import { BRAND_PARTNERS_URL } from "@dub/utils";
-import { redirect, useSearchParams } from "next/navigation";
+import { redirect, usePathname, useSearchParams } from "next/navigation";
 import { ReactNode, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -21,7 +21,9 @@ const ERROR_CODES = {
 
 export function PartnerProfileAuth({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
-  const { loading: sessionLoading } = useRefreshSession("defaultPartnerId");
+  const pathname = usePathname();
+  const { loading: sessionLoading, missing: noPartner } =
+    useRefreshSession("defaultPartnerId");
   const { partner, error } = usePartnerProfile();
 
   useEffect(() => {
@@ -31,6 +33,11 @@ export function PartnerProfileAuth({ children }: { children: ReactNode }) {
       toast.error(ERROR_CODES[error] || error);
     }
   }, [searchParams]);
+
+  // signed in but no partner profile yet, e.g. a new invitee
+  if (noPartner) {
+    redirect(`/onboarding?next=${encodeURIComponent(pathname)}`);
+  }
 
   const loading = sessionLoading || (!partner && !error);
 

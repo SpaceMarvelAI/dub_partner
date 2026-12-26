@@ -26,6 +26,20 @@ export default async function ProgramInvitePage(props: {
   const { user } = await getSession();
   if (!user) redirect(`/login?next=/programs/${programSlug}/invite`);
 
+  // the session token can lag behind the database right after onboarding
+  const partnerId =
+    user.defaultPartnerId ||
+    (
+      await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { defaultPartnerId: true },
+      })
+    )?.defaultPartnerId;
+
+  if (!partnerId) {
+    redirect(`/onboarding?next=/programs/${programSlug}/invite`);
+  }
+
   const program = await prisma.program.findUnique({
     where: {
       slug: programSlug,
@@ -33,7 +47,7 @@ export default async function ProgramInvitePage(props: {
     include: {
       partners: {
         where: {
-          partnerId: user.defaultPartnerId,
+          partnerId,
         },
         include: {
           partnerGroup: true,
