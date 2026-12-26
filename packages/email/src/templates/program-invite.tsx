@@ -4,7 +4,6 @@ import {
   BRAND_PARTNERS_URL,
   BRAND_SITE_URL,
   DUB_WORDMARK,
-  getPrettyUrl,
 } from "@dub/utils";
 import {
   Body,
@@ -233,14 +232,6 @@ export default function ProgramInvite({
                       <Text className="my-0 text-base font-semibold leading-5 text-black">
                         {program.name}
                       </Text>
-                      {program.website && (
-                        <Link
-                          href={program.website}
-                          className="mt-0 block text-xs font-medium leading-4 text-neutral-500 underline"
-                        >
-                          {getPrettyUrl(program.website)}
-                        </Link>
-                      )}
                     </Column>
                   </Row>
                 </Section>
