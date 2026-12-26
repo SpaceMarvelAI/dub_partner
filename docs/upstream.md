@@ -367,3 +367,9 @@ Rupee sales are shown in rupees. `track-sale.ts` keeps the paid currency on the 
 `partner-profile.ts`, `get-earnings-for-partner.ts`, the partner `earnings-table.tsx` and the program
 `commissions-table.tsx` show it.
 **Disposition: keep both.** Take upstream's changes and keep the `paidIn` lines.
+
+## Disposition added with invitee onboarding fix (2026-12-26)
+
+An invitee with no partner profile looped on session refresh. `use-refresh-session.ts` now refreshes once and
+reports `missing`; `auth.tsx` and the program `invite/page.tsx` send that person to onboarding.
+**Disposition: keep both.** Take upstream's changes and keep the once-only refresh and onboarding redirects.

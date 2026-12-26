@@ -449,3 +449,5 @@ packages/utils/src/constants/index.ts
 packages/utils/src/constants/main.ts
 packages/utils/src/functions/construct-metadata.ts
 pnpm-lock.yaml
+apps/web/app/(ee)/partners.dub.co/(dashboard)/programs/[programSlug]/invite/page.tsx
+apps/web/lib/swr/use-refresh-session.ts
