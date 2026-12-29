@@ -4,7 +4,14 @@
 model SpaceMarvelSession {
   sid       String   @id
   userId    String
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) // the device's latest sign-in
+
+  // This device's own Dashboard tokens, named as on Account. Logging out revokes only these.
+  access_token  String? @db.Text
+  refresh_token String? @db.Text
+  expires_at    Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

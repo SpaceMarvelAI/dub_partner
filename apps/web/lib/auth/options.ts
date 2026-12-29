@@ -50,7 +50,7 @@ import {
   recordSpaceMarvelSession,
 } from "./spacemarvel-sessions";
 import {
-  revokeSpaceMarvelTokens,
+  dropAccountTokenCopy,
   updateSpaceMarvelAccountTokens,
 } from "./spacemarvel-tokens";
 import { SSO_LOGIN_PROGRAMS } from "./sso-login-programs";
@@ -611,9 +611,24 @@ export const authOptions: NextAuthOptions = {
       let syncedProfile: SyncedProfileFields = {};
 
       if (account?.provider === "spacemarvel") {
-        // The adapter only stores tokens when an account is first linked, so
-        // persist the dashboard tokens again on every SpaceMarvel sign-in.
-        if (account.providerAccountId) {
+        const sid = (profile as Record<string, unknown> | null | undefined)
+          ?.sid;
+
+        if (token.sub && typeof sid === "string" && sid) {
+          // Allow-list this device by the dashboard's session id, so the dashboard's
+          // back-channel logout can end this dub session (ChatPlatform's ActiveSession),
+          // and keep this login's tokens with it.
+          token.spacemarvelSid = sid;
+          await recordSpaceMarvelSession(sid, token.sub, account);
+          if (account.providerAccountId && account.access_token) {
+            await dropAccountTokenCopy(
+              account.providerAccountId,
+              account.access_token,
+            );
+          }
+        } else if (account.providerAccountId) {
+          // No device id: the tokens live on the Account row. The adapter only stores them
+          // when an account is first linked, so persist them again on every sign-in.
           await updateSpaceMarvelAccountTokens({
             providerAccountId: account.providerAccountId,
             access_token: account.access_token,
@@ -635,15 +650,6 @@ export const authOptions: NextAuthOptions = {
           const claims = { ...(profile ?? {}), ...(userinfo ?? {}) };
           syncedProfile = await syncSpaceMarvelUserProfile(token.sub, claims);
           await syncSpaceMarvelPlanClaims(token.sub, claims);
-
-          // Allow-list this device by the dashboard's session id, so the dashboard's
-          // back-channel logout can end this dub session (ChatPlatform's ActiveSession).
-          const sid = (profile as Record<string, unknown> | null | undefined)
-            ?.sid;
-          if (typeof sid === "string" && sid) {
-            token.spacemarvelSid = sid;
-            await recordSpaceMarvelSession(sid, token.sub);
-          }
         }
       }
 
@@ -792,14 +798,13 @@ export const authOptions: NextAuthOptions = {
       }
     },
     async signOut(message) {
-      // Best-effort revocation of this user's SpaceMarvel dashboard tokens.
-      // revokeSpaceMarvelTokens never throws and is a no-op for non-SSO users.
+      // Best-effort: logoutSpaceMarvelDevice never throws and is a no-op for non-SSO users.
       const token = "token" in message ? message.token : null;
       const userId = token?.sub;
 
       if (userId) {
-        // Log this device out of the dashboard (and so every SpaceMarvel app) while the
-        // DOT token still works, then revoke the tokens.
+        // Log this device out of the dashboard (and so every SpaceMarvel app), then revoke
+        // this device's tokens.
         await logoutSpaceMarvelDevice({
           userId,
           sid:
@@ -807,7 +812,6 @@ export const authOptions: NextAuthOptions = {
               ? token.spacemarvelSid
               : undefined,
         });
-        await revokeSpaceMarvelTokens(userId);
       }
     },
   },

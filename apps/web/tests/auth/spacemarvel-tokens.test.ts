@@ -16,6 +16,8 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: vi.fn(),
       update: vi.fn(),
     },
+    // No devices: these tests cover the Account fallback. Devices: spacemarvel-two-devices.test.ts.
+    spaceMarvelSession: { findMany: vi.fn(async () => []) },
   },
 }));
 
@@ -492,7 +494,7 @@ describe("dashboardFetch", () => {
   });
 });
 
-describe("revokeSpaceMarvelTokens", () => {
+describe("revokeAccountTokens", () => {
   it("revokes the access and refresh tokens", async () => {
     const { account, tokens } = await load();
     account.findFirst.mockResolvedValue({
@@ -502,7 +504,7 @@ describe("revokeSpaceMarvelTokens", () => {
     });
     const calls = mockFetch(() => new Response(null, { status: 200 }));
 
-    await tokens.revokeSpaceMarvelTokens("user-1");
+    await tokens.revokeAccountTokens("user-1");
 
     expect(calls.map((call) => call.url)).toEqual([REVOKE_URL, REVOKE_URL]);
     expect(
@@ -528,7 +530,7 @@ describe("revokeSpaceMarvelTokens", () => {
     });
 
     await expect(
-      tokens.revokeSpaceMarvelTokens("user-1"),
+      tokens.revokeAccountTokens("user-1"),
     ).resolves.toBeUndefined();
   });
 });

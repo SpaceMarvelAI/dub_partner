@@ -53,6 +53,7 @@ model User {
 
   // relational data
   accounts                Account[]
+  spaceMarvelSessions     SpaceMarvelSession[]
   sessions                Session[]
   notificationPreferences UserNotificationPreferences?
   projects                ProjectUsers[]

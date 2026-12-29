@@ -127,10 +127,22 @@ protocol-relative URLs fall back to `/`.
 - Mapping a SpaceMarvel organization/workspace claim to a Dub workspace
   (`Project`) and auto-provisioning membership. New SSO users currently go
   through the existing onboarding flow.
-- Dashboard RP-initiated logout / back-channel logout.
-- Refresh tokens and token rotation (`offline_access`).
 - Syncing plan/subscription state from the dashboard.
 - Removing or replacing the app's other login methods.
+
+## Single logout and dashboard tokens
+
+- Each signed-in device has one `SpaceMarvelSession` row, keyed by the
+  dashboard's `sid`. The row also holds that device's own dashboard tokens.
+- Logging out of Dub calls the dashboard with that device's token (refreshed
+  once if it has expired), then revokes only that device's tokens. The user's
+  other devices stay signed in and can still log out everywhere later.
+- Code that only knows the user (webhooks, billing) uses the newest device
+  whose tokens still work.
+- The `Account` row holds tokens only for logins without a `sid`, and for
+  logins made before tokens were stored per device.
+- Release order: run `pnpm prisma:push` first (it adds three nullable columns
+  to `SpaceMarvelSession`), then deploy the code.
 
 ## Security notes
 

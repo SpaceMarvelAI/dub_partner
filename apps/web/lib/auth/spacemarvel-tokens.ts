@@ -9,14 +9,18 @@ import {
  * Server-only helpers for keeping and using the SpaceMarvel dashboard (DOT)
  * OAuth tokens.
  *
- * Tokens live in the Prisma `Account` row for the `spacemarvel` provider - the
- * same place NextAuth's adapter stores them. They are never put in the session
- * JWT or sent to the browser.
+ * Each signed-in device keeps its own tokens on its `SpaceMarvelSession` row, so
+ * logging out one device never spends another device's tokens. The `Account` row
+ * is only the fallback, for logins without a `sid` and logins made before tokens
+ * were stored per device. Tokens are never put in the session JWT or sent to the
+ * browser.
  */
 
 const EXPIRY_BUFFER_SECONDS = 5 * 60;
 const DEFAULT_EXPIRES_IN_SECONDS = 24 * 60 * 60;
 const REQUEST_TIMEOUT_MS = 5_000;
+// How many of a user's devices to try when the newest one's tokens turn out to be dead.
+const MAX_DEVICES_TRIED = 3;
 
 /**
  * The stored SpaceMarvel dashboard credential can no longer be used (missing,
@@ -42,12 +46,21 @@ export interface SpaceMarvelTokenFields {
   token_type?: string | null;
 }
 
-interface StoredAccount {
+interface StoredTokens {
+  store: "device" | "account";
+  /** The device's `sid`, or the Account id. */
   id: string;
   access_token: string | null;
   refresh_token: string | null;
   expires_at: number | null;
 }
+
+const NO_TOKENS = {
+  access_token: null,
+  refresh_token: null,
+  expires_at: null,
+  id_token: null,
+};
 
 interface TokenResponse {
   access_token?: string;
@@ -60,7 +73,33 @@ interface TokenResponse {
 }
 
 /**
- * Persist the tokens NextAuth just received. `linkAccount` only runs the first
+ * NextAuth's `linkAccount` copies the first login's tokens to the Account row. Once the device
+ * has them, drop that copy: a refresh token is single-use, so two copies would break each other.
+ * Tokens of another (older) login stay.
+ */
+export async function dropAccountTokenCopy(
+  providerAccountId: string,
+  accessToken: string,
+): Promise<void> {
+  try {
+    await prisma.account.updateMany({
+      where: {
+        provider: SPACEMARVEL_OIDC_PROVIDER_ID,
+        providerAccountId,
+        access_token: accessToken,
+      },
+      data: NO_TOKENS,
+    });
+  } catch (error) {
+    console.error(
+      "Failed to drop the copied SpaceMarvel OIDC tokens",
+      error instanceof Error ? error.name : "unknown",
+    );
+  }
+}
+
+/**
+ * Persist the tokens of a login without a `sid`. `linkAccount` only runs the first
  * time an account is linked, so without this later logins would keep stale
  * tokens forever.
  */
@@ -101,82 +140,141 @@ export async function updateSpaceMarvelAccountTokens(
   }
 }
 
-/**
- * Return a valid DOT access token for this user, refreshing it when it is
- * expired or about to expire. Returns null when there is no usable token.
- */
-export async function getSpaceMarvelAccessToken(
+const TOKEN_FIELDS = {
+  access_token: true,
+  refresh_token: true,
+  expires_at: true,
+} as const;
+
+/** The user's stored tokens in the order to try them: this device, newest devices, Account. */
+async function* storedTokens(
   userId: string,
-  { forceRefresh = false }: { forceRefresh?: boolean } = {},
-): Promise<string | null> {
-  const account = await prisma.account.findFirst({
+  sid?: string,
+): AsyncGenerator<StoredTokens> {
+  const devices = await prisma.spaceMarvelSession.findMany({
     where: {
       userId,
-      provider: SPACEMARVEL_OIDC_PROVIDER_ID,
+      OR: [{ access_token: { not: null } }, { refresh_token: { not: null } }],
+      ...(sid && { sid: { not: sid } }),
     },
-    select: {
-      id: true,
-      access_token: true,
-      refresh_token: true,
-      expires_at: true,
-    },
+    orderBy: { createdAt: "desc" },
+    take: MAX_DEVICES_TRIED,
+    select: { sid: true, ...TOKEN_FIELDS },
   });
 
-  if (!account) {
-    return null;
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  const usableUntil = (account.expires_at ?? 0) - EXPIRY_BUFFER_SECONDS;
-
-  if (!forceRefresh && account.access_token && usableUntil > now) {
-    return account.access_token;
-  }
-
-  if (account.refresh_token) {
-    const refreshed = await refreshOnce(account);
-
-    if (refreshed) {
-      return refreshed;
+  if (sid) {
+    const own = await prisma.spaceMarvelSession.findFirst({
+      where: { sid, userId },
+      select: { sid: true, ...TOKEN_FIELDS },
+    });
+    if (own) {
+      devices.unshift(own);
     }
   }
 
-  // A refresh failure is not fatal if the current token has not actually
-  // expired yet and the caller did not demand a refresh.
-  if (
-    !forceRefresh &&
-    account.access_token &&
-    (account.expires_at ?? 0) > now
-  ) {
-    return account.access_token;
+  for (const { sid: id, ...tokens } of devices) {
+    yield { store: "device", id, ...tokens };
+  }
+
+  const account = await prisma.account.findFirst({
+    where: { userId, provider: SPACEMARVEL_OIDC_PROVIDER_ID },
+    select: { id: true, ...TOKEN_FIELDS },
+  });
+  if (account) {
+    yield { store: "account", ...account };
+  }
+}
+
+/**
+ * Return a valid DOT access token for this user, refreshing it when it is
+ * expired or about to expire. Returns null when there is no usable token.
+ *
+ * With a `sid`, that device's own token comes first. Without one (webhooks, billing), or when
+ * that token is dead, any of the user's devices will do: the token only says who the user is.
+ */
+export async function getSpaceMarvelAccessToken(
+  userId: string,
+  { forceRefresh = false, sid }: { forceRefresh?: boolean; sid?: string } = {},
+): Promise<string | null> {
+  for await (const stored of storedTokens(userId, sid)) {
+    const { token, dead } = await usableToken(stored, forceRefresh);
+
+    if (token) {
+      return token;
+    }
+    // The dashboard did not answer: trying more devices would only add more timeouts.
+    if (!dead) {
+      return null;
+    }
   }
 
   return null;
 }
 
-// Refresh tokens rotate with no grace period, so two concurrent refreshes would spend the same
-// token and the loser would see invalid_grant. One refresh per account at a time (per process).
-const inflightRefreshes = new Map<string, Promise<string | null>>();
+interface TokenResult {
+  token: string | null;
+  /** These tokens can never work again, as opposed to a dashboard that did not answer. */
+  dead: boolean;
+}
 
-function refreshOnce(account: StoredAccount): Promise<string | null> {
-  const running = inflightRefreshes.get(account.id);
+async function usableToken(
+  stored: StoredTokens,
+  forceRefresh: boolean,
+): Promise<TokenResult> {
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = stored.expires_at ?? 0;
+
+  if (
+    !forceRefresh &&
+    stored.access_token &&
+    expiresAt - EXPIRY_BUFFER_SECONDS > now
+  ) {
+    return { token: stored.access_token, dead: false };
+  }
+
+  const refreshed: TokenResult = stored.refresh_token
+    ? await refreshOnce(stored)
+    : { token: null, dead: true };
+
+  // A refresh failure is not fatal if the current token has not actually
+  // expired yet and the caller did not demand a refresh.
+  if (
+    !refreshed.token &&
+    !forceRefresh &&
+    stored.access_token &&
+    expiresAt > now
+  ) {
+    return { token: stored.access_token, dead: false };
+  }
+
+  return refreshed;
+}
+
+// Refresh tokens rotate with no grace period, so two concurrent refreshes would spend the same
+// token and the loser would see invalid_grant. One refresh per stored pair at a time (per process).
+const inflightRefreshes = new Map<string, Promise<TokenResult>>();
+
+function refreshOnce(stored: StoredTokens): Promise<TokenResult> {
+  const key = `${stored.store}:${stored.id}`;
+  const running = inflightRefreshes.get(key);
   if (running) {
     return running;
   }
-  const refresh = refreshSpaceMarvelTokens(account).finally(() => {
-    inflightRefreshes.delete(account.id);
+  const refresh = refreshSpaceMarvelTokens(stored).finally(() => {
+    inflightRefreshes.delete(key);
   });
-  inflightRefreshes.set(account.id, refresh);
+  inflightRefreshes.set(key, refresh);
   return refresh;
 }
 
 async function refreshSpaceMarvelTokens(
-  account: StoredAccount,
-): Promise<string | null> {
+  stored: StoredTokens,
+): Promise<TokenResult> {
+  const failed: TokenResult = { token: null, dead: false };
   const { tokenEndpoint, clientId, clientSecret } = spaceMarvelOidcSettings;
 
-  if (!tokenEndpoint || !clientId || !clientSecret || !account.refresh_token) {
-    return null;
+  if (!tokenEndpoint || !clientId || !clientSecret || !stored.refresh_token) {
+    return failed;
   }
 
   try {
@@ -185,7 +283,7 @@ async function refreshSpaceMarvelTokens(
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "refresh_token",
-        refresh_token: account.refresh_token,
+        refresh_token: stored.refresh_token,
         client_id: clientId,
         client_secret: clientSecret,
       }),
@@ -201,29 +299,27 @@ async function refreshSpaceMarvelTokens(
 
         if (body?.error === "invalid_grant") {
           // Another process may have rotated the token first: use its result.
-          const current = await prisma.account.findUnique({
-            where: { id: account.id },
-            select: { access_token: true, refresh_token: true },
-          });
+          const current = await currentTokens(stored);
           if (
             current?.refresh_token &&
-            current.refresh_token !== account.refresh_token
+            current.refresh_token !== stored.refresh_token
           ) {
-            return current.access_token;
+            return { token: current.access_token, dead: false };
           }
           // The refresh token is really dead: clear the pair (only if it is still the one we
           // tried) so callers fall back to a fresh login instead of retrying forever.
-          await clearSpaceMarvelTokens(account.id, account.refresh_token);
+          await clearSpaceMarvelTokens(stored, stored.refresh_token);
+          return { token: null, dead: true };
         }
       }
 
-      return null;
+      return failed;
     }
 
     const tokens = (await response.json()) as TokenResponse;
 
     if (!tokens.access_token) {
-      return null;
+      return failed;
     }
 
     const expiresAt =
@@ -231,20 +327,15 @@ async function refreshSpaceMarvelTokens(
       (tokens.expires_in ?? DEFAULT_EXPIRES_IN_SECONDS);
 
     try {
-      await prisma.account.update({
-        where: { id: account.id },
-        data: {
-          access_token: tokens.access_token,
-          // Refresh tokens rotate: keep the old one only when the dashboard
-          // did not return a replacement.
-          refresh_token: tokens.refresh_token ?? account.refresh_token,
-          expires_at: expiresAt,
-          ...(tokens.id_token != null && { id_token: tokens.id_token }),
-          ...(tokens.scope != null && { scope: tokens.scope }),
-          ...(tokens.token_type != null && {
-            token_type: tokens.token_type,
-          }),
-        },
+      await saveRefreshedTokens(stored, {
+        access_token: tokens.access_token,
+        // Refresh tokens rotate: keep the old one only when the dashboard
+        // did not return a replacement.
+        refresh_token: tokens.refresh_token ?? stored.refresh_token,
+        expires_at: expiresAt,
+        ...(tokens.id_token != null && { id_token: tokens.id_token }),
+        ...(tokens.scope != null && { scope: tokens.scope }),
+        ...(tokens.token_type != null && { token_type: tokens.token_type }),
       });
     } catch (error) {
       console.error(
@@ -253,25 +344,50 @@ async function refreshSpaceMarvelTokens(
       );
     }
 
-    return tokens.access_token;
+    return { token: tokens.access_token, dead: false };
   } catch {
-    return null;
+    return failed;
   }
 }
 
+function currentTokens({ store, id }: StoredTokens) {
+  const select = { access_token: true, refresh_token: true } as const;
+  return store === "device"
+    ? prisma.spaceMarvelSession.findUnique({ where: { sid: id }, select })
+    : prisma.account.findUnique({ where: { id }, select });
+}
+
+async function saveRefreshedTokens(
+  { store, id }: StoredTokens,
+  tokens: SpaceMarvelTokenFields,
+): Promise<void> {
+  if (store === "device") {
+    const { access_token, refresh_token, expires_at } = tokens;
+    // updateMany: the device may have been logged out meanwhile, which is not an error.
+    await prisma.spaceMarvelSession.updateMany({
+      where: { sid: id },
+      data: { access_token, refresh_token, expires_at },
+    });
+    return;
+  }
+  await prisma.account.update({ where: { id }, data: tokens });
+}
+
 async function clearSpaceMarvelTokens(
-  accountId: string,
+  { store, id }: StoredTokens,
   expectedRefreshToken: string,
 ): Promise<void> {
   try {
+    if (store === "device") {
+      await prisma.spaceMarvelSession.updateMany({
+        where: { sid: id, refresh_token: expectedRefreshToken },
+        data: { access_token: null, refresh_token: null, expires_at: null },
+      });
+      return;
+    }
     await prisma.account.updateMany({
-      where: { id: accountId, refresh_token: expectedRefreshToken },
-      data: {
-        access_token: null,
-        refresh_token: null,
-        expires_at: null,
-        id_token: null,
-      },
+      where: { id, refresh_token: expectedRefreshToken },
+      data: NO_TOKENS,
     });
   } catch (error) {
     console.error(
@@ -514,29 +630,16 @@ function withBearer(init: RequestInit | undefined, token: string): RequestInit {
 }
 
 /**
- * Revoke this user's dashboard access + refresh tokens at the IdP. Best-effort:
- * used on sign-out and must never block or fail it.
+ * Revoke one pair of dashboard tokens at the IdP. Best-effort: used on sign-out
+ * and must never block or fail it.
  */
-export async function revokeSpaceMarvelTokens(userId: string): Promise<void> {
-  await clearDashboardJwtCache(userId);
+export async function revokeTokenPair(tokens: {
+  access_token: string | null;
+  refresh_token: string | null;
+}): Promise<void> {
   const { revokeEndpoint, clientId, clientSecret } = spaceMarvelOidcSettings;
 
   if (!revokeEndpoint || !clientId || !clientSecret) {
-    return;
-  }
-
-  const account = await prisma.account
-    .findFirst({
-      where: { userId, provider: SPACEMARVEL_OIDC_PROVIDER_ID },
-      select: {
-        id: true,
-        access_token: true,
-        refresh_token: true,
-      },
-    })
-    .catch(() => null);
-
-  if (!account) {
     return;
   }
 
@@ -566,20 +669,31 @@ export async function revokeSpaceMarvelTokens(userId: string): Promise<void> {
     }
   };
 
-  await Promise.allSettled([
-    revoke(account.access_token, "access_token"),
-    revoke(account.refresh_token, "refresh_token"),
+  await Promise.all([
+    revoke(tokens.access_token, "access_token"),
+    revoke(tokens.refresh_token, "refresh_token"),
   ]);
+}
+
+/** Revoke and forget the tokens on the user's Account row: sign-out of a login without a `sid`. */
+export async function revokeAccountTokens(userId: string): Promise<void> {
+  const account = await prisma.account
+    .findFirst({
+      where: { userId, provider: SPACEMARVEL_OIDC_PROVIDER_ID },
+      select: { id: true, access_token: true, refresh_token: true },
+    })
+    .catch(() => null);
+
+  if (!account) {
+    return;
+  }
+
+  await revokeTokenPair(account);
 
   try {
     await prisma.account.update({
       where: { id: account.id },
-      data: {
-        access_token: null,
-        refresh_token: null,
-        expires_at: null,
-        id_token: null,
-      },
+      data: NO_TOKENS,
     });
   } catch {
     // Best-effort cleanup only.

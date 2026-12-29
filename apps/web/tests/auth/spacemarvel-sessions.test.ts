@@ -5,7 +5,11 @@ import {
   recordSpaceMarvelSession,
   verifySpaceMarvelLogoutToken,
 } from "@/lib/auth/spacemarvel-sessions";
-import { getSpaceMarvelAccessToken } from "@/lib/auth/spacemarvel-tokens";
+import {
+  getSpaceMarvelAccessToken,
+  revokeAccountTokens,
+  revokeTokenPair,
+} from "@/lib/auth/spacemarvel-tokens";
 import { prisma } from "@/lib/prisma";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { NextRequest } from "next/server";
@@ -24,6 +28,8 @@ vi.mock("@/lib/auth/spacemarvel-oidc", () => ({
 vi.mock("@/lib/auth/spacemarvel-tokens", () => ({
   getSpaceMarvelAccessToken: vi.fn(),
   clearDashboardJwtCache: vi.fn(),
+  revokeAccountTokens: vi.fn(),
+  revokeTokenPair: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -107,11 +113,14 @@ describe("verifySpaceMarvelLogoutToken", () => {
 
 describe("session allowlist", () => {
   it("records and checks a device session", async () => {
-    await recordSpaceMarvelSession("s1", "user_1");
+    const tokens = { access_token: "a1", refresh_token: "r1", expires_at: 123 };
+    await recordSpaceMarvelSession("s1", "user_1", tokens);
+    const device = { userId: "user_1", createdAt: expect.any(Date), ...tokens };
     expect(prisma.spaceMarvelSession.upsert).toHaveBeenCalledWith({
       where: { sid: "s1" },
-      create: { sid: "s1", userId: "user_1" },
-      update: { userId: "user_1" },
+      create: { sid: "s1", ...device },
+      update: device,
+      select: { sid: true },
     });
 
     vi.mocked(prisma.spaceMarvelSession.findUnique).mockResolvedValueOnce({ sid: "s1" } as never);
@@ -172,6 +181,62 @@ describe("logoutSpaceMarvelDevice", () => {
     vi.mocked(getSpaceMarvelAccessToken).mockResolvedValue("dot-token");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
     await expect(logoutSpaceMarvelDevice({ userId: "user_1", sid: "s1" })).resolves.toBeUndefined();
+  });
+});
+
+describe("logoutSpaceMarvelDevice tokens", () => {
+  const pair = { access_token: "a1", refresh_token: "r1" };
+
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getSpaceMarvelAccessToken).mockReset();
+    vi.mocked(prisma.spaceMarvelSession.findUnique).mockResolvedValue(pair as never);
+  });
+
+  it("refreshes once when the dashboard refuses the token", async () => {
+    vi.mocked(getSpaceMarvelAccessToken)
+      .mockResolvedValueOnce("refused")
+      .mockResolvedValueOnce("fresh");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 401 }))
+      .mockResolvedValueOnce(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await logoutSpaceMarvelDevice({ userId: "user_1", sid: "s1" });
+
+    expect(fetchMock.mock.calls.map(([, init]) => init.headers.Authorization)).toEqual([
+      "Bearer refused",
+      "Bearer fresh",
+    ]);
+    expect(getSpaceMarvelAccessToken).toHaveBeenLastCalledWith("user_1", {
+      sid: "s1",
+      forceRefresh: true,
+    });
+  });
+
+  it.each([
+    ["is down", () => Promise.reject(new Error("down"))],
+    ["answers an error", () => Promise.resolve(new Response("", { status: 500 }))],
+  ])("still ends the device here when the dashboard %s", async (_name, answer) => {
+    vi.mocked(getSpaceMarvelAccessToken).mockResolvedValue("a1");
+    vi.stubGlobal("fetch", vi.fn(answer));
+
+    await logoutSpaceMarvelDevice({ userId: "user_1", sid: "s1" });
+
+    expect(prisma.spaceMarvelSession.deleteMany).toHaveBeenCalledWith({ where: { sid: "s1" } });
+    expect(revokeTokenPair).toHaveBeenCalledWith(pair);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it("revokes the Account tokens for a login without a sid", async () => {
+    vi.mocked(getSpaceMarvelAccessToken).mockResolvedValue("a1");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
+
+    await logoutSpaceMarvelDevice({ userId: "user_1" });
+
+    expect(revokeAccountTokens).toHaveBeenCalledWith("user_1");
+    expect(prisma.spaceMarvelSession.deleteMany).not.toHaveBeenCalled();
   });
 });
 
